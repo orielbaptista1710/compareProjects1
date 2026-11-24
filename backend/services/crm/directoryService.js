@@ -8,7 +8,9 @@ import prisma from "../../config/prisma.js";
 const LIMIT = 200;
 const managing = (user) => ({ staff: { some: { userId: user.id, isManager: true } } });
 
-// Null when the role can't assign leads (→ 403).
+// zonal_manager: reps they may assign (the assign picker). crm_manager: all reps,
+// for the inbox assignee filter only (crm_manager can't assign).
+// Null for any other role (→ 403).
 export async function listAssignableStaff(user) {
   let where;
   if (user?.role === CrmRole.crm_manager) {

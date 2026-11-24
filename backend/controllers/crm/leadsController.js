@@ -4,7 +4,7 @@
 import { z } from "zod";
 import { LeadCategory, LeadStage } from "@prisma/client";
 import { listLeads, getLead, decodeCursor } from "../../services/crm/leadsService.js";
-import { updateLead, assignLead, revealContact } from "../../services/crm/leadActionsService.js";
+import { updateLead, assignLead, routeLeadToZone, revealContact } from "../../services/crm/leadActionsService.js";
 import { toPlainText } from "../../utils/sanitizeInput.js";
 
 const listQuery = z
@@ -58,6 +58,7 @@ const patchBody = z
   });
 
 const assignBody = z.strictObject({ assigneeId: z.uuid() });
+const zoneBody = z.strictObject({ zoneId: z.uuid() });
 
 // Turns a service result into the HTTP answer: { error } → 403/404, else `ok`.
 const respond = (res, result, ok) => {
@@ -86,6 +87,17 @@ export const assignLeadHandler = async (req, res, next) => {
     if (!parsed.success) return badRequest(res, "assigneeId must be a valid id.");
     if (!validLeadId(req)) return notFound(res);
     respond(res, await assignLead(req.crmUser, req.params.leadId, parsed.data.assigneeId), (r) => r.lead);
+  } catch (err) {
+    next(err);
+  }
+};
+
+export const routeLeadToZoneHandler = async (req, res, next) => {
+  try {
+    const parsed = zoneBody.safeParse(req.body);
+    if (!parsed.success) return badRequest(res, "zoneId must be a valid id.");
+    if (!validLeadId(req)) return notFound(res);
+    respond(res, await routeLeadToZone(req.crmUser, req.params.leadId, parsed.data.zoneId), (r) => r.lead);
   } catch (err) {
     next(err);
   }

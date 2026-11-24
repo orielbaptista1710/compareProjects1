@@ -1,9 +1,12 @@
 openapi: 3.0.3
 info:
   title: CompareProjects CRM API
-  version: 0.2.3
+  version: 0.3.0
   description: >
     Draft contract (Phase 0), shared by the backend and the CRM frontend.
+    0.3.0 (role change): crm_manager routes leads to zones (POST /leads/{leadId}/zone) and can no
+    longer assign; only zonal_manager assigns, to reps in zones they manage; zonal_manager now sees
+    masked contacts like admin. Reveal stays admin only.
     Additive changes (new fields/endpoints) are free. Breaking changes (rename, remove, enum change)
     need both owners to agree before they ship.
     All endpoints live under /api/crm and authenticate with the CRM session cookie only. CRM staff
@@ -74,13 +77,13 @@ components:
         source: { type: string, example: quick_links_property_page_form }
         propertyId: { type: string, nullable: true, example: 65f0a1b2c3d4e5f607182930 }
         propertyTitle: { type: string, nullable: true, example: 3 BHK in Whitefield, description: 'Only set for approved listings.' }
-        companyName: { type: string, nullable: true, example: Prestige Group, description: 'developer_partner enquiries only, as typed by the sender (unverified). null when contacts are masked (admin): it is free text and can contain contact details. Show "Hidden" when contactMasked is true.' }
+        companyName: { type: string, nullable: true, example: Prestige Group, description: 'developer_partner enquiries only, as typed by the sender (unverified). null when contacts are masked (admin, zonal_manager): it is free text and can contain contact details. Show "Hidden" when contactMasked is true.' }
         listerType: { allOf: [{ $ref: '#/components/schemas/ListerType' }], nullable: true }
         city: { type: string, nullable: true, example: Bengaluru }
         locality: { type: string, nullable: true, example: Whitefield }
         pincode: { type: string, nullable: true, example: '560066' }
         budget: { type: string, nullable: true, example: 1 to 1.5 Cr }
-        message: { type: string, nullable: true, example: Is a weekend site visit possible?, description: 'Null when contactMasked (admin): free text often contains a phone or email.' }
+        message: { type: string, nullable: true, example: Is a weekend site visit possible?, description: 'Null when contactMasked (admin, zonal_manager): free text often contains a phone or email.' }
         loanInterest: { type: boolean, nullable: true, example: true }
         createdAt: { type: string, format: date-time, example: '2026-11-16T08:15:00Z' }
     LeadSummary:
@@ -206,7 +209,7 @@ paths:
       summary: Lead inbox, scoped to the caller's role.
       description: >
         crm_manager sees all, zonal_manager sees own zones, sales_rep sees only leads assigned to self.
-        admin sees masked contact details. Cursor pagination, newest first.
+        admin and zonal_manager see masked contact details. Cursor pagination, newest first.
       security: [{ crmSession: [] }]
       parameters:
         - { name: stage, in: query, schema: { $ref: '#/components/schemas/LeadStage' } }
@@ -214,7 +217,7 @@ paths:
         - { name: zoneId, in: query, schema: { type: string, format: uuid } }
         - { name: assignedTo, in: query, schema: { type: string, format: uuid } }
         - { name: unassigned, in: query, schema: { type: boolean } }
-        - { name: q, in: query, description: 'Name or phone search. For roles that see masked contacts (admin) it matches the name only, so a masked number cannot be recovered by searching.', schema: { type: string, maxLength: 50 } }
+        - { name: q, in: query, description: 'Name or phone search. For roles that see masked contacts (admin, zonal_manager) it matches the name only, so a masked number cannot be recovered by searching.', schema: { type: string, maxLength: 50 } }
         - { name: cursor, in: query, description: 'Opaque string: pass back exactly the nextCursor you received. Never build or parse it.', schema: { type: string } }
         - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 50, default: 25 } }
       responses:
@@ -290,8 +293,10 @@ paths:
   /staff:
     get:
       tags: [staff]
-      summary: Staff the caller may assign leads to (for the assign picker). crm_manager and zonal_manager only.
-      description: crm_manager gets all reps; zonal_manager gets reps in their own zones.
+      summary: Sales reps for the assign picker (zonal_manager) and the inbox assignee filter (crm_manager, zonal_manager).
+      description: >
+        zonal_manager gets active reps in the zones they manage (the only people they may assign to).
+        crm_manager gets all active reps, for filtering only: crm_manager can't assign. Other roles get 403.
       security: [{ crmSession: [] }]
       responses:
         '200':
@@ -316,7 +321,7 @@ paths:
   /zones:
     get:
       tags: [zones]
-      summary: Zones the caller may see (for the zone filter). Scoped by role.
+      summary: Zones the caller may see (for the zone filter, and the crm_manager's move-to-zone picker). Scoped by role.
       description: admin and crm_manager get all zones; zonal_manager the zones they manage; sales_rep the zones they belong to.
       security: [{ crmSession: [] }]
       responses:
@@ -342,7 +347,7 @@ paths:
   /leads/{leadId}/assign:
     post:
       tags: [leads]
-      summary: Assign or reassign. crm_manager (any rep) and zonal_manager (reps in own zones) only.
+      summary: Assign or reassign to a sales rep. zonal_manager only (reps in zones they manage); every other role gets 403.
       security: [{ crmSession: [] }]
       parameters:
         - { name: leadId, in: path, required: true, schema: { type: string, format: uuid } }
@@ -365,4 +370,35 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '404':
           description: Lead not found or out of scope, or the assignee is not someone the caller may assign to.
+          content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+  /leads/{leadId}/zone:
+    post:
+      tags: [leads]
+      summary: Move a lead into a zone (crm_manager only). That zone's manager then assigns it to a rep.
+      description: >
+        Use for Unzoned leads or a wrong zone. Moving to a different zone clears the assignee (the rep
+        belongs to the old zone); moving to the current zone changes nothing. Written to the activity
+        history and the audit log.
+      security: [{ crmSession: [] }]
+      parameters:
+        - { name: leadId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [zoneId]
+              additionalProperties: false
+              properties:
+                zoneId: { type: string, format: uuid, description: 'An id from GET /zones.' }
+      responses:
+        '200':
+          description: Moved.
+          content: { application/json: { schema: { $ref: '#/components/schemas/LeadDetail' } } }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404':
+          description: Lead not found, or the zone doesn't exist.
           content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }

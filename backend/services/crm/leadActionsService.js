@@ -1,12 +1,12 @@
 // services/crm/leadActionsService.js
 //
-// Write side of the CRM: change stage/category, assign, reveal contact.
+// Write side of the CRM: change stage/category, route to zone, assign, reveal contact.
 // Every lookup is ANDed with leadScope(user); a lead outside the caller's scope
 // is "not found". Results are { lead } / { contact } or { error }, where error
 // is "FORBIDDEN" (role may never do this) or "NOT_FOUND".
 import { CrmRole, LeadStage, ActivityType } from "@prisma/client";
 import prisma from "../../config/prisma.js";
-import { leadScope, canWorkLeads, canAssign, canReveal } from "./leadScope.js";
+import { leadScope, canWorkLeads, canAssign, canRouteZone, canReveal } from "./leadScope.js";
 import { getLead } from "./leadsService.js";
 
 const FORBIDDEN = { error: "FORBIDDEN" };
@@ -73,22 +73,19 @@ async function withLead(user, leadId) {
   return lead ? { lead } : NOT_FOUND;
 }
 
-// crm_manager: any active rep. zonal_manager: only reps in zones they manage.
+// zonal_manager only: an active rep in a zone they manage.
 export async function assignLead(user, leadId, assigneeId) {
   if (!canAssign(user)) return FORBIDDEN;
 
-  const assigneeWhere = {
-    id: assigneeId,
-    isActive: true,
-    role: CrmRole.sales_rep,
-    ...(user.role === CrmRole.zonal_manager && {
-      zones: { some: { zone: { staff: { some: { userId: user.id, isManager: true } } } } },
-    }),
-  };
-
   const found = await prisma.$transaction(async (tx) => {
-    const lead = await tx.lead.findFirst({ where: inScope(user, leadId), select: { assignedTo: true } });
-    const assignee = lead && (await tx.crmUser.findFirst({ where: assigneeWhere, select: { name: true } }));
+    const lead = await tx.lead.findFirst({ where: inScope(user, leadId), select: { assignedTo: true, zoneId: true } });
+    // The rep must work in the lead's own zone (the lead is in scope, so that zone is one the caller manages).
+    const assignee =
+      lead?.zoneId &&
+      (await tx.crmUser.findFirst({
+        where: { id: assigneeId, isActive: true, role: CrmRole.sales_rep, zones: { some: { zoneId: lead.zoneId } } },
+        select: { name: true },
+      }));
     if (!lead || !assignee) return false;
 
     if (lead.assignedTo !== assigneeId) {
@@ -103,6 +100,37 @@ export async function assignLead(user, leadId, assigneeId) {
       });
       await tx.auditLog.create({
         data: { actorId: user.id, action: "lead.assign", targetType: "lead", targetId: leadId },
+      });
+    }
+    return true;
+  });
+
+  if (!found) return NOT_FOUND;
+  return withLead(user, leadId);
+}
+
+// crm_manager only: move a lead into a zone, where the zone's manager assigns it.
+// A zone change clears the assignee, who belongs to the old zone.
+export async function routeLeadToZone(user, leadId, zoneId) {
+  if (!canRouteZone(user)) return FORBIDDEN;
+
+  const found = await prisma.$transaction(async (tx) => {
+    const lead = await tx.lead.findFirst({ where: inScope(user, leadId), select: { zoneId: true } });
+    const zone = lead && (await tx.zone.findUnique({ where: { id: zoneId }, select: { name: true } }));
+    if (!lead || !zone) return false;
+
+    if (lead.zoneId !== zoneId) {
+      // Scoped write: if the lead left the caller's scope since the read, nothing is written.
+      const { count } = await tx.lead.updateMany({
+        where: inScope(user, leadId),
+        data: { zoneId, assignedTo: null, lastActivityAt: new Date() },
+      });
+      if (count === 0) return false;
+      await tx.leadActivity.create({
+        data: { leadId, crmUserId: user.id, activityType: ActivityType.assignment, notes: `Moved to zone ${zone.name}` },
+      });
+      await tx.auditLog.create({
+        data: { actorId: user.id, action: "lead.route_zone", targetType: "lead", targetId: leadId },
       });
     }
     return true;

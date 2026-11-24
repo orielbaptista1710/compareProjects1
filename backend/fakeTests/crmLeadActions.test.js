@@ -1,6 +1,6 @@
 // backend/fakeTests/crmLeadActions.test.js
 //
-// CRM write actions and pick-lists: PATCH /leads/:id, POST /leads/:id/assign,
+// CRM write actions and pick-lists: PATCH /leads/:id, POST /leads/:id/zone, POST /leads/:id/assign,
 // POST /leads/:id/reveal, GET /staff, GET /zones. Prisma is mocked: these tests
 // check who may do what and what gets written, not Postgres itself.
 import { describe, it, expect, vi, beforeEach } from "vitest";
@@ -14,7 +14,7 @@ const prismaMock = vi.hoisted(() => ({
   lead: { findMany: vi.fn(), findFirst: vi.fn(), update: vi.fn(), updateMany: vi.fn() },
   leadActivity: { create: vi.fn(), createMany: vi.fn() },
   auditLog: { create: vi.fn() },
-  zone: { findMany: vi.fn() },
+  zone: { findMany: vi.fn(), findUnique: vi.fn() },
   $transaction: vi.fn(),
 }));
 vi.mock("../config/prisma.js", () => ({ default: prismaMock }));
@@ -26,6 +26,7 @@ const app = express().use(cookieParser()).use(express.json()).use("/api/crm", cr
 const USER_ID = "9b2d7e41-0c3a-4f5e-8a1b-6d7c8e9f0a1b";
 const LEAD_ID = "3f1c2a9e-5b7d-4c1a-9e0f-1a2b3c4d5e6f";
 const REP_ID = "7a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d";
+const ZONE_ID = "5c6d7e8f-9a0b-4c1d-8e2f-3a4b5c6d7e8f";
 
 const loginAs = (role) =>
   prismaMock.crmSession.findUnique.mockResolvedValue({
@@ -249,10 +250,10 @@ describe("PATCH /api/crm/leads/:leadId", () => {
 describe("POST /api/crm/leads/:leadId/assign", () => {
   const assign = (body, id = LEAD_ID) => send("post", `/api/crm/leads/${id}/assign`, body);
 
-  it("lets a crm_manager assign to any active sales rep, with an activity and audit row", async () => {
-    loginAs("crm_manager");
+  it("lets a zonal manager assign to an active rep in their zones, with an activity and audit row", async () => {
+    loginAs("zonal_manager");
     prismaMock.lead.findFirst
-      .mockResolvedValueOnce({ assignedTo: null })
+      .mockResolvedValueOnce({ assignedTo: null, zoneId: ZONE_ID })
       .mockResolvedValueOnce(detailRow({ assignedTo: REP_ID, assignee: { name: "Asha Rao" } }));
     prismaMock.crmUser.findFirst.mockResolvedValue({ name: "Asha Rao" });
 
@@ -264,6 +265,7 @@ describe("POST /api/crm/leads/:leadId/assign", () => {
       id: REP_ID,
       isActive: true,
       role: "sales_rep",
+      zones: { some: { zoneId: ZONE_ID } },
     });
     expect(prismaMock.lead.updateMany.mock.calls[0][0].data).toMatchObject({ assignedTo: REP_ID });
     expect(prismaMock.leadActivity.create.mock.calls[0][0].data).toEqual({
@@ -282,20 +284,27 @@ describe("POST /api/crm/leads/:leadId/assign", () => {
 
   it("limits a zonal manager to their zones' leads and reps", async () => {
     loginAs("zonal_manager");
-    prismaMock.lead.findFirst.mockResolvedValueOnce({ assignedTo: null }).mockResolvedValueOnce(detailRow());
+    prismaMock.lead.findFirst.mockResolvedValueOnce({ assignedTo: null, zoneId: ZONE_ID }).mockResolvedValueOnce(detailRow());
     prismaMock.crmUser.findFirst.mockResolvedValue({ name: "Asha Rao" });
 
     await assign({ assigneeId: REP_ID });
 
     expect(prismaMock.lead.findFirst.mock.calls[0][0].where.AND[0]).toEqual(zonalScope);
-    expect(prismaMock.crmUser.findFirst.mock.calls[0][0].where.zones).toEqual({
-      some: { zone: { staff: { some: { userId: USER_ID, isManager: true } } } },
-    });
+    // The rep must work in the lead's own zone, not just any zone the caller manages.
+    expect(prismaMock.crmUser.findFirst.mock.calls[0][0].where.zones).toEqual({ some: { zoneId: ZONE_ID } });
+  });
+
+  it("answers 404 for a lead that has no zone, without looking up the assignee", async () => {
+    loginAs("zonal_manager");
+    prismaMock.lead.findFirst.mockResolvedValueOnce({ assignedTo: null, zoneId: null });
+    const res = await assign({ assigneeId: REP_ID });
+    expect(res.status).toBe(404);
+    expect(prismaMock.crmUser.findFirst).not.toHaveBeenCalled();
   });
 
   it("answers 404 for an assignee that isn't an eligible rep", async () => {
     loginAs("zonal_manager");
-    prismaMock.lead.findFirst.mockResolvedValueOnce({ assignedTo: null });
+    prismaMock.lead.findFirst.mockResolvedValueOnce({ assignedTo: null, zoneId: ZONE_ID });
     prismaMock.crmUser.findFirst.mockResolvedValue(null);
     const res = await assign({ assigneeId: REP_ID });
     expect(res.status).toBe(404);
@@ -312,8 +321,8 @@ describe("POST /api/crm/leads/:leadId/assign", () => {
   });
 
   it("writes nothing when the lead already has that assignee", async () => {
-    loginAs("crm_manager");
-    prismaMock.lead.findFirst.mockResolvedValueOnce({ assignedTo: REP_ID }).mockResolvedValueOnce(detailRow());
+    loginAs("zonal_manager");
+    prismaMock.lead.findFirst.mockResolvedValueOnce({ assignedTo: REP_ID, zoneId: ZONE_ID }).mockResolvedValueOnce(detailRow());
     prismaMock.crmUser.findFirst.mockResolvedValue({ name: "Asha Rao" });
     const res = await assign({ assigneeId: REP_ID });
     expect(res.status).toBe(200);
@@ -323,7 +332,7 @@ describe("POST /api/crm/leads/:leadId/assign", () => {
 
   it("answers 404 and writes no activity when the lead leaves scope before the write", async () => {
     loginAs("zonal_manager");
-    prismaMock.lead.findFirst.mockResolvedValueOnce({ assignedTo: null });
+    prismaMock.lead.findFirst.mockResolvedValueOnce({ assignedTo: null, zoneId: ZONE_ID });
     prismaMock.crmUser.findFirst.mockResolvedValue({ name: "Asha Rao" });
     prismaMock.lead.updateMany.mockResolvedValueOnce({ count: 0 });
     const res = await assign({ assigneeId: REP_ID });
@@ -332,7 +341,8 @@ describe("POST /api/crm/leads/:leadId/assign", () => {
     expect(prismaMock.auditLog.create).not.toHaveBeenCalled();
   });
 
-  it.each(["sales_rep", "admin", "intern"])("refuses %s with 403", async (role) => {
+  // crm_manager routes leads to zones and never picks a person.
+  it.each(["crm_manager", "sales_rep", "admin", "intern"])("refuses %s with 403", async (role) => {
     loginAs(role);
     const res = await assign({ assigneeId: REP_ID });
     expect(res.status).toBe(403);
@@ -344,15 +354,104 @@ describe("POST /api/crm/leads/:leadId/assign", () => {
     ["a malformed assigneeId", { assigneeId: "asha" }],
     ["an unknown field", { assigneeId: REP_ID, stage: "lost" }],
   ])("returns 400 for %s", async (_label, body) => {
-    loginAs("crm_manager");
+    loginAs("zonal_manager");
     const res = await assign(body);
     expect(res.status).toBe(400);
     expect(prismaMock.$transaction).not.toHaveBeenCalled();
   });
 
   it("answers a malformed lead id with 404", async () => {
-    loginAs("crm_manager");
+    loginAs("zonal_manager");
     expect((await assign({ assigneeId: REP_ID }, "nope")).status).toBe(404);
+  });
+});
+
+describe("POST /api/crm/leads/:leadId/zone", () => {
+  const route = (body, id = LEAD_ID) => send("post", `/api/crm/leads/${id}/zone`, body);
+
+  it("lets a crm_manager move a lead to a zone, clearing the assignee, with an activity and audit row", async () => {
+    loginAs("crm_manager");
+    prismaMock.lead.findFirst
+      .mockResolvedValueOnce({ zoneId: null })
+      .mockResolvedValueOnce(detailRow({ zoneId: ZONE_ID, zone: { name: "Bengaluru East" } }));
+    prismaMock.zone.findUnique.mockResolvedValue({ name: "Bengaluru East" });
+
+    const res = await route({ zoneId: ZONE_ID });
+
+    expect(res.status).toBe(200);
+    expect(res.body.zoneName).toBe("Bengaluru East");
+    expect(prismaMock.zone.findUnique.mock.calls[0][0].where).toEqual({ id: ZONE_ID });
+    expect(prismaMock.lead.updateMany.mock.calls[0][0].data).toMatchObject({ zoneId: ZONE_ID, assignedTo: null });
+    expect(prismaMock.leadActivity.create.mock.calls[0][0].data).toEqual({
+      leadId: LEAD_ID,
+      crmUserId: USER_ID,
+      activityType: "assignment",
+      notes: "Moved to zone Bengaluru East",
+    });
+    expect(prismaMock.auditLog.create.mock.calls[0][0].data).toEqual({
+      actorId: USER_ID,
+      action: "lead.route_zone",
+      targetType: "lead",
+      targetId: LEAD_ID,
+    });
+  });
+
+  it("writes nothing when the lead is already in that zone", async () => {
+    loginAs("crm_manager");
+    prismaMock.lead.findFirst.mockResolvedValueOnce({ zoneId: ZONE_ID }).mockResolvedValueOnce(detailRow());
+    prismaMock.zone.findUnique.mockResolvedValue({ name: "Bengaluru East" });
+    const res = await route({ zoneId: ZONE_ID });
+    expect(res.status).toBe(200);
+    expect(prismaMock.lead.updateMany).not.toHaveBeenCalled();
+    expect(prismaMock.auditLog.create).not.toHaveBeenCalled();
+  });
+
+  it("answers 404 for an unknown zone, writing nothing", async () => {
+    loginAs("crm_manager");
+    prismaMock.lead.findFirst.mockResolvedValueOnce({ zoneId: null });
+    prismaMock.zone.findUnique.mockResolvedValue(null);
+    const res = await route({ zoneId: ZONE_ID });
+    expect(res.status).toBe(404);
+    expect(prismaMock.lead.updateMany).not.toHaveBeenCalled();
+    expect(prismaMock.auditLog.create).not.toHaveBeenCalled();
+  });
+
+  it("answers 404 for a missing lead, without looking up the zone", async () => {
+    loginAs("crm_manager");
+    prismaMock.lead.findFirst.mockResolvedValueOnce(null);
+    expect((await route({ zoneId: ZONE_ID })).status).toBe(404);
+    expect(prismaMock.zone.findUnique).not.toHaveBeenCalled();
+  });
+
+  it("answers 404 and writes no activity when the lead changes before the write", async () => {
+    loginAs("crm_manager");
+    prismaMock.lead.findFirst.mockResolvedValueOnce({ zoneId: null });
+    prismaMock.zone.findUnique.mockResolvedValue({ name: "Bengaluru East" });
+    prismaMock.lead.updateMany.mockResolvedValueOnce({ count: 0 });
+    expect((await route({ zoneId: ZONE_ID })).status).toBe(404);
+    expect(prismaMock.leadActivity.create).not.toHaveBeenCalled();
+    expect(prismaMock.auditLog.create).not.toHaveBeenCalled();
+  });
+
+  it.each(["zonal_manager", "sales_rep", "admin", "intern"])("refuses %s with 403", async (role) => {
+    loginAs(role);
+    expect((await route({ zoneId: ZONE_ID })).status).toBe(403);
+    expect(prismaMock.$transaction).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["a missing zoneId", {}],
+    ["a malformed zoneId", { zoneId: "east" }],
+    ["an unknown field", { zoneId: ZONE_ID, assignedTo: REP_ID }],
+  ])("returns 400 for %s", async (_label, body) => {
+    loginAs("crm_manager");
+    expect((await route(body)).status).toBe(400);
+    expect(prismaMock.$transaction).not.toHaveBeenCalled();
+  });
+
+  it("answers a malformed lead id with 404", async () => {
+    loginAs("crm_manager");
+    expect((await route({ zoneId: ZONE_ID }, "nope")).status).toBe(404);
   });
 });
 

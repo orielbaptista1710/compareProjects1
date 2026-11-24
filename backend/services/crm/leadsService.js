@@ -95,7 +95,7 @@ export function decodeCursor(cursor) {
   }
 }
 
-// Masked callers (admin) search by name only, so a hidden number can't be
+// Masked callers (admin, zonal_manager) search by name only, so a hidden number can't be
 // recovered digit by digit through search.
 const searchFilter = (q, masked) => {
   const byName = { name: { contains: q, mode: "insensitive" } };

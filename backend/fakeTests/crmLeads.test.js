@@ -117,22 +117,22 @@ describe("GET /api/crm/leads: contact details", () => {
     });
   });
 
-  it("masks phone and email for an admin", async () => {
-    loginAs("admin");
+  it.each(["admin", "zonal_manager"])("masks phone and email for %s", async (role) => {
+    loginAs(role);
     const [lead] = (await get("/api/crm/leads")).body.data;
     expect(lead.phone).toBe("+91******3210");
     expect(lead.email).toBe("p***@example.com");
     expect(lead.contactMasked).toBe(true);
   });
 
-  it("lets an admin search by name only, never by number", async () => {
-    loginAs("admin");
+  it.each(["admin", "zonal_manager"])("lets %s search by name only, never by number", async (role) => {
+    loginAs(role);
     await get("/api/crm/leads?q=98765");
     expect(listWhere()).toContainEqual({ name: { contains: "98765", mode: "insensitive" } });
   });
 
-  it("lets other roles search by name or phone", async () => {
-    loginAs("crm_manager");
+  it.each(["crm_manager", "sales_rep"])("lets %s search by name or phone", async (role) => {
+    loginAs(role);
     await get("/api/crm/leads?q=98765");
     expect(listWhere()).toContainEqual({
       OR: [{ name: { contains: "98765", mode: "insensitive" } }, { phone: { contains: "98765" } }],
@@ -230,19 +230,31 @@ describe("GET /api/crm/leads/:leadId", () => {
     expect(where.AND).toEqual([{ zone: { staff: { some: { userId: USER_ID, isManager: true } } } }, { id: LEAD_ID }]);
     expect(select.enquiries.take).toBe(ENQUIRY_LIMIT);
     expect(res.body.lostReason).toBeNull();
-    expect(res.body.enquiries[0].companyName).toBe("Acme Developers");
     // The raw form data never leaves the server.
     expect(res.body.enquiries[0]).not.toHaveProperty("rawPayload");
     expect(JSON.stringify(res.body)).not.toContain("developerPhone");
   });
 
-  it("hides the message and company name from an admin (masked contacts)", async () => {
-    loginAs("admin");
+  it("shows the message and company name to a crm_manager", async () => {
+    loginAs("crm_manager");
+    prismaMock.lead.findFirst.mockResolvedValue({ ...leadRow(), lostReason: null, enquiries: [enquiry] });
+
+    const res = await get(`/api/crm/leads/${LEAD_ID}`);
+
+    expect(res.body.contactMasked).toBe(false);
+    expect(res.body.enquiries[0].message).toBe("Partnership");
+    expect(res.body.enquiries[0].companyName).toBe("Acme Developers");
+  });
+
+  it.each(["admin", "zonal_manager"])("hides the message and company name from %s (masked contacts)", async (role) => {
+    loginAs(role);
     prismaMock.lead.findFirst.mockResolvedValue({ ...leadRow(), lostReason: null, enquiries: [enquiry] });
 
     const res = await get(`/api/crm/leads/${LEAD_ID}`);
 
     expect(res.status).toBe(200);
+    expect(res.body.contactMasked).toBe(true);
+    expect(res.body.phone).toBe("+91******3210");
     expect(res.body.enquiries[0].message).toBeNull();
     expect(res.body.enquiries[0].companyName).toBeNull();
     expect(JSON.stringify(res.body)).not.toContain("Acme Developers");

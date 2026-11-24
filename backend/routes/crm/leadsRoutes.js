@@ -8,6 +8,7 @@ import {
   getLeadHandler,
   updateLeadHandler,
   assignLeadHandler,
+  routeLeadToZoneHandler,
   revealContactHandler,
 } from "../../controllers/crm/leadsController.js";
 
@@ -16,6 +17,7 @@ const router = express.Router();
 router.get("/", listLeadsHandler);
 router.get("/:leadId", getLeadHandler);
 router.patch("/:leadId", updateLeadHandler);
+router.post("/:leadId/zone", routeLeadToZoneHandler);
 router.post("/:leadId/assign", assignLeadHandler);
 router.post("/:leadId/reveal", revealContactHandler);
 
