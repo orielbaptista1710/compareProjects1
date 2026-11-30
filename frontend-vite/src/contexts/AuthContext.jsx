@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createContext } from "react";
 import { signOut } from "firebase/auth";
+import { useQueryClient } from "@tanstack/react-query";
 
 import { CustomerAuth } from "../config/firebase";
 import API from "../api/api";
@@ -11,9 +12,13 @@ import { clearListingDrafts } from "../features/listings/draftStorage";
 export const AuthContext = createContext();
 
 export function AuthProvider({ children }) {
+  const queryClient = useQueryClient();
   const [currentUser, setCurrentUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [syncingProfile, setSyncingProfile] = useState(false);
+  // Signed in with Firebase, but our server couldn't return the profile (cold
+  // start, network). Lets the profile page offer "Try again" instead of a blank.
+  const [profileError, setProfileError] = useState(false);
 
   // Used to invalidate older async auth/profile requests.
   const authRequestIdRef = useRef(0);
@@ -34,6 +39,7 @@ export function AuthProvider({ children }) {
           if (!mountedRef.current) return;
 
           setCurrentUser(null);
+          setProfileError(false);
           setSyncingProfile(false);
           setLoading(false);
 
@@ -43,6 +49,7 @@ export function AuthProvider({ children }) {
         if (!mountedRef.current) return;
 
         setSyncingProfile(true);
+        setProfileError(false);
 
         try {
           // Refresh/validate the Firebase token.
@@ -79,6 +86,7 @@ export function AuthProvider({ children }) {
           console.error("AuthContext /me error:", error);
 
           setCurrentUser(null);
+          setProfileError(true);
         } finally {
           // Only the latest request may update loading state.
           if (
@@ -107,6 +115,7 @@ export function AuthProvider({ children }) {
     authRequestIdRef.current += 1;
 
     setSyncingProfile(false);
+    setProfileError(false);
     setCurrentUser(null);
 
     // The contact-form draft holds name/phone/email in plain text; don't leave
@@ -120,6 +129,9 @@ export function AuthProvider({ children }) {
     // Same for unfinished listings (address, description): wiped for everyone
     // on this browser, so the next person on a shared computer doesn't get them.
     clearListingDrafts();
+    // Cached server data (My listings, shortlist…) is keyed without the user, so
+    // the next account to log in here would see it until the refetch lands.
+    queryClient.clear();
 
     try {
       await signOut(CustomerAuth);
@@ -134,6 +146,7 @@ export function AuthProvider({ children }) {
 
     if (!user) {
       setCurrentUser(null);
+      setProfileError(false);
       return;
     }
 
@@ -141,6 +154,7 @@ export function AuthProvider({ children }) {
 
     try {
       setSyncingProfile(true);
+      setProfileError(false);
 
       await user.getIdToken(true);
 
@@ -170,6 +184,8 @@ export function AuthProvider({ children }) {
       }
 
       console.error("refreshUser error:", error);
+      // Keep whatever profile we already had; only flag it when there is none
+      setProfileError(true);
     } finally {
       if (
         mountedRef.current &&
@@ -186,6 +202,7 @@ export function AuthProvider({ children }) {
         currentUser,
         loading,
         syncingProfile,
+        profileError,
         logout,
         refreshUser,
       }}

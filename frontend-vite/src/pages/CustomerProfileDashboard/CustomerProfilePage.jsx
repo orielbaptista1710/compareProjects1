@@ -45,7 +45,7 @@ const isKnownTab = (tab) =>
   (CUSTOMER_LISTINGS_ENABLED || !LISTING_TABS.includes(tab));
 
 const CustomerProfilePage = () => {
-  const { currentUser, loading, logout } = useContext(AuthContext);
+  const { currentUser, loading, logout, profileError, refreshUser, syncingProfile } = useContext(AuthContext);
   const { compareList } = useCompare();
   // ?tab=post|listings|… opens a tab directly (e.g. from the Post property page)
   const [searchParams] = useSearchParams();
@@ -127,6 +127,19 @@ const CustomerProfilePage = () => {
       <div className="loading-screen">
         <div className="loading-spinner" />
         <p>Loading your profile…</p>
+      </div>
+    );
+  }
+
+  // Signed in, but the server couldn't return the profile (slow start, network):
+  // say so and let them retry, instead of showing an empty page.
+  if (!currentUser && profileError) {
+    return (
+      <div className="loading-screen" role="alert">
+        <p>We couldn't load your profile.</p>
+        <button type="button" className="btn-primary" onClick={refreshUser} disabled={syncingProfile}>
+          {syncingProfile ? "Trying…" : "Try again"}
+        </button>
       </div>
     );
   }

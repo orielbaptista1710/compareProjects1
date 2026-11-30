@@ -52,6 +52,12 @@ vi.mock("firebase/auth", () => ({
   signOut: vi.fn(),
 }));
 
+// AuthProvider clears the query cache on logout; the spy proves it does.
+const cache = vi.hoisted(() => ({ clear: vi.fn() }));
+vi.mock("@tanstack/react-query", () => ({
+  useQueryClient: () => cache,
+}));
+
 
 // --------------------------------------------------
 // TEST CONSUMER
@@ -62,12 +68,17 @@ function AuthConsumer() {
     currentUser,
     loading,
     syncingProfile,
+    profileError,
     logout,
     refreshUser,
   } = useContext(AuthContext);
 
   return (
     <div>
+      <div data-testid="profile-error">
+        {String(profileError)}
+      </div>
+
       <div data-testid="user">
         {currentUser?.name ?? "no-user"}
       </div>
@@ -571,6 +582,66 @@ describe("AuthProvider", () => {
     await waitFor(() => expect(signOut).toHaveBeenCalled());
     expect(window.localStorage.getItem("spf-draft:c1:new")).toBeNull();
     expect(window.localStorage.getItem("unrelated-key")).toBe("keep");
+  });
+
+
+  it("clears cached server data on logout so the next account can't see it", async () => {
+    signOut.mockResolvedValue();
+    API.get.mockResolvedValue({ data: { customer: { name: "Momotaro" } } });
+
+    render(
+      <AuthProvider>
+        <AuthConsumer />
+      </AuthProvider>
+    );
+    await authenticateWithUser({ getIdToken: vi.fn().mockResolvedValue("token") });
+
+    fireEvent.click(screen.getByRole("button", { name: "Logout" }));
+
+    await waitFor(() => expect(signOut).toHaveBeenCalled());
+    expect(cache.clear).toHaveBeenCalledTimes(1);
+  });
+
+
+  it("flags a profile error (not just 'no user') when the profile call fails, and clears it on retry", async () => {
+    const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    const firebaseUser = { getIdToken: vi.fn().mockResolvedValue("token") };
+    CustomerAuth.currentUser = firebaseUser;
+
+    API.get
+      .mockRejectedValueOnce(new Error("cold start"))
+      .mockResolvedValueOnce({ data: { customer: { name: "Back Again" } } });
+
+    render(
+      <AuthProvider>
+        <AuthConsumer />
+      </AuthProvider>
+    );
+    await authenticateWithUser(firebaseUser);
+
+    expect(screen.getByTestId("user")).toHaveTextContent("no-user");
+    expect(screen.getByTestId("profile-error")).toHaveTextContent("true");
+
+    fireEvent.click(screen.getByRole("button", { name: "Refresh" }));
+
+    await waitFor(() => {
+      expect(screen.getByTestId("user")).toHaveTextContent("Back Again");
+    });
+    expect(screen.getByTestId("profile-error")).toHaveTextContent("false");
+
+    consoleSpy.mockRestore();
+  });
+
+
+  it("does not flag a profile error when Firebase simply has no user", async () => {
+    render(
+      <AuthProvider>
+        <AuthConsumer />
+      </AuthProvider>
+    );
+    await authenticateWithNoUser();
+
+    expect(screen.getByTestId("profile-error")).toHaveTextContent("false");
   });
 
 
