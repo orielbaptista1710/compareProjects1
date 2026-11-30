@@ -32,20 +32,13 @@ import {
 
 import API from "../../../../../api/api";
 import { isValidEmail, suggestEmail } from "../../../../../utils/emailValidation";
+import useTurnstile from "../../../../../hooks/useTurnstile";
 import { normalizeIndianMobile, isValidIndianMobile } from "../../../../../utils/phoneInput";
 import { PROPERTY_TYPE_CONFIG } from "../../../../../assests/constants/propertyTypeConfig";
 
 // The same Residential / Commercial lists the search bar uses (BHK group
 // excluded). `value` is the canonical listing type the backend accepts.
 const PROPERTY_TYPE_GROUPS = PROPERTY_TYPE_CONFIG.filter((g) => g.target === "propertyType");
-
-// Older versions saved name, email and phone here. Delete any copy still in
-// a visitor's browser (logout also clears it in AuthContext).
-try {
-  localStorage.removeItem("contactFormDraft");
-} catch {
-  /* storage blocked: nothing to clear */
-}
 
 /* ─────────────────────────────────────────────
    FORM STEPS
@@ -228,6 +221,8 @@ const SmartContactForm = ({ isInSheet = false }) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const inputRef = useRef(null);
+  // The widget only mounts on the last step: a token expires after a few minutes.
+  const { token: turnstileToken, widget: turnstileWidget, reset: resetTurnstile } = useTurnstile();
 
   const currentStep = useMemo(() => steps[step], [step]);
 
@@ -318,7 +313,7 @@ const SmartContactForm = ({ isInSheet = false }) => {
       setIsSubmitting(true);
 
       try {
-        await submitToAPI(updated);
+        await submitToAPI({ ...updated, turnstileToken });
         setIsSubmitted(true);
       } catch (err) {
         // The server's field message (e.g. "Invalid email format") beats a
@@ -333,9 +328,10 @@ const SmartContactForm = ({ isInSheet = false }) => {
         }
       } finally {
         setIsSubmitting(false);
+        resetTurnstile(); // the token is single-use
       }
     },
-    [step, formData, currentStep, consent, submitToAPI, warnedEmail]
+    [step, formData, currentStep, consent, submitToAPI, warnedEmail, turnstileToken, resetTurnstile]
   );
 
   const handleBack = () => {
@@ -635,6 +631,7 @@ const SmartContactForm = ({ isInSheet = false }) => {
                               Please agree to be contacted
                             </Typography>
                           )}
+                          {turnstileWidget}
                         </Box>
                       )}
 
@@ -645,7 +642,11 @@ const SmartContactForm = ({ isInSheet = false }) => {
                           </SecondaryButton>
                         )}
 
-                        <ContinueButton type="submit" fullWidth disabled={isSubmitting}>
+                        <ContinueButton
+                          type="submit"
+                          fullWidth
+                          disabled={isSubmitting || (step === steps.length - 1 && !turnstileToken)}
+                        >
                           {isSubmitting ? (
                             <>
                               <CircularProgress size={18} sx={{ color: "var(--color-surface)", mr: 1 }} />

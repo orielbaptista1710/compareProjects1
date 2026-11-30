@@ -6,6 +6,7 @@ import { X, Check, CircleCheck } from "lucide-react";
 import API from "../../api/api";
 import { useOutsideClick } from "../../hooks/useOutsideClick";
 import { useEscapeKey } from "../../hooks/useEscapeKey";
+import useTurnstile from "../../hooks/useTurnstile";
 import { isValidEmail } from "../../utils/emailValidation";
 import { normalizeIndianMobile } from "../../utils/phoneInput";
 import "./DeveloperPopup.css";
@@ -52,6 +53,7 @@ const DeveloperPopup = ({ isOpen, onClose }) => {
   const [result, setResult] = useState(null);
   const panelRef = useRef(null);
   const firstFieldRef = useRef(null);
+  const { token: turnstileToken, widget: turnstileWidget, reset: resetTurnstile } = useTurnstile();
 
   // Reset everything when the popup closes.
   const [prevIsOpen, setPrevIsOpen] = useState(isOpen);
@@ -133,6 +135,7 @@ const DeveloperPopup = ({ isOpen, onClose }) => {
         developerPhone: formData.developerPhone,
         developerContactConsent: true,
         source: "developer_popup",
+        turnstileToken,
       });
       // 200 = same email/phone already sent a request in the last 24h.
       setResult(res.status === 200 ? "duplicate" : "created");
@@ -140,6 +143,7 @@ const DeveloperPopup = ({ isOpen, onClose }) => {
       setErrorMsg("Something went wrong. Please try again.");
     } finally {
       setSubmitting(false);
+      resetTurnstile(); // the token is single-use
     }
   };
 
@@ -286,7 +290,9 @@ const DeveloperPopup = ({ isOpen, onClose }) => {
 
                 {errorMsg && <p className="dp-error-text" role="alert">{errorMsg}</p>}
 
-                <button type="submit" className="dp-submit" disabled={submitting}>
+                {turnstileWidget}
+
+                <button type="submit" className="dp-submit" disabled={submitting || !turnstileToken}>
                   {submitting ? "Sending…" : "Send request"}
                 </button>
               </form>

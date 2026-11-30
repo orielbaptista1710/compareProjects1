@@ -55,6 +55,12 @@ export function validateEnv(env) {
       problems.push('FIREBASE_SERVICE_ACCOUNT: required in production');
     }
 
+    // Without it every lead is refused. Failing the deploy keeps the old
+    // working version serving instead.
+    if (!env.TURNSTILE_SECRET_KEY?.trim()) {
+      problems.push('TURNSTILE_SECRET_KEY: required in production');
+    }
+
     // server.js falls back to localhost origins, which would make CORS and the
     // Origin check block the real site.
     const origins = (env.REACT_APP_FRONTEND_URL ?? '')

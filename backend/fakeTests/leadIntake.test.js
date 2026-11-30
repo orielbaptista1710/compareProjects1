@@ -22,6 +22,9 @@ vi.mock("../config/prisma.js", () => ({ default: prismaMock }));
 const propertyMock = vi.hoisted(() => ({ findOne: vi.fn() }));
 vi.mock("../models/Property.js", () => ({ default: propertyMock }));
 
+// The Cloudflare bot check has its own tests (turnstile.test.js).
+vi.mock("../middleware/verifyTurnstile.js", () => ({ default: (req, res, next) => next() }));
+
 const { default: leadRoutes } = await import("../routes/leadRoutes.js");
 const { leadLimiter, leadPhoneLimiter, leadPhoneKey, clientIp, LEAD_PHONE_LIMIT } = await import(
   "../middleware/rateLimiters.js"

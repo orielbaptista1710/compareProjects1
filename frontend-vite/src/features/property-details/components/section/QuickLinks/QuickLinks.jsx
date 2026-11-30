@@ -14,6 +14,7 @@ import {
 import API from "../../../../../api/api";
 import useHeartProperty from "../../../../../hooks/useHeartProperty";
 import { useEscapeKey } from "../../../../../hooks/useEscapeKey";
+import useTurnstile from "../../../../../hooks/useTurnstile";
 import { isValidEmail } from "../../../../../utils/emailValidation";
 import { normalizeIndianMobile } from "../../../../../utils/phoneInput";
 
@@ -41,6 +42,7 @@ function QuickLinks({ property }) {
   const closeTimeoutRef = useRef(null);
 
   const { isSaved, handleToggleHeart } = useHeartProperty(property?._id);
+  const { token: turnstileToken, widget: turnstileWidget, reset: resetTurnstile } = useTurnstile();
 
   // Close modal on Escape.
   useEscapeKey(showModal, () => setShowModal(false));
@@ -209,6 +211,7 @@ function QuickLinks({ property }) {
         propertyTitle: property?.title || "",
         source: "quick_links_property_page_form",
         pageUrl: window.location.href,
+        turnstileToken,
       });
 
       setStatus({
@@ -236,6 +239,7 @@ function QuickLinks({ property }) {
       });
     } finally {
       setLoading(false);
+      resetTurnstile(); // the token is single-use
     }
   };
 
@@ -433,10 +437,12 @@ function QuickLinks({ property }) {
                 </div>
               )}
 
+              {turnstileWidget}
+
               <button
                 className="quick-enquiry-modal-form-submit-btn"
                 type="submit"
-                disabled={loading}
+                disabled={loading || !turnstileToken}
                 aria-busy={loading}
               >
                 {loading ? "Submitting..." : "Submit"}
