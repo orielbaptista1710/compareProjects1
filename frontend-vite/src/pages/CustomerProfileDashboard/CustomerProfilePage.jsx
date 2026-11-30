@@ -140,6 +140,11 @@ const CustomerProfilePage = () => {
         <button type="button" className="btn-primary" onClick={refreshUser} disabled={syncingProfile}>
           {syncingProfile ? "Trying…" : "Try again"}
         </button>
+        {/* A permanent failure (e.g. the account record is gone) never recovers by
+            retrying, so there must always be a way out. */}
+        <button type="button" className="btn-secondary" onClick={handleLogout}>
+          Log out
+        </button>
       </div>
     );
   }

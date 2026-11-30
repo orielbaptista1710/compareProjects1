@@ -77,6 +77,14 @@ describe("CustomerProfilePage when the profile can't be loaded", () => {
     expect(refreshUser).toHaveBeenCalledTimes(1);
   });
 
+  it("always offers Log out, because a permanent failure never recovers by retrying", () => {
+    const logout = vi.fn();
+    renderWith({ currentUser: null, profileError: true, refreshUser: vi.fn(), logout });
+
+    fireEvent.click(screen.getByRole("button", { name: "Log out" }));
+    expect(logout).toHaveBeenCalledTimes(1);
+  });
+
   it("disables the button while retrying", () => {
     renderWith({ currentUser: null, profileError: true, syncingProfile: true, refreshUser: vi.fn() });
     expect(screen.getByRole("button", { name: "Trying…" })).toBeDisabled();

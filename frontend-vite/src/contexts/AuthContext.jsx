@@ -42,6 +42,9 @@ export function AuthProvider({ children }) {
           setProfileError(false);
           setSyncingProfile(false);
           setLoading(false);
+          // Signed out without going through logout() (session expired, signed
+          // out in another tab): the cached listings must not outlive the account.
+          queryClient.clear();
 
           return;
         }
@@ -108,7 +111,7 @@ export function AuthProvider({ children }) {
 
       unsubscribe();
     };
-  }, []);
+  }, [queryClient]); // queryClient never changes, so this still runs once
 
   const logout = async () => {
     // Invalidate any in-flight profile request before logout.
@@ -184,7 +187,8 @@ export function AuthProvider({ children }) {
       }
 
       console.error("refreshUser error:", error);
-      // Keep whatever profile we already had; only flag it when there is none
+      // The profile we already had is kept. profileError only matters to the
+      // page when there is no profile (currentUser is null).
       setProfileError(true);
     } finally {
       if (

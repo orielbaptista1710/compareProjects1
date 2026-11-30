@@ -633,6 +633,23 @@ describe("AuthProvider", () => {
   });
 
 
+  it("clears cached server data when Firebase signs the user out on its own (expired, other tab)", async () => {
+    API.get.mockResolvedValue({ data: { customer: { name: "Momotaro" } } });
+
+    render(
+      <AuthProvider>
+        <AuthConsumer />
+      </AuthProvider>
+    );
+    await authenticateWithUser({ getIdToken: vi.fn().mockResolvedValue("token") });
+    cache.clear.mockClear();
+
+    await authenticateWithNoUser();
+
+    expect(cache.clear).toHaveBeenCalledTimes(1);
+  });
+
+
   it("does not flag a profile error when Firebase simply has no user", async () => {
     render(
       <AuthProvider>
