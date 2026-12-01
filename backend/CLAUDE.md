@@ -1,6 +1,6 @@
 # backend/CLAUDE.md
 
-Rules for writing backend code. These are durable rules. Current open findings live in `../PRODUCTION_READINESS_AUDIT.md`; don't copy them here. Auth/data-store architecture is in the root `CLAUDE.md`.
+Rules for writing backend code. These are durable rules. Current open findings live in `../PRODUCTION_READINESS_AUDIT.md`; don't copy them here. Auth/data-store architecture is in `../docs/ARCHITECTURE.md`; the hard rules are in the root `CLAUDE.md`.
 
 ## Security
 
@@ -14,6 +14,13 @@ Rules for writing backend code. These are durable rules. Current open findings l
 - **Logging:** use `utils/logger.js` only; no `console.log` in app code. Never log `req.body`, passwords, tokens, cookies, or contact details (phone/email). Log caught errors as `logger.error('…', safeErrorMeta(err))` from `utils/safeError.js`, never the raw `err`: duplicate-key and validation errors carry the customer's email/phone in their message and stack.
 - **Secrets:** config comes from `process.env` only. No hard-coded credentials, and no `|| 'fallback-secret'` defaults outside tests.
 - Never add an upload route without auth (`protect` or `protectCustomer`) + a limiter + file type/size limits. Listing media uses signed direct uploads (`services/mediaStorage.js`), not files through the API.
+
+## Postgres / Prisma (shared with the separate `compare-crm` repo)
+
+- **`compare-crm` owns the schema and every migration.** This repo only creates `Lead`/`Enquiry` rows (via `services/leadIngestService.js`) and keeps a copy of `prisma/schema.prisma`.
+- **Never run `prisma migrate dev`, `migrate reset` or `db push` here.** This repo knows fewer migrations than the shared database, so Prisma would offer to reset (wipe) it. `prisma generate` is fine. Need a schema change? Make and migrate it in `compare-crm`, then sync the schema copy here.
+- Don't add new CRM endpoints, controllers or `/api/crm/*` routes here; that code is legacy and moving out.
+- Local `DATABASE_URL`/`DIRECT_URL` point at the shared Neon dev DB `compare_dev` (fake data only). Never point them at a database holding real leads.
 
 ## Performance
 

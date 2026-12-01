@@ -13,6 +13,13 @@
   transition: top var(--dur-fast) var(--ease-out);
 }
 
+/* Home page: the bar sits in the same place under the header but scrolls away
+   with the page. Absolute (not static) so it takes no space and the hero's
+   top padding, which already allows for it, stays correct. */
+.navigation-bar--scrolls {
+  position: absolute;
+}
+
 .nav-container {
   margin: 0 auto;
   padding: 0 var(--space-5); /* lines up with the header's logo */
