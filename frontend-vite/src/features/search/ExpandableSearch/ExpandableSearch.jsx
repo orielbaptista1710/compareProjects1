@@ -17,6 +17,29 @@ import "./ExpandableSearch.css";
 const MemoizedPropertyCard = React.memo(PropertyCardSmall);
 const NO_RESULTS = [];
 const RATE_LIMIT_MESSAGE = "Too many searches — please wait a moment and try again.";
+const PLACEHOLDER_TYPE_MS = 60; // per letter
+const PLACEHOLDER_HOLD_MS = 1800; // full sentence stays readable
+const PLACEHOLDER_FIRST_HOLD_MS = 3000;
+
+// Example searches shown (one at a time) in the empty input, so users see what
+// they can type. The picked city is woven in.
+// Every example must be something buildSearchIntent
+// (backend/services/searchService.js) really understands: BHK, property type,
+// furnishing, "RERA approved", "under/above/between" prices in lakh/Cr, and
+// "in <place>". Don't add phrases it can't parse (e.g. "ready to move") — they
+// would be searched as place names. Only the picked city is used, never a
+// made-up locality; with no city the "in <city>" part is dropped.
+const buildPlaceholders = (city) => {
+  const inCity = city ? ` in ${city}` : "";
+  return [
+    `Try "3 BHK apartment${inCity} under 2 Cr"`,
+    `Try "Fully furnished 2 BHK${inCity}"`,
+    `Try "RERA approved villa${inCity}"`,
+    `Try "Office space${inCity} under 1 Cr"`,
+    `Try "Plot${inCity} between 50 lakh and 1 Cr"`,
+    "Try a developer or project name",
+  ];
+};
 
 // react-query passes an AbortSignal and cancels the request when the query
 // key changes, so a slow response for an older query is simply dropped.
@@ -61,6 +84,37 @@ const ExpandableSearch = () => {
   const outsideClickRefs = useMemo(() => [wrapperRef], []);
 
   const debouncedQuery = useDebounce(query, 350);
+
+  // Typing-effect placeholder. The text is written straight to the input via a
+  // ref, not React state, so each letter costs no re-render of this component.
+  // It runs only while the input is empty, and not for reduced-motion users.
+  const inputRef = useRef(null);
+  const placeholders = useMemo(() => buildPlaceholders(city), [city]);
+  const isInputEmpty = query === "";
+  useEffect(() => {
+    const input = inputRef.current;
+    if (!input || !isInputEmpty) return;
+    input.placeholder = placeholders[0];
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches) return;
+
+    let index = 0;
+    let timer;
+    const typeNext = (len) => {
+      const text = placeholders[index];
+      input.placeholder = text.slice(0, len);
+      timer = setTimeout(
+        len < text.length ? () => typeNext(len + 1) : advance,
+        len < text.length ? PLACEHOLDER_TYPE_MS : PLACEHOLDER_HOLD_MS
+      );
+    };
+    function advance() {
+      index = (index + 1) % placeholders.length;
+      typeNext(1);
+    }
+    // First prompt is shown in full straight away: no animation on first paint.
+    timer = setTimeout(advance, PLACEHOLDER_FIRST_HOLD_MS);
+    return () => clearTimeout(timer);
+  }, [isInputEmpty, placeholders]);
 
   // A new query or a new city means a different list, so drop the old highlight.
   if (debouncedQuery !== prevDebouncedQuery || city !== prevCity) {
@@ -196,7 +250,8 @@ const ExpandableSearch = () => {
               onClick={() => setIsOpen(true)}
               onKeyDown={handleKeyDown}
               className="ai-search-input"
-              placeholder="Search properties"
+              ref={inputRef}
+              placeholder={placeholders[0]}
               aria-label="Search properties"
               role="combobox"
               aria-autocomplete="list"
