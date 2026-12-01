@@ -43,6 +43,7 @@ const renderProtectedRoute = ({
   currentUser = null,
   loading = false,
   syncingProfile = false,
+  profileError = false,
   children = <div>Protected Content</div>,
   initialEntries = ["/customer-profile"],
 } = {}) => {
@@ -53,6 +54,7 @@ const renderProtectedRoute = ({
           currentUser,
           loading,
           syncingProfile,
+          profileError,
         }}
       >
         <ProtectedCustomerRoute>
@@ -253,6 +255,21 @@ describe("ProtectedCustomerRoute", () => {
       expect(
         screen.queryByTestId("loading-spinner")
       ).not.toBeInTheDocument();
+    });
+  });
+
+  describe("signed in but the profile could not be loaded", () => {
+    it("renders the page (so it can offer Try again) instead of sending them to login", () => {
+      renderProtectedRoute({ currentUser: null, profileError: true });
+
+      expect(screen.getByText("Protected Content")).toBeInTheDocument();
+      expect(screen.getByTestId("location")).toHaveTextContent("/customer-profile");
+    });
+
+    it("still shows the spinner while the retry is in flight", () => {
+      renderProtectedRoute({ currentUser: null, profileError: true, syncingProfile: true });
+
+      expect(screen.getByTestId("loading-spinner")).toBeInTheDocument();
     });
   });
 

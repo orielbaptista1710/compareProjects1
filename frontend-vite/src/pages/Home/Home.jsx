@@ -1,4 +1,3 @@
-import NavigationBar from '../../shared/NavigationBar/NavigationBar';
 // import AnnouncementStrip from './HomePageComponents/AnnouncementStrip';
 // import RankedProjects from './HomePageComponents/RankedProjects'
 import Gallery from './HomePageComponents/Gallery'; 
@@ -30,7 +29,7 @@ function Home() {
         // image="https://www.compareprojects.com/assets/home-og.jpg"
       />
  
-       <NavigationBar />
+      {/* The navigation bar is rendered once, by App.jsx. */}
 
       {/* <AnnouncementStrip /> */}
 

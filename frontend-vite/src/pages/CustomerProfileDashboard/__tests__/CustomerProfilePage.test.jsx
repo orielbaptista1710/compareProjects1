@@ -54,6 +54,48 @@ const renderPage = ({ url = "/customer-profile", user = CUSTOMER } = {}) =>
 
 const shownTab = async () => (await screen.findByTestId("tab")).textContent;
 
+describe("CustomerProfilePage when the profile can't be loaded", () => {
+  beforeEach(() => {
+    workspace.value = { handleStartNew: vi.fn(), properties: [] };
+  });
+
+  const renderWith = (auth) =>
+    render(
+      <AuthContext.Provider value={{ loading: false, logout: vi.fn(), ...auth }}>
+        <MemoryRouter initialEntries={["/customer-profile"]}>
+          <CustomerProfilePage />
+        </MemoryRouter>
+      </AuthContext.Provider>
+    );
+
+  it("offers Try again instead of a blank page, and retries through refreshUser", () => {
+    const refreshUser = vi.fn();
+    renderWith({ currentUser: null, profileError: true, refreshUser });
+
+    expect(screen.getByRole("alert")).toHaveTextContent("couldn't load your profile");
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    expect(refreshUser).toHaveBeenCalledTimes(1);
+  });
+
+  it("always offers Log out, because a permanent failure never recovers by retrying", () => {
+    const logout = vi.fn();
+    renderWith({ currentUser: null, profileError: true, refreshUser: vi.fn(), logout });
+
+    fireEvent.click(screen.getByRole("button", { name: "Log out" }));
+    expect(logout).toHaveBeenCalledTimes(1);
+  });
+
+  it("disables the button while retrying", () => {
+    renderWith({ currentUser: null, profileError: true, syncingProfile: true, refreshUser: vi.fn() });
+    expect(screen.getByRole("button", { name: "Trying…" })).toBeDisabled();
+  });
+
+  it("stays empty (no error screen) when the user is simply logged out", () => {
+    const { container } = renderWith({ currentUser: null, profileError: false });
+    expect(container).toBeEmptyDOMElement();
+  });
+});
+
 describe("CustomerProfilePage posting tabs", () => {
   beforeEach(() => {
     flag.on = true;

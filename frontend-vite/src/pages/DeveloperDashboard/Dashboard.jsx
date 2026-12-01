@@ -49,6 +49,9 @@ const Dashboard = () => {
       const res = await API.get('/api/auth/me');
       return res.data.user;
     },
+    // A 401 means "not logged in": retrying only repeats api.js's session-expired
+    // toast. Network blips still get two retries so they don't look like a logout.
+    retry: (failureCount, error) => error?.response?.status !== 401 && failureCount < 2,
   });
 
   useEffect(() => {
@@ -88,6 +91,7 @@ const Dashboard = () => {
 
         {activeTab === 'sell' && (
           <SellPropertyForm
+            role={LISTED_BY.DEVELOPER}
             formData={formData}
             editingId={editingId}
             editingStatus={editingStatus}

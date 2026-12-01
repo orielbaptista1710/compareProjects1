@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent, waitFor, act } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Routes, Route, useParams } from "react-router-dom";
@@ -356,5 +356,42 @@ describe("ExpandableSearch", () => {
     await user.type(screen.getByRole("combobox"), "lodha");
 
     expect(await screen.findByRole("alert")).toHaveTextContent("Unable to fetch results");
+  });
+
+  describe("rotating placeholder", () => {
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it("types out example searches using the selected city", () => {
+      vi.useFakeTimers();
+      renderSearch();
+      const input = screen.getByRole("combobox");
+
+      expect(input).toHaveAttribute(
+        "placeholder",
+        'Try "3 BHK apartment in Mumbai under 2 Cr"'
+      );
+      act(() => { vi.advanceTimersByTime(3000 + 60); });
+      expect(input.placeholder).toBe("Tr"); // mid-typing
+      act(() => { vi.advanceTimersByTime(3000); });
+      expect(input.placeholder).toBe('Try "Fully furnished 2 BHK in Mumbai"');
+    });
+
+    it("drops the city from the examples when none is picked", () => {
+      cityState.city = null;
+      renderSearch();
+      expect(screen.getByRole("combobox")).toHaveAttribute(
+        "placeholder",
+        'Try "3 BHK apartment under 2 Cr"'
+      );
+    });
+
+    it("keeps a stable accessible name while the placeholder changes", () => {
+      vi.useFakeTimers();
+      renderSearch();
+      act(() => { vi.advanceTimersByTime(3000); });
+      expect(screen.getByRole("combobox", { name: "Search properties" })).toBeInTheDocument();
+    });
   });
 });

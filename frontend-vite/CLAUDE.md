@@ -1,6 +1,6 @@
 # frontend-vite/CLAUDE.md
 
-Rules for writing frontend code. Structure and test setup are in the root `CLAUDE.md`. Current open findings are in `../PRODUCTION_READINESS_AUDIT.md`.
+Rules for writing frontend code. Structure and test setup are in `../docs/ARCHITECTURE.md`; the hard rules (e.g. no `manualChunks`) are in the root `CLAUDE.md`. Current open findings are in `../PRODUCTION_READINESS_AUDIT.md`.
 
 ## Performance
 
