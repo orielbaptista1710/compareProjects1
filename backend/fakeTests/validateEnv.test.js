@@ -20,6 +20,7 @@ const PROD = {
   RENDER: "true",
   FIREBASE_SERVICE_ACCOUNT: '{"project_id":"demo"}',
   REACT_APP_FRONTEND_URL: "https://www.example.com,https://example.com",
+  TURNSTILE_SECRET_KEY: "turnstile-secret",
 };
 
 describe("validateEnv", () => {
@@ -67,6 +68,13 @@ describe("validateEnv", () => {
     expect(validateEnv({ ...DEV, FIREBASE_SERVICE_ACCOUNT: "{not json" })).toEqual([
       "FIREBASE_SERVICE_ACCOUNT: not valid JSON",
     ]);
+  });
+
+  it("requires the Turnstile secret in production, so lead forms are never left unprotected", () => {
+    expect(validateEnv({ ...PROD, TURNSTILE_SECRET_KEY: undefined })).toEqual([
+      "TURNSTILE_SECRET_KEY: required in production",
+    ]);
+    expect(validateEnv({ ...DEV })).toEqual([]);
   });
 
   it("requires Firebase credentials and real https origins in production", () => {

@@ -7,6 +7,12 @@ vi.mock("../../../api/api", () => ({
   default: { post: vi.fn() },
 }));
 
+// jsdom can't load Cloudflare's script, so the bot-check hook is stubbed.
+const turnstile = vi.hoisted(() => ({ token: "cf-token", reset: vi.fn() }));
+vi.mock("../../../hooks/useTurnstile", () => ({
+  default: () => ({ token: turnstile.token, reset: turnstile.reset, widget: null }),
+}));
+
 const fill = () => {
   fireEvent.change(screen.getByLabelText("Your name"), { target: { value: "Asha Rao" } });
   fireEvent.change(screen.getByLabelText("Company name"), { target: { value: "Rao Builders" } });
@@ -61,8 +67,17 @@ describe("DeveloperPopup", () => {
       developerPhone: "9876543210",
       developerContactConsent: true,
       source: "developer_popup",
+      turnstileToken: "cf-token",
     });
+    expect(turnstile.reset).toHaveBeenCalled(); // the token is single-use
     expect(screen.getByText(/\+91 9876543210/)).toBeInTheDocument();
+  });
+
+  it("keeps Send disabled until the bot check has a token", () => {
+    turnstile.token = "";
+    render(<DeveloperPopup isOpen onClose={vi.fn()} />);
+    expect(screen.getByRole("button", { name: "Send request" })).toBeDisabled();
+    turnstile.token = "cf-token";
   });
 
   it("tells a repeat sender their earlier request is in", async () => {

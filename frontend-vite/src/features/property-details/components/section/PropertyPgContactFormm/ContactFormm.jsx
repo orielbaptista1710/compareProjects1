@@ -18,6 +18,7 @@ import {
 
 import API from "../../../../../api/api";
 import { normalizeIndianMobile } from "../../../../../utils/phoneInput";
+import useTurnstile from "../../../../../hooks/useTurnstile";
 import { posterOf, POSTER, POSTER_LABELS } from "../../../../../constants/roles";
 import "./ContactFormm.css";
 
@@ -108,6 +109,7 @@ const Field = ({ label, error, icon: Icon, children }) => (
 
 const ContactFormm = ({ property }) => {
   const [submitStatus, setSubmitStatus] = useState(null);
+  const { token: turnstileToken, widget: turnstileWidget, reset: resetTurnstile } = useTurnstile();
 
   const {
     handleSubmit,
@@ -138,6 +140,7 @@ const ContactFormm = ({ property }) => {
         message: data.message?.trim() || "",
         source: "property_page_contact",
         propertyId: property?._id || null,
+        turnstileToken,
       });
 
       setSubmitStatus({
@@ -157,6 +160,8 @@ const ContactFormm = ({ property }) => {
         type: "error",
         message: getApiErrorMessage(err),
       });
+    } finally {
+      resetTurnstile(); // the token is single-use
     }
   };
 
@@ -387,11 +392,13 @@ const ContactFormm = ({ property }) => {
           </div>
         )}
 
+        {turnstileWidget}
+
         {/* Submit */}
         <button
           type="submit"
           className="cf-submit"
-          disabled={isSubmitting}
+          disabled={isSubmitting || !turnstileToken}
           aria-busy={isSubmitting}
         >
           {isSubmitting ? (
