@@ -45,7 +45,9 @@ const NavigationBar = () => {
   }, [location]);
 
   return (
-    <nav className="navigation-bar">
+    <nav
+      className={`navigation-bar${location.pathname === '/' ? ' navigation-bar--scrolls' : ''}`}
+    >
       <div className="nav-container">
         <div className="nav-centerr">
           <ul className="nav-menu">
