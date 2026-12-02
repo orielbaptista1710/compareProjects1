@@ -74,6 +74,10 @@ model CrmUser {
   failedLogins Int       @default(0) @map("failed_logins")
   lockedUntil  DateTime? @map("locked_until")
   lastLoginAt  DateTime? @map("last_login_at")
+  // Set when an admin creates the account or resets its password; cleared by POST /auth/change-password.
+  mustChangePassword Boolean @default(false) @map("must_change_password")
+  // "Can take new leads right now" (leave, off shift). Only meaningful for a sales_rep; an admin sets it.
+  isAvailable Boolean @default(true) @map("is_available")
   createdAt    DateTime  @default(now()) @map("created_at")
 
   sessions   CrmSession[]
@@ -266,6 +270,9 @@ model AuditLog {
   action     String // e.g. lead.reveal, lead.assign, lead.export
   targetType String   @map("target_type")
   targetId   String?  @map("target_id")
+  // What changed, for display. Only safe fields (see AUDIT_DETAIL_KEYS in services/crm/auditService.js).
+  // Null for rows written before it existed.
+  details    Json?
   createdAt  DateTime @default(now()) @map("created_at")
 
   @@index([actorId, createdAt])
