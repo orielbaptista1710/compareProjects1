@@ -24,10 +24,7 @@
 - [ ] Role/status strings come from `constants/roles.js`
 - [ ] If an endpoint's request, response or error codes changed, the change is spelled out under **What** above
 
-**If this touches the CRM (`/api/crm/*`, Postgres/Prisma):**
-- [ ] No `protect`, `isDeveloper` or `protectCustomer` under `/api/crm/*` (CRM has its own auth)
-- [ ] Every lead query is ANDed with `leadScope(user)`
-- [ ] `backend/openapi/crm.yaml` updated (and its version bumped) if a CRM endpoint changed
+**If this touches leads or Postgres/Prisma:**
 - [ ] The CRM lives in `compare-crm`: no new CRM features here, and no schema change made here (migrations are created in `compare-crm`; this repo only syncs its schema copy)
 
 **If this adds or upgrades a dependency:**

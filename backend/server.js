@@ -23,7 +23,6 @@ import customerActivityRoutes from './routes/customerActivityRoutes.js';
 import discoverRoutes from './routes/discoverRoutes.js';
 
 import leadRoutes from './routes/leadRoutes.js';
-import crmRoutes from './routes/crmRoutes.js';
 import healthRoutes from './routes/healthRoutes.js';
 
 import newsRoutes from "./routes/newsRoutes.js";
@@ -72,7 +71,6 @@ app.use('/api/customerActivity', customerActivityRoutes);
 app.use('/api/discover', discoverRoutes);  //have to fix this 
 
 app.use('/api/leads', leadRoutes);
-app.use('/api/crm', crmRoutes);
 
 app.use('/api/news', newsRoutes);
 app.use("/api/locations", locationRoutes);

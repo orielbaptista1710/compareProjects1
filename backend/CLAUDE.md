@@ -8,7 +8,7 @@ Rules for writing backend code. These are durable rules. Current open findings l
 - **Sanitize free text before persisting** anything shown to other users (titles, descriptions, amenities, reasons), using `sanitizeObject` from `utils/sanitizeInput.js`. Validate IDs with `mongoose.isValidObjectId` and never pass raw request objects into Mongo query filters (NoSQL operator injection).
 - **Every route gets a rate limiter** from `middleware/rateLimiters.js` (`publicLimiter`, `readLimiter`, `searchLimiter`, `authLimiter`, `loginUsernameLimiter`, `customerAuthLimiter`, `developerActionLimiter`, `adminActionLimiter`, `customerActionLimiter`, …). If none fits, add a new one to that file. Never define a limiter locally in a route or controller. One deliberate exception: `GET /api/health` (Render's health check, `routes/healthRoutes.js`) has no limiter, because a limiter would let a flood make Render see "unhealthy" and restart the service. It does no I/O beyond an in-memory flag. `/api/health/deep` does use `publicLimiter`.
 - **Client IP = `req.ip`** (`trust proxy` is set in `server.js`). Never key anything on the raw `x-forwarded-for` header; clients can spoof it.
-- **Auth middleware must match the user type:** `protect` (+ `isAdmin`/`isDeveloper`) → `req.user`; `protectCustomer` → `req.customer`. Nothing from either goes under `/api/crm/*`.
+- **Auth middleware must match the user type:** `protect` (+ `isAdmin`/`isDeveloper`) → `req.user`; `protectCustomer` → `req.customer`.
 - The developer/admin cookie is `SameSite=None`, so new state-changing (POST/PUT/PATCH/DELETE) cookie-auth routes must stay JSON-only and must not loosen CORS. Keep CSRF in mind.
 - **Errors:** `next(err)` into `middleware/errorMiddleware.js`. Never return `err.message` or stack traces to the client for 500s. Send a generic message and log the details.
 - **Logging:** use `utils/logger.js` only; no `console.log` in app code. Never log `req.body`, passwords, tokens, cookies, or contact details (phone/email). Log caught errors as `logger.error('…', safeErrorMeta(err))` from `utils/safeError.js`, never the raw `err`: duplicate-key and validation errors carry the customer's email/phone in their message and stack.
@@ -19,7 +19,7 @@ Rules for writing backend code. These are durable rules. Current open findings l
 
 - **`compare-crm` owns the schema and every migration.** This repo only creates `Lead`/`Enquiry` rows (via `services/leadIngestService.js`) and keeps a copy of `prisma/schema.prisma`.
 - **Never run `prisma migrate dev`, `migrate reset` or `db push` here.** This repo knows fewer migrations than the shared database, so Prisma would offer to reset (wipe) it. `prisma generate` is fine. Need a schema change? Make and migrate it in `compare-crm`, then sync the schema copy here.
-- Don't add new CRM endpoints, controllers or `/api/crm/*` routes here; that code is legacy and moving out.
+- Don't add CRM endpoints, controllers or `/api/crm/*` routes here; the CRM lives in `compare-crm`.
 - Local `DATABASE_URL`/`DIRECT_URL` point at the shared Neon dev DB `compare_dev` (fake data only). Never point them at a database holding real leads.
 
 ## Performance

@@ -67,7 +67,7 @@ User types:
 
 ### CRM (moved to a separate repo)
 - The CRM now lives in its own repo, `compare-crm`, which owns the Postgres schema and migrations. This repo only handles public lead intake at `/api/leads` (writes `Lead`/`Enquiry`) and keeps a copy of the schema. Never run `prisma migrate dev`, `migrate reset` or `db push` here.
-- The older internal CRM code (`/api/crm/*`, `docs/CRM_DESIGN.md`, `backend/openapi/crm.yaml`) is legacy and due for removal.
+- The older internal CRM code (`/api/crm/*`, `backend/openapi/crm.yaml`) has been removed from this repo.
 
 ---
 
@@ -77,13 +77,12 @@ User types:
 backend/
 ├── config/        Firebase Admin, Mongo, Prisma setup
 ├── constants/     role/status strings, listing rules, media limits
-├── controllers/   request handlers (controllers/crm/* for the CRM)
+├── controllers/   request handlers
 ├── fakeTests/     the real backend tests (misleading folder name)
 ├── middleware/    auth (protect, protectCustomer, isAdmin, ...), rate limiters, errors
 ├── models/        Mongoose models
-├── openapi/       CRM API contract (crm.yaml)
 ├── prisma/        Postgres schema and migrations
-├── routes/        one router per domain (routes/crm/* for the CRM)
+├── routes/        one router per domain
 ├── scripts/       one-off admin/maintenance scripts (create-user, delete-customer, ...)
 ├── services/      business logic (search, media storage, lead ingest, ...)
 ├── utils/, validators/
@@ -108,13 +107,11 @@ frontend-vite/src/
 | `CLAUDE.md`, `backend/CLAUDE.md`, `frontend-vite/CLAUDE.md` | Hard rules for working in the repo |
 | `docs/ARCHITECTURE.md` | Auth systems, roles/listings, request flow, search, frontend layout |
 | `backend/API_CONTRACT.md` | Account, listing and agent-approval endpoint shapes and error codes |
-| `backend/openapi/crm.yaml` | CRM API contract |
 | `docs/RUNBOOK.md` | What to do when production breaks (health checks, rollback, migrations, leaked secrets) |
 | `docs/SYSTEM_DESIGN.md`, `docs/HOSTING_OPTIONS.md`, `docs/cost-model/` | Scale phases, hosting and cost |
 | `docs/SECURITY_PLAN.md`, `PRODUCTION_READINESS_AUDIT.md`, `docs/review/` | Security plan and dated audits (open items are ticked off as they are fixed) |
 | `docs/MANUAL_QA.md` | Manual test checklist |
 | `docs/MOBILE_READINESS_PLAN.md` | Plan for a mobile app sharing this backend |
-| `docs/CRM_DESIGN.md`, `docs/crm-dev-kit/` | CRM design and developer kit |
 
 ---
 
