@@ -1,8 +1,10 @@
 // routes/customerRoutes.js
 import express from 'express';
+import mongoose from 'mongoose';
 const router = express.Router();
 
 import Customer from '../models/Customer.js';
+import prisma from '../config/prisma.js';
 import protectCustomer from '../middleware/protectCustomer.js';
 import customerAdminFire from '../config/firebaseAdmin.js';
 import { customerAuthLimiter, customerActionLimiter } from '../middleware/rateLimiters.js';
@@ -10,7 +12,7 @@ import logger from '../utils/logger.js';
 import { safeErrorMeta } from '../utils/safeError.js';
 import { agentApplicationSchema } from '../validators/agentApplicationValidator.js';
 import { customerSignupSchema } from '../validators/customerSignupValidator.js';
-import { AGENT_STATUS } from '../constants/roles.js';
+import { AGENT_STATUS, LISTED_BY } from '../constants/roles.js';
 
 // Any Firebase token problem (expired, revoked, malformed, wrong project) is the
 // client's to fix by signing in again — a 401, not a 500. Mongo errors also have
@@ -192,6 +194,80 @@ router.get('/me', customerActionLimiter, protectCustomer, async (req, res) => {
   } catch (err) {
     logger.error('Customer /me error', safeErrorMeta(err));
     res.status(500).json({ message: 'Server error' });
+  }
+});
+
+// ─── MY ENQUIRIES (protected) ────────────────────────────────
+// The lead inbox for owners and agents: buyer enquiries on listings this
+// customer posted. Read-only against Postgres (compare-crm owns the schema).
+// `select` is a whitelist: ip, userAgent, rawPayload and the CRM's lead stage /
+// assignee are never fetched, so they cannot leak. Developer enquiries are
+// excluded by listerType, and listerId must be this customer's own id.
+const ENQUIRIES_DEFAULT_LIMIT = 20;
+const ENQUIRIES_MAX_LIMIT = 50;
+const ENQUIRIES_MAX_PAGE = 500;
+const ENQUIRY_LISTER_TYPES = [LISTED_BY.OWNER, LISTED_BY.AGENT];
+
+const clampInt = (value, fallback, min, max) => {
+  const n = Number.parseInt(value, 10);
+  return Number.isFinite(n) ? Math.min(Math.max(n, min), max) : fallback;
+};
+
+router.get('/enquiries', customerActionLimiter, protectCustomer, async (req, res, next) => {
+  try {
+    const limit = clampInt(req.query.limit, ENQUIRIES_DEFAULT_LIMIT, 1, ENQUIRIES_MAX_LIMIT);
+    const page = clampInt(req.query.page, 1, 1, ENQUIRIES_MAX_PAGE);
+
+    const where = {
+      listerId: String(req.customer._id),
+      listerType: { in: ENQUIRY_LISTER_TYPES },
+    };
+    if (req.query.propertyId !== undefined) {
+      const { propertyId } = req.query;
+      if (typeof propertyId !== 'string' || !mongoose.isValidObjectId(propertyId)) {
+        return res.status(400).json({ message: 'Invalid propertyId' });
+      }
+      where.propertyId = propertyId;
+    }
+
+    const [rows, total] = await Promise.all([
+      prisma.enquiry.findMany({
+        where,
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+        skip: (page - 1) * limit,
+        take: limit,
+        select: {
+          id: true,
+          message: true,
+          loanInterest: true,
+          propertyId: true,
+          propertyTitle: true,
+          createdAt: true,
+          lead: { select: { name: true, phone: true, email: true } },
+        },
+      }),
+      prisma.enquiry.count({ where }),
+    ]);
+
+    res.json({
+      success: true,
+      enquiries: rows.map((e) => ({
+        id: e.id,
+        buyerName: e.lead?.name ?? null,
+        buyerPhone: e.lead?.phone ?? null,
+        buyerEmail: e.lead?.email ?? null,
+        message: e.message,
+        loanInterest: e.loanInterest,
+        propertyId: e.propertyId,
+        propertyTitle: e.propertyTitle,
+        createdAt: e.createdAt,
+      })),
+      page,
+      limit,
+      total,
+    });
+  } catch (err) {
+    next(err);
   }
 });
 
