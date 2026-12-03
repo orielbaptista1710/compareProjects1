@@ -22,6 +22,7 @@ vi.mock("../../../features/customer-dashboard/CustomerProfileDashComponents/tabs
 vi.mock("../../../features/customer-dashboard/CustomerProfileDashComponents/tabs/SettingsTab", () => stub("settings"));
 vi.mock("../../../features/customer-dashboard/CustomerProfileDashComponents/tabs/PostPropertyTab", () => stub("post"));
 vi.mock("../../../features/customer-dashboard/CustomerProfileDashComponents/tabs/MyListingsTab", () => stub("listings"));
+vi.mock("../../../features/customer-dashboard/CustomerProfileDashComponents/tabs/EnquiriesTab", () => stub("enquiries"));
 
 // What the shared workspace reports; the real hook is tested on its own
 const workspace = vi.hoisted(() => ({ value: null, args: null }));
@@ -150,14 +151,32 @@ describe("CustomerProfilePage posting tabs", () => {
     expect(await shownTab()).toBe("profile");
   });
 
-  it("with the feature off: no button, no menu item, no fetching, and ?tab=post is ignored", async () => {
+  it("opens the Enquiries tab from the menu", async () => {
+    renderPage();
+    fireEvent.click(screen.getByRole("button", { name: "Enquiries" }));
+    expect(await shownTab()).toBe("enquiries");
+  });
+
+  it("opens Enquiries directly from ?tab=enquiries", async () => {
+    renderPage({ url: "/customer-profile?tab=enquiries" });
+    expect(await shownTab()).toBe("enquiries");
+  });
+
+  it("with the feature off: no button, no menu items, no fetching, and ?tab=post / ?tab=enquiries are ignored", async () => {
     flag.on = false;
     renderPage({ url: "/customer-profile?tab=post" });
 
     expect(screen.queryByRole("button", { name: "Post a property" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "My listings" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Enquiries" })).not.toBeInTheDocument();
     expect(await shownTab()).toBe("profile");
     expect(workspace.args.enabled).toBe(false);
+  });
+
+  it("with the feature off, ?tab=enquiries falls back to the profile tab", async () => {
+    flag.on = false;
+    renderPage({ url: "/customer-profile?tab=enquiries" });
+    expect(await shownTab()).toBe("profile");
   });
 
   it("posts as an agent only once approved, and says so in the sidebar", () => {
