@@ -105,6 +105,12 @@ describe("customer lead consent (SEC-07)", () => {
     expect(createdEnquiry().consentAt).toBeInstanceOf(Date);
   });
 
+  it("keeps the v1 consent version on developer leads (their form has no sharing text)", async () => {
+    await request(app).post("/api/leads/developer").send(DEVELOPER);
+
+    expect(createdEnquiry().consentVersion).toBe("v1-2026-11");
+  });
+
   it("rejects a developer lead without consent", async () => {
     const res = await request(app)
       .post("/api/leads/developer")
