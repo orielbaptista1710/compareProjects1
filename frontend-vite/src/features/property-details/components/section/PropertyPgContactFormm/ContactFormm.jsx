@@ -20,6 +20,7 @@ import API from "../../../../../api/api";
 import { normalizeIndianMobile } from "../../../../../utils/phoneInput";
 import useTurnstile from "../../../../../hooks/useTurnstile";
 import { posterOf, POSTER, POSTER_LABELS } from "../../../../../constants/roles";
+import { LISTER_CONSENT_TEXT } from "../../../../../constants/consent";
 import "./ContactFormm.css";
 
 // ─────────────────────────────────────────────────────────────
@@ -338,7 +339,7 @@ const ContactFormm = ({ property }) => {
                 />
 
                 <span className="cf-check-text">
-                  I agree to be contacted via WhatsApp, SMS, phone and email
+                  {LISTER_CONSENT_TEXT}
                 </span>
               </label>
             )}

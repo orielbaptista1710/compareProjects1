@@ -100,7 +100,8 @@ describe("customer lead consent (SEC-07)", () => {
     const res = await request(app).post("/api/leads/customer").send(CUSTOMER);
 
     expect(res.status).toBe(201);
-    expect(createdEnquiry().consentVersion).toEqual(expect.any(String));
+    // v2 = the wording that says details are shared with the property poster.
+    expect(createdEnquiry().consentVersion).toBe("v2-2026-12");
     expect(createdEnquiry().consentAt).toBeInstanceOf(Date);
   });
 

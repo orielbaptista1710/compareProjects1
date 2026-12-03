@@ -17,6 +17,7 @@ import { useEscapeKey } from "../../../../../hooks/useEscapeKey";
 import useTurnstile from "../../../../../hooks/useTurnstile";
 import { isValidEmail } from "../../../../../utils/emailValidation";
 import { normalizeIndianMobile } from "../../../../../utils/phoneInput";
+import { LISTER_CONSENT_TEXT } from "../../../../../constants/consent";
 
 import "./QuickLinks.css";
 
@@ -415,7 +416,7 @@ function QuickLinks({ property }) {
                   }}
                   disabled={loading}
                 />
-                I agree to be contacted via phone, WhatsApp, SMS or email.
+                {LISTER_CONSENT_TEXT}
               </label>
 
               {status && (
