@@ -13,9 +13,12 @@ import { LISTED_BY, LISTING_STATUS } from "../constants/roles.js";
 
 const ONE_DAY_MS = 24 * 60 * 60 * 1000;
 
-// Bump when the consent wording changes. TODO: the website consent text must
-// say details are shared with the lister and our team (DPDP).
-const CONSENT_VERSION = "v1-2026-11";
+// Bump when the consent wording changes. The property-page forms' text
+// (frontend constants/consent.js) says details are shared with the property
+// poster and our team (DPDP); v1 did not.
+// Only buyer forms carry that text; the developer popup keeps v1.
+const CONSENT_VERSION_BUYER = "v2-2026-12";
+const CONSENT_VERSION_OTHER = "v1-2026-11";
 
 // A Mongo failure must not lose the lead: store the enquiry without the snapshot.
 async function snapshotProperty(propertyId) {
@@ -115,7 +118,7 @@ export async function ingestEnquiry({
           propertyTypeInterest: preferences.propertyType ?? null,
           message: preferences.message ?? null,
           loanInterest: preferences.loanInterest ?? null,
-          consentVersion: CONSENT_VERSION,
+          consentVersion: category === "buyer" ? CONSENT_VERSION_BUYER : CONSENT_VERSION_OTHER,
           consentAt: now,
           rawPayload,
           ip: client.ip ?? null,

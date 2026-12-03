@@ -33,6 +33,7 @@ import {
 import API from "../../../../../api/api";
 import { isValidEmail, suggestEmail } from "../../../../../utils/emailValidation";
 import useTurnstile from "../../../../../hooks/useTurnstile";
+import { LISTER_CONSENT_TEXT } from "../../../../../constants/consent";
 import { normalizeIndianMobile, isValidIndianMobile } from "../../../../../utils/phoneInput";
 import { PROPERTY_TYPE_CONFIG } from "../../../../../assests/constants/propertyTypeConfig";
 
@@ -622,7 +623,7 @@ const SmartContactForm = ({ isInSheet = false }) => {
                             }
                             label={
                               <Typography fontSize="12px" color="var(--color-ink-muted)">
-                                I agree to be contacted via phone, WhatsApp, SMS or email.
+                                {LISTER_CONSENT_TEXT}
                               </Typography>
                             }
                           />
