@@ -24,6 +24,7 @@ const project = (row, select) =>
 const matches = (row, where) =>
   row.listerId === where.listerId &&
   where.listerType.in.includes(row.listerType) &&
+  row.consentVersion === where.consentVersion &&
   (where.propertyId === undefined || row.propertyId === where.propertyId);
 
 const prismaMock = vi.hoisted(() => ({
@@ -47,11 +48,14 @@ const makeRow = (over) => ({
   createdAt: new Date("2026-01-01T10:00:00Z"),
   listerType: "owner",
   listerId: "someone",
-  lead: { name: "Asha Rao", phone: "9876543210", email: "asha@example.com", stage: "contacted", assignedTo: "crm-1" },
+  consentVersion: "v2-2026-12",
+  // The Lead keeps whoever enquired first (an old name/email); the enquiry's
+  // rawPayload holds what this buyer typed now.
+  lead: { name: "Old Name", phone: "+919876543210", email: "old@example.com", stage: "contacted", assignedTo: "crm-1" },
   // columns that must never reach the client
   ip: "203.0.113.9",
   userAgent: "Mozilla/5.0",
-  rawPayload: { secret: "x" },
+  rawPayload: { customerName: "Asha Rao", customerEmail: "asha@example.com", secret: "x", budget: "90L" },
   ...over,
 });
 
@@ -136,22 +140,80 @@ describe("GET /api/customers/enquiries", () => {
     expect(Object.keys(res.body.enquiries[0]).sort()).toEqual(
       ["buyerEmail", "buyerName", "buyerPhone", "createdAt", "id", "loanInterest", "message", "propertyId", "propertyTitle"]
     );
-    expect(res.body.enquiries[0]).toMatchObject({
-      buyerName: "Asha Rao",
-      buyerPhone: "9876543210",
-      buyerEmail: "asha@example.com",
-    });
     const text = JSON.stringify(res.body);
-    for (const leak of ["203.0.113.9", "Mozilla", "rawPayload", "secret", "stage", "assignedTo", "crm-1"]) {
+    for (const leak of ["203.0.113.9", "Mozilla", "rawPayload", "secret", "90L", "stage", "assignedTo", "crm-1"]) {
       expect(text).not.toContain(leak);
     }
     // and the query itself never asks for them
     const { select } = prismaMock.enquiry.findMany.mock.calls[0][0];
     expect(select).not.toHaveProperty("ip");
     expect(select).not.toHaveProperty("userAgent");
-    expect(select).not.toHaveProperty("rawPayload");
     expect(select.lead.select).not.toHaveProperty("stage");
     expect(select.lead.select).not.toHaveProperty("assignedTo");
+    expect(select.lead.select).not.toHaveProperty("name");
+    expect(select.lead.select).not.toHaveProperty("email");
+  });
+
+  it("shows the name and email typed on this enquiry, not the Lead's first-ever values", async () => {
+    const me = await createCustomer();
+    db.rows = [makeRow({ listerId: String(me._id) })];
+
+    const res = await request(app)
+      .get("/api/customers/enquiries")
+      .set("Authorization", `Bearer ${tokenFor(me)}`);
+
+    expect(res.body.enquiries[0]).toMatchObject({
+      buyerName: "Asha Rao",
+      buyerEmail: "asha@example.com",
+      buyerPhone: "+919876543210",
+    });
+    expect(JSON.stringify(res.body)).not.toContain("old@example.com");
+  });
+
+  it("hides enquiries made under the old consent wording", async () => {
+    const me = await createCustomer();
+    db.rows = [
+      makeRow({ id: "v1", listerId: String(me._id), consentVersion: "v1-2026-11" }),
+      makeRow({ id: "v2", listerId: String(me._id) }),
+    ];
+
+    const res = await request(app)
+      .get("/api/customers/enquiries")
+      .set("Authorization", `Bearer ${tokenFor(me)}`);
+
+    expect(res.body.enquiries.map((e) => e.id)).toEqual(["v2"]);
+    expect(prismaMock.enquiry.findMany.mock.calls[0][0].where).toEqual({
+      listerId: String(me._id),
+      listerType: { in: ["owner", "agent"] },
+      consentVersion: "v2-2026-12",
+    });
+  });
+
+  it("tells caches not to store the response", async () => {
+    const me = await createCustomer();
+    const res = await request(app)
+      .get("/api/customers/enquiries")
+      .set("Authorization", `Bearer ${tokenFor(me)}`);
+    expect(res.headers["cache-control"]).toBe("no-store");
+  });
+
+  it("refuses a suspended account", async () => {
+    const me = await createCustomer({ isActive: false });
+    const res = await request(app)
+      .get("/api/customers/enquiries")
+      .set("Authorization", `Bearer ${tokenFor(me)}`);
+    expect(res.status).toBe(403);
+    expect(prismaMock.enquiry.findMany).not.toHaveBeenCalled();
+  });
+
+  it("returns a generic 500 when Postgres fails, without leaking the error", async () => {
+    const me = await createCustomer();
+    prismaMock.enquiry.findMany.mockRejectedValueOnce(new Error("connect ECONNREFUSED db.internal:5432"));
+    const res = await request(app)
+      .get("/api/customers/enquiries")
+      .set("Authorization", `Bearer ${tokenFor(me)}`);
+    expect(res.status).toBe(500);
+    expect(JSON.stringify(res.body)).not.toContain("ECONNREFUSED");
   });
 
   it("orders newest first and paginates with a clamped limit", async () => {

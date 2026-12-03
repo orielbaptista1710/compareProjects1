@@ -13,6 +13,7 @@ import { safeErrorMeta } from '../utils/safeError.js';
 import { agentApplicationSchema } from '../validators/agentApplicationValidator.js';
 import { customerSignupSchema } from '../validators/customerSignupValidator.js';
 import { AGENT_STATUS, LISTED_BY } from '../constants/roles.js';
+import { CONSENT_VERSION_BUYER } from '../services/leadIngestService.js';
 
 // Any Firebase token problem (expired, revoked, malformed, wrong project) is the
 // client's to fix by signing in again — a 401, not a 500. Mongo errors also have
@@ -200,13 +201,20 @@ router.get('/me', customerActionLimiter, protectCustomer, async (req, res) => {
 // ─── MY ENQUIRIES (protected) ────────────────────────────────
 // The lead inbox for owners and agents: buyer enquiries on listings this
 // customer posted. Read-only against Postgres (compare-crm owns the schema).
-// `select` is a whitelist: ip, userAgent, rawPayload and the CRM's lead stage /
-// assignee are never fetched, so they cannot leak. Developer enquiries are
+// `select` is a whitelist: ip, userAgent and the CRM's lead stage / assignee are
+// never fetched. rawPayload is fetched only to read the name and email this
+// buyer typed on THIS enquiry (the Lead row keeps whoever enquired first, which
+// can be another enquiry's email); it is never returned. Developer enquiries are
 // excluded by listerType, and listerId must be this customer's own id.
+// Only enquiries stamped with the buyer-form consent version are shown: that
+// wording tells the buyer their details go to the property poster; v1 did not.
+// When the consent wording is bumped, update CONSENT_VERSION_BUYER together.
 const ENQUIRIES_DEFAULT_LIMIT = 20;
 const ENQUIRIES_MAX_LIMIT = 50;
 const ENQUIRIES_MAX_PAGE = 500;
 const ENQUIRY_LISTER_TYPES = [LISTED_BY.OWNER, LISTED_BY.AGENT];
+
+const textOrNull = (v) => (typeof v === 'string' && v ? v : null);
 
 const clampInt = (value, fallback, min, max) => {
   const n = Number.parseInt(value, 10);
@@ -221,6 +229,7 @@ router.get('/enquiries', customerActionLimiter, protectCustomer, async (req, res
     const where = {
       listerId: String(req.customer._id),
       listerType: { in: ENQUIRY_LISTER_TYPES },
+      consentVersion: CONSENT_VERSION_BUYER,
     };
     if (req.query.propertyId !== undefined) {
       const { propertyId } = req.query;
@@ -243,19 +252,22 @@ router.get('/enquiries', customerActionLimiter, protectCustomer, async (req, res
           propertyId: true,
           propertyTitle: true,
           createdAt: true,
-          lead: { select: { name: true, phone: true, email: true } },
+          rawPayload: true,
+          lead: { select: { phone: true } },
         },
       }),
       prisma.enquiry.count({ where }),
     ]);
 
+    // Buyer contact details: never let a shared cache keep them.
+    res.set('Cache-Control', 'no-store');
     res.json({
       success: true,
       enquiries: rows.map((e) => ({
         id: e.id,
-        buyerName: e.lead?.name ?? null,
+        buyerName: textOrNull(e.rawPayload?.customerName),
         buyerPhone: e.lead?.phone ?? null,
-        buyerEmail: e.lead?.email ?? null,
+        buyerEmail: textOrNull(e.rawPayload?.customerEmail),
         message: e.message,
         loanInterest: e.loanInterest,
         propertyId: e.propertyId,
