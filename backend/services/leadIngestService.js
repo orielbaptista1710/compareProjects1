@@ -17,7 +17,7 @@ const ONE_DAY_MS = 24 * 60 * 60 * 1000;
 // (frontend constants/consent.js) says details are shared with the property
 // poster and our team (DPDP); v1 did not.
 // Only buyer forms carry that text; the developer popup keeps v1.
-const CONSENT_VERSION_BUYER = "v2-2026-12";
+export const CONSENT_VERSION_BUYER = "v2-2026-12";
 const CONSENT_VERSION_OTHER = "v1-2026-11";
 
 // A Mongo failure must not lose the lead: store the enquiry without the snapshot.
