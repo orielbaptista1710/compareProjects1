@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { parseFiltersFromURL, formatFilterValue } from "../filters.schema";
+import { parseFiltersFromURL, formatFilterValue, searchAfterClear } from "../filters.schema";
 import { SORT_OPTIONS } from "../sortOptions";
 
 describe("parseFiltersFromURL — area", () => {
@@ -30,6 +30,30 @@ describe("parseFiltersFromURL — page scope (Projects / Buy links)", () => {
 
   it("is empty when absent", () => {
     expect(parseFiltersFromURL("")).toMatchObject({ listedBy: "", intent: "" });
+  });
+});
+
+describe("searchAfterClear — Clear all with a Projects / Buy scope", () => {
+  const clear = (search) => searchAfterClear(parseFiltersFromURL(search), search);
+
+  it("drops every filter but keeps the scope", () => {
+    expect(clear("?listedBy=developer&city=Pune&bhk=2")).toBe("?listedBy=developer");
+    expect(clear("?intent=buy&listedBy=agent&bhk=2")).toBe("?listedBy=agent&intent=buy");
+  });
+
+  it("shows everything once only the scope is left", () => {
+    expect(clear("?listedBy=developer")).toBe("");
+    expect(clear("?intent=buy")).toBe("");
+  });
+
+  it("clears to the plain page when there is no scope", () => {
+    expect(clear("?city=Pune&bhk=2")).toBe("");
+    expect(clear("")).toBe("");
+  });
+
+  it("does not carry an invalid scope forward", () => {
+    expect(clear("?listedBy=hacker&city=Pune")).toBe("");
+    expect(clear("?listedBy=hacker")).toBe("");
   });
 });
 

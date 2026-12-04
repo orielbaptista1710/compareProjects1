@@ -176,12 +176,12 @@ function Header() {
         </Link>
       </li>
       <li>
-        <Link to="/" className="header-nav-link" >
+        <Link to="/" className="header-nav-link" onClick={closeMenu}>
           Rent
         </Link>
       </li>
       <li>
-        <Link to="/" className="header-nav-link" >
+        <Link to="/" className="header-nav-link" onClick={closeMenu}>
           For Owners
         </Link>
       </li>

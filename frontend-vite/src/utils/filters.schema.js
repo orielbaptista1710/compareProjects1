@@ -78,6 +78,22 @@ export const parseFiltersFromURL = (search) => {
   };
 };
 
+// Set by the header's Projects / Buy links. Not something picked in the filter
+// panel, so it stays out of "N active" counts.
+export const SCOPE_KEYS = ["listedBy", "intent"];
+
+// Query string after "Clear all": every filter goes, but the Projects / Buy
+// scope stays. Once only the scope is left, clearing again shows everything,
+// so "Reset filters" on an empty Projects page is never a no-op.
+export const searchAfterClear = (filters, search) => {
+  const onlyScopeLeft = [...new URLSearchParams(search).keys()].every((k) => SCOPE_KEYS.includes(k));
+  if (onlyScopeLeft) return "";
+  const scope = new URLSearchParams();
+  SCOPE_KEYS.forEach((key) => filters[key] && scope.set(key, filters[key]));
+  const qs = scope.toString();
+  return qs ? `?${qs}` : "";
+};
+
 /* ================================
    formatFilterValue
    — used by active-filter chips
