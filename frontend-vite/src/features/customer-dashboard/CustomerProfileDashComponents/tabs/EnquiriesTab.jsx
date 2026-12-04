@@ -11,8 +11,8 @@ import "./EnquiriesTab.css";
 const EnquiryRow = ({ enquiry }) => {
   const name = enquiry.buyerName || "Buyer";
   return (
-    <li className="eq-row">
-      <div className="eq-buyer">
+    <div className="eq-row" role="row">
+      <div className="eq-buyer" role="cell">
         <span className="eq-avatar" aria-hidden="true">{initialsOf(enquiry.buyerName)}</span>
         <div className="eq-buyer__text">
           <p className="eq-buyer__name">{name}</p>
@@ -24,13 +24,13 @@ const EnquiryRow = ({ enquiry }) => {
         </div>
       </div>
 
-      <div className="eq-about">
+      <div className="eq-about" role="cell">
         {enquiry.propertyTitle && <p className="eq-about__listing">{enquiry.propertyTitle}</p>}
         {enquiry.message && <p className="eq-about__message">{enquiry.message}</p>}
         {enquiry.loanInterest && <span className="eq-chip">Interested in a home loan</span>}
       </div>
 
-      <div className="eq-actions">
+      <div className="eq-actions" role="cell">
         {enquiry.buyerPhone && (
           <a
             className="eq-action eq-action--call"
@@ -52,13 +52,17 @@ const EnquiryRow = ({ enquiry }) => {
           </a>
         )}
       </div>
-    </li>
+    </div>
   );
 };
 
 const EnquiriesTab = () => {
   const [page, setPage] = useState(1);
   const { enquiries, total, totalPages, isPending, isError, isFetching, refetch } = useMyEnquiries({ page });
+
+  // The total can shrink while the owner is on a later page; that page is then
+  // empty. Step back to the last real page instead of showing a blank board.
+  if (!isPending && !isError && total > 0 && page > totalPages) setPage(totalPages);
 
   let body;
   if (isPending) {
@@ -82,16 +86,18 @@ const EnquiriesTab = () => {
   } else {
     body = (
       <div className="eq-board">
-        <div className="eq-head" aria-hidden="true">
-          <span>Buyer</span>
-          <span>Listing and message</span>
-          <span className="eq-head__contact">Contact</span>
+        <div role="table" aria-label="Enquiries">
+          <div className="eq-head" role="row">
+            <span role="columnheader">Buyer</span>
+            <span role="columnheader">Listing and message</span>
+            <span role="columnheader" className="eq-head__contact">Contact</span>
+          </div>
+          <div className="eq-list" role="rowgroup" aria-busy={isFetching}>
+            {enquiries.map((e) => (
+              <EnquiryRow key={e.id} enquiry={e} />
+            ))}
+          </div>
         </div>
-        <ul className="eq-list" aria-busy={isFetching}>
-          {enquiries.map((e) => (
-            <EnquiryRow key={e.id} enquiry={e} />
-          ))}
-        </ul>
         {totalPages > 1 && (
           <nav className="eq-pager" aria-label="Enquiries pages">
             <button
