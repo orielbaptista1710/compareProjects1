@@ -2,7 +2,8 @@
 // Reuse the shared ₹ formatter (already used elsewhere for price display) instead of
 // duplicating lakh/crore formatting logic here
 import { formatCurrencyShort } from "./formatters";
- 
+import { LISTED_BY, LISTED_BY_LABELS } from "../constants/roles";
+
 /* ================================
    Default filter state
    — single source of truth shared by
@@ -21,7 +22,10 @@ export const DEFAULT_FILTERS = {
   parkings:         [],
   amenities:        [],   
   floorLabel:       [],
-  possessionStatus: [],   
+  possessionStatus: [],
+  // Page scope set by the header's Projects / Buy links ("" = everything).
+  listedBy:         "",   // owner | agent | developer
+  intent:           "",   // buy (everything except rentals)
 };
 
 export const parseFiltersFromURL = (search) => {
@@ -68,7 +72,26 @@ export const parseFiltersFromURL = (search) => {
     possessionStatus: p.getAll('possessionStatus'),
     floorLabel:       p.getAll('floorLabel'),
     amenities:        p.getAll('amenities'),
+    // Only known values; anything else in a shared link is dropped, as the API does.
+    listedBy:         Object.values(LISTED_BY).includes(p.get('listedBy')) ? p.get('listedBy') : '',
+    intent:           p.get('intent') === 'buy' ? 'buy' : '',
   };
+};
+
+// Set by the header's Projects / Buy links. Not something picked in the filter
+// panel, so it stays out of "N active" counts.
+export const SCOPE_KEYS = ["listedBy", "intent"];
+
+// Query string after "Clear all": every filter goes, but the Projects / Buy
+// scope stays. Once only the scope is left, clearing again shows everything,
+// so "Reset filters" on an empty Projects page is never a no-op.
+export const searchAfterClear = (filters, search) => {
+  const onlyScopeLeft = [...new URLSearchParams(search).keys()].every((k) => SCOPE_KEYS.includes(k));
+  if (onlyScopeLeft) return "";
+  const scope = new URLSearchParams();
+  SCOPE_KEYS.forEach((key) => filters[key] && scope.set(key, filters[key]));
+  const qs = scope.toString();
+  return qs ? `?${qs}` : "";
 };
 
 /* ================================
@@ -115,6 +138,12 @@ export const formatFilterValue = (key, value) => {
   const stringValue = String(value).trim();
 
   switch (key) {
+    case "listedBy":
+      return LISTED_BY_LABELS[stringValue] ?? stringValue;
+
+    case "intent":
+      return "Buy";
+
     case "bhk":
       return `${stringValue} BHK`;
 

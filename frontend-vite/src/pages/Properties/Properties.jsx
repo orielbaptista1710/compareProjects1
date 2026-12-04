@@ -17,7 +17,7 @@ import Pagination         from '../../features/properties/components/PropertyPag
 import Seo                from '../../database/Seo';
 
 import API from '../../api/api';
-import { DEFAULT_FILTERS, formatFilterValue, parseFiltersFromURL } from '../../utils/filters.schema';
+import { DEFAULT_FILTERS, SCOPE_KEYS, formatFilterValue, parseFiltersFromURL, searchAfterClear } from '../../utils/filters.schema';
 import { SORT_OPTIONS } from '../../utils/sortOptions';
 import { FILTER_LABELS } from '../../assests/constants/propertyTypeConfig';
 import { useCityUrlSync } from './useCityUrlSync';
@@ -260,8 +260,8 @@ if (prevFiltersAndSort.filters !== filters || prevFiltersAndSort.sortBy !== sort
   const clearFilters = useCallback(() => {
     debouncedSearch.cancel();
     setSearchInput('');
-    navigate('/properties');
-  }, [navigate, debouncedSearch]);
+    navigate(`/properties${searchAfterClear(filters, location.search)}`);
+  }, [navigate, debouncedSearch, filters, location.search]);
 
   // ── Compare helpers ────────────────────────
 
@@ -313,6 +313,10 @@ if (prevFiltersAndSort.filters !== filters || prevFiltersAndSort.sortBy !== sort
 
     return chips;
   }, [filters]);
+
+  // The Projects / Buy scope isn't something the user picked in the panel, so
+  // it stays out of the "N active" counts and the Clear all button.
+  const filterCount = activeChips.filter(({ key }) => !SCOPE_KEYS.includes(key)).length;
 
   // ── SEO ────────────────────────────────────
 
@@ -405,9 +409,9 @@ if (prevFiltersAndSort.filters !== filters || prevFiltersAndSort.sortBy !== sort
               Back
             </button>
 
-            {activeChips.length > 0 && (
+            {filterCount > 0 && (
               <span className="filter-drawer-chip-count">
-                {activeChips.length} active
+                {filterCount} active
               </span>
             )}
           </div>
@@ -433,14 +437,14 @@ if (prevFiltersAndSort.filters !== filters || prevFiltersAndSort.sortBy !== sort
 
             <button
               type="button"
-              className={`mobile-filter-btn ${activeChips.length > 0 ? 'has-filters' : ''}`}
+              className={`mobile-filter-btn ${filterCount > 0 ? 'has-filters' : ''}`}
               onClick={() => setIsFilterOpen(true)}
-              aria-label={`Open filters${activeChips.length > 0 ? `, ${activeChips.length} active` : ''}`}
+              aria-label={`Open filters${filterCount > 0 ? `, ${filterCount} active` : ''}`}
             >
               <SlidersHorizontal size={14} />
               Filters
-              {activeChips.length > 0 && (
-                <span className="mobile-filter-count">{activeChips.length}</span>
+              {filterCount > 0 && (
+                <span className="mobile-filter-count">{filterCount}</span>
               )}
             </button>
 
@@ -501,13 +505,15 @@ if (prevFiltersAndSort.filters !== filters || prevFiltersAndSort.sortBy !== sort
                 </span>
               ))}
 
-              <button
-                type="button"
-                className="clear-all-filters"
-                onClick={clearFilters}
-              >
-                Clear all
-              </button>
+              {filterCount > 0 && (
+                <button
+                  type="button"
+                  className="clear-all-filters"
+                  onClick={clearFilters}
+                >
+                  Clear all
+                </button>
+              )}
             </div>
           )}
 

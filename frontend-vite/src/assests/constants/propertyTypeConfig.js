@@ -75,5 +75,8 @@ export const FILTER_LABELS = {
   possessionStatus: "Possession Status",
   floorLabel: "Floor",
   amenities: "Amenities",
+
+  listedBy: "Listed by",
+  intent: "For",
 };
 

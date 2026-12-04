@@ -166,13 +166,23 @@ function Header() {
         </button>
       </li>
       <li>
-        <Link to="/properties" className="header-nav-link" onClick={closeMenu}>
+        <Link to="/properties?listedBy=developer" className="header-nav-link" onClick={closeMenu}>
           Projects
         </Link>
       </li>
       <li>
-        <Link to="/" className="header-nav-link" >
+        <Link to="/properties?intent=buy" className="header-nav-link" onClick={closeMenu}>
           Buy
+        </Link>
+      </li>
+      <li>
+        <Link to="/" className="header-nav-link" onClick={closeMenu}>
+          Rent
+        </Link>
+      </li>
+      <li>
+        <Link to="/" className="header-nav-link" onClick={closeMenu}>
+          For Owners
         </Link>
       </li>
       <li>
