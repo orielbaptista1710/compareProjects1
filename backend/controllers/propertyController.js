@@ -459,6 +459,20 @@ const getAllApprovedProperties = asyncHandler(async (req, res) => {
     if (safeCity) query.city = { $regex: new RegExp(`^${safeCity}$`, 'i') };
   }
 
+  // ── Who posted it / buy intent ───────────────
+  // Only known values reach the query; anything else (a bad string, or an
+  // array/object from ?listedBy[$ne]=x) is ignored, so old links still work.
+  // Listings without listedBy predate agents and owners: they are developer
+  // listings, and `null` in $in matches a missing field.
+  const { listedBy, intent } = req.query;
+  if (typeof listedBy === 'string' && Object.values(LISTED_BY).includes(listedBy)) {
+    query.listedBy = listedBy === LISTED_BY.DEVELOPER
+      ? { $in: [LISTED_BY.DEVELOPER, null] }
+      : listedBy;
+  }
+  // Buy = everything except rentals. $ne also matches listings with no listingType.
+  if (intent === 'buy') query.listingType = { $ne: 'rent' };
+
   // ── Array filters ($in) ──────────────────────
   const arrayFilters = [
     'locality', 'propertyType', 'furnishing',
