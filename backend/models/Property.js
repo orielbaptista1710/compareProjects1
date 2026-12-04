@@ -551,6 +551,12 @@ propertySchema.index({
   projectKey: 1,
 });
 
+// "Projects" page scope: approved listings by poster (listedBy=developer)
+propertySchema.index({
+  status: 1,
+  listedBy: 1,
+});
+
 // Recent properties
 propertySchema.index({
   status: 1,
