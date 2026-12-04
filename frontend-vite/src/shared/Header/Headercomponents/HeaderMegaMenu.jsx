@@ -1,6 +1,7 @@
 // HeaderMegaMenu: the "For Owners" / "For Agents" dropdown in the header.
 // Opens on click (works for touch and keyboard); closes on Escape, an outside
-// click, or choosing a link. Content comes from headerMenus.js.
+// click, or choosing a link. Content comes from headerMenus.js. Post Property
+// goes to the signup page for visitors and to /post-property once signed in.
 import { useId, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ChevronDown } from "lucide-react";
@@ -8,10 +9,11 @@ import { useOutsideClick } from "../../../hooks/useOutsideClick";
 import { useEscapeKey } from "../../../hooks/useEscapeKey";
 import "./HeaderMegaMenu.css";
 
-export default function HeaderMegaMenu({ menu, closeMenu }) {
+export default function HeaderMegaMenu({ menu, closeMenu, signedIn = false }) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef(null);
   const panelId = useId();
+  const postPath = signedIn ? "/post-property" : menu.signupPath;
 
   const close = () => setOpen(false);
   useOutsideClick(open, [rootRef], close);
@@ -51,7 +53,7 @@ export default function HeaderMegaMenu({ menu, closeMenu }) {
 
           <ul className="header-mega__list">
             <li>
-              <Link to={menu.signupPath} className="header-mega__item" onClick={handleNavigate}>
+              <Link to={postPath} className="header-mega__item" onClick={handleNavigate}>
                 Post Property
                 <span className="header-mega__badge">Free</span>
               </Link>
@@ -69,7 +71,7 @@ export default function HeaderMegaMenu({ menu, closeMenu }) {
           <div className="header-mega__banner">
             <p className="header-mega__banner-title">{menu.banner.title}</p>
             <p className="header-mega__banner-text">{menu.banner.text}</p>
-            <Link to={menu.signupPath} className="header-mega__cta" onClick={handleNavigate}>
+            <Link to={postPath} className="header-mega__cta" onClick={handleNavigate}>
               Post Property
             </Link>
           </div>

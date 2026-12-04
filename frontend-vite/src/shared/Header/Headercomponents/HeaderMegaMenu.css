@@ -181,7 +181,8 @@ a.header-mega__item:hover {
 
 /* ── Mobile drawer: a plain expandable section, no banner ── */
 @media (max-width: 1199px) {
-  .header-mega__trigger {
+  /* Same specificity as Header.css's drawer rule, which sets flex-start */
+  .header-nav-center .header-mega__trigger {
     justify-content: space-between;
   }
 

@@ -5,11 +5,11 @@ import { MemoryRouter } from "react-router-dom";
 import HeaderMegaMenu from "../HeaderMegaMenu";
 import { OWNER_MENU, AGENT_MENU } from "../headerMenus";
 
-const renderMenu = (menu = OWNER_MENU, closeMenu = vi.fn()) => {
+const renderMenu = (menu = OWNER_MENU, closeMenu = vi.fn(), signedIn = false) => {
   render(
     <MemoryRouter>
       <ul>
-        <HeaderMegaMenu menu={menu} closeMenu={closeMenu} />
+        <HeaderMegaMenu menu={menu} closeMenu={closeMenu} signedIn={signedIn} />
       </ul>
     </MemoryRouter>
   );
@@ -53,6 +53,15 @@ describe("HeaderMegaMenu", () => {
       expect(link).toHaveAttribute("href", "/agent-signup")
     );
     expect(screen.getByText("Agent Offerings")).toBeInTheDocument();
+  });
+
+  it.each([OWNER_MENU, AGENT_MENU])("sends a signed-in user to /post-property ($label)", (menu) => {
+    const { trigger } = renderMenu(menu, vi.fn(), true);
+    fireEvent.click(trigger);
+
+    screen.getAllByRole("link", { name: /post property/i }).forEach((link) =>
+      expect(link).toHaveAttribute("href", "/post-property")
+    );
   });
 
   it("closes on Escape", () => {

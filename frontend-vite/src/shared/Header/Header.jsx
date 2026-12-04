@@ -182,8 +182,8 @@ function Header() {
           Rent
         </Link>
       </li>
-      <HeaderMegaMenu menu={OWNER_MENU} closeMenu={closeMenu} />
-      <HeaderMegaMenu menu={AGENT_MENU} closeMenu={closeMenu} />
+      <HeaderMegaMenu menu={OWNER_MENU} closeMenu={closeMenu} signedIn={Boolean(currentUser)} />
+      <HeaderMegaMenu menu={AGENT_MENU} closeMenu={closeMenu} signedIn={Boolean(currentUser)} />
       <li>
         {/* need to add dropdown for Builder and agent */}
         <Link to="/" className="header-nav-link" > 
