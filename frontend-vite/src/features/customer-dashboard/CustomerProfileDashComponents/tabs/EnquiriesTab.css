@@ -1,0 +1,228 @@
+/* tabs/EnquiriesTab.css — the Enquiries (lead inbox) tab.
+   eq- prefixed (global CSS leaks across SPA routes). Tokens only: greys and ink,
+   from src/styles/tokens.css. */
+
+.eq-board {
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  overflow: hidden;
+  font-family: var(--font-body);
+  color: var(--color-ink);
+}
+
+/* Column titles and rows share one grid so they line up */
+.eq-head,
+.eq-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.6fr) auto;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-5);
+}
+
+.eq-head {
+  background: var(--color-surface-subtle);
+  border-bottom: 1px solid var(--color-line);
+  font-size: var(--text-help);
+  font-weight: var(--weight-semibold);
+  color: var(--color-ink-muted);
+}
+
+.eq-head__contact {
+  text-align: right;
+}
+
+.eq-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.eq-row {
+  padding-block: var(--space-4);
+}
+
+.eq-row + .eq-row {
+  border-top: 1px solid var(--color-line);
+}
+
+/* Buyer */
+.eq-buyer {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.eq-avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-full);
+  background: var(--color-ink-fill);
+  font-family: var(--font-heading);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--color-ink);
+}
+
+.eq-buyer__text {
+  min-width: 0;
+}
+
+.eq-buyer__name {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  overflow-wrap: anywhere;
+}
+
+.eq-buyer__when {
+  display: block;
+  font-size: var(--text-help);
+  color: var(--color-ink-muted);
+}
+
+.eq-buyer__detail {
+  margin: 0;
+  font-size: var(--text-help);
+  color: var(--color-ink-muted);
+  overflow-wrap: anywhere;
+}
+
+/* Listing and message */
+.eq-about {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.eq-about__listing {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--text-body);
+  font-weight: var(--weight-semibold);
+}
+
+.eq-about__message {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-ink-muted);
+  overflow-wrap: anywhere;
+}
+
+.eq-chip {
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-full);
+  background: var(--color-ink-fill);
+  font-size: var(--text-help);
+  font-weight: var(--weight-medium);
+}
+
+/* Contact actions: call is the strong one, the rest are grey outlines */
+.eq-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+.eq-action {
+  display: grid;
+  place-items: center;
+  width: var(--control-height);
+  height: var(--control-height);
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  transition: background var(--dur-fast) var(--ease-out);
+}
+
+.eq-action:hover {
+  background: var(--color-ink-fill);
+}
+
+.eq-action--call {
+  border-color: var(--color-ink);
+  background: var(--color-ink);
+  color: var(--color-on-dark);
+}
+
+.eq-action--call:hover {
+  border-color: var(--color-ink-muted);
+  background: var(--color-ink-muted);
+}
+
+.eq-action:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+/* States */
+.eq-state {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+  max-width: 36rem;
+  padding: var(--space-5);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  color: var(--color-ink-muted);
+}
+
+.eq-state p {
+  margin: 0;
+}
+
+.eq-state__title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-semibold);
+  color: var(--color-ink);
+}
+
+/* Paging */
+.eq-pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-5);
+  border-top: 1px solid var(--color-line);
+  background: var(--color-surface-subtle);
+}
+
+.eq-pager__label {
+  font-size: var(--text-sm);
+  color: var(--color-ink-muted);
+}
+
+/* Phones: no column titles, each row stacks */
+@media (max-width: 720px) {
+  .eq-head {
+    display: none;
+  }
+
+  .eq-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+    padding-inline: var(--space-4);
+  }
+
+  .eq-actions {
+    justify-content: flex-start;
+  }
+
+  .eq-pager {
+    padding-inline: var(--space-4);
+  }
+}

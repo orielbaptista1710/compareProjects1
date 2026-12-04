@@ -1,7 +1,7 @@
 // src/pages/<CustomerFolder>/CustomerProfilePage
 import { useState, useContext, lazy, Suspense } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { Home, User, Heart, Scale, Gift, Settings, Building2, Plus } from "lucide-react";
+import { Home, User, Heart, Scale, Gift, Settings, Building2, Plus, Inbox } from "lucide-react";
 import { AuthContext } from "../../contexts/AuthContext";
 import { useCompare } from "../../contexts/CompareContext";
 import { CUSTOMER_LISTINGS_ENABLED } from "../../config/features";
@@ -25,6 +25,7 @@ const SettingsTab = lazy(() => import("../../features/customer-dashboard/Custome
 // Posting tabs. Only reachable (menu, ?tab=) when CUSTOMER_LISTINGS_ENABLED.
 const PostPropertyTab = lazy(() => import("../../features/customer-dashboard/CustomerProfileDashComponents/tabs/PostPropertyTab"));
 const MyListingsTab = lazy(() => import("../../features/customer-dashboard/CustomerProfileDashComponents/tabs/MyListingsTab"));
+const EnquiriesTab = lazy(() => import("../../features/customer-dashboard/CustomerProfileDashComponents/tabs/EnquiriesTab"));
 
 const TAB_COMPONENTS = {
   profile: ProfileTab,
@@ -34,9 +35,11 @@ const TAB_COMPONENTS = {
   settings: SettingsTab,
   post: PostPropertyTab,
   listings: MyListingsTab,
+  enquiries: EnquiriesTab,
 };
 
-const LISTING_TABS = ["post", "listings"];
+// Same feature flag as posting: only people who can post have enquiries.
+const LISTING_TABS = ["post", "listings", "enquiries"];
 
 // Only a tab we render, and the posting tabs only when the feature is on. Looks
 // the key up as an own property so "constructor" and the like can't match.
@@ -104,7 +107,8 @@ const CustomerProfilePage = () => {
           badge: pendingCount > 0 ? pendingCount : null,
           icon: Building2,
           action: () => setActiveTab("listings"),
-        }]
+        },
+        { key: "enquiries", label: "Enquiries", icon: Inbox, action: () => setActiveTab("enquiries") }]
       : []),
     { key: "settings", label: "Settings", icon: Settings, action: () => setActiveTab("settings") },
   ];

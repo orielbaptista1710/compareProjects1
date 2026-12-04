@@ -19,6 +19,7 @@
         "src/shared/NavigationBar/NavigationBar.css",
         "src/shared/Popups/DeveloperPopup.css",
         "src/features/property-filters/**/*.css",
+        "src/features/customer-dashboard/CustomerProfileDashComponents/tabs/EnquiriesTab.css",
         "src/pages/Auth/CustomerAuth/authStyles/*.css"
       ],
       "rules": {
