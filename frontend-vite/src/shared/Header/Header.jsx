@@ -8,6 +8,8 @@ import { menuItems } from "../../database/menuData";
 import {HeaderAuthSection} from "./Headercomponents/HeaderAuthSection"
 
 import CitySelector from "./Headercomponents/CitySelector";
+import HeaderMegaMenu from "./Headercomponents/HeaderMegaMenu";
+import { OWNER_MENU, AGENT_MENU } from "./Headercomponents/headerMenus";
 
 import { useHeaderMenu } from "./hooks/useHeaderMenu";
 import { useHeaderScroll } from "./hooks/useHeaderScroll";
@@ -180,16 +182,8 @@ function Header() {
           Rent
         </Link>
       </li>
-      <li>
-        <Link to="/" className="header-nav-link" onClick={closeMenu}>
-          For Owners
-        </Link>
-      </li>
-      <li>
-        <Link to="/" className="header-nav-link" >
-          For Agents
-        </Link>
-      </li>
+      <HeaderMegaMenu menu={OWNER_MENU} closeMenu={closeMenu} signedIn={Boolean(currentUser)} />
+      <HeaderMegaMenu menu={AGENT_MENU} closeMenu={closeMenu} signedIn={Boolean(currentUser)} />
       <li>
         {/* need to add dropdown for Builder and agent */}
         <Link to="/" className="header-nav-link" > 
