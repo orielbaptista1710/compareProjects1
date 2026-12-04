@@ -18,6 +18,29 @@ describe("parseFiltersFromURL — area", () => {
   });
 });
 
+describe("parseFiltersFromURL — page scope (Projects / Buy links)", () => {
+  it("reads listedBy and intent", () => {
+    expect(parseFiltersFromURL("?listedBy=developer")).toMatchObject({ listedBy: "developer", intent: "" });
+    expect(parseFiltersFromURL("?intent=buy")).toMatchObject({ listedBy: "", intent: "buy" });
+  });
+
+  it("drops unknown values from a shared link", () => {
+    expect(parseFiltersFromURL("?listedBy=hacker&intent=rent")).toMatchObject({ listedBy: "", intent: "" });
+  });
+
+  it("is empty when absent", () => {
+    expect(parseFiltersFromURL("")).toMatchObject({ listedBy: "", intent: "" });
+  });
+});
+
+describe("formatFilterValue — scope chips", () => {
+  it("shows readable labels", () => {
+    expect(formatFilterValue("listedBy", "developer")).toBe("Developer");
+    expect(formatFilterValue("listedBy", "owner")).toBe("Owner");
+    expect(formatFilterValue("intent", "buy")).toBe("Buy");
+  });
+});
+
 describe("formatFilterValue — area chip", () => {
   it("shows 'N+' when there is no upper limit", () => {
     expect(formatFilterValue("area", { min: 5000, max: null, unit: "sqft" })).toBe("5k+ sqft");

@@ -2,7 +2,8 @@
 // Reuse the shared ₹ formatter (already used elsewhere for price display) instead of
 // duplicating lakh/crore formatting logic here
 import { formatCurrencyShort } from "./formatters";
- 
+import { LISTED_BY, LISTED_BY_LABELS } from "../constants/roles";
+
 /* ================================
    Default filter state
    — single source of truth shared by
@@ -21,7 +22,10 @@ export const DEFAULT_FILTERS = {
   parkings:         [],
   amenities:        [],   
   floorLabel:       [],
-  possessionStatus: [],   
+  possessionStatus: [],
+  // Page scope set by the header's Projects / Buy links ("" = everything).
+  listedBy:         "",   // owner | agent | developer
+  intent:           "",   // buy (everything except rentals)
 };
 
 export const parseFiltersFromURL = (search) => {
@@ -68,6 +72,9 @@ export const parseFiltersFromURL = (search) => {
     possessionStatus: p.getAll('possessionStatus'),
     floorLabel:       p.getAll('floorLabel'),
     amenities:        p.getAll('amenities'),
+    // Only known values; anything else in a shared link is dropped, as the API does.
+    listedBy:         Object.values(LISTED_BY).includes(p.get('listedBy')) ? p.get('listedBy') : '',
+    intent:           p.get('intent') === 'buy' ? 'buy' : '',
   };
 };
 
@@ -115,6 +122,12 @@ export const formatFilterValue = (key, value) => {
   const stringValue = String(value).trim();
 
   switch (key) {
+    case "listedBy":
+      return LISTED_BY_LABELS[stringValue] ?? stringValue;
+
+    case "intent":
+      return "Buy";
+
     case "bhk":
       return `${stringValue} BHK`;
 

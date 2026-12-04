@@ -33,6 +33,10 @@ import './Properties.css';
 
 const PAGE_LIMIT = 12;
 
+// Set by the header's Projects / Buy links. "Clear all" keeps them; their own
+// chip's × removes them.
+const SCOPE_KEYS = ['listedBy', 'intent'];
+
 // ─────────────────────────────────────────────
 // Sub-components
 // ─────────────────────────────────────────────
@@ -260,8 +264,11 @@ if (prevFiltersAndSort.filters !== filters || prevFiltersAndSort.sortBy !== sort
   const clearFilters = useCallback(() => {
     debouncedSearch.cancel();
     setSearchInput('');
-    navigate('/properties');
-  }, [navigate, debouncedSearch]);
+    const scope = new URLSearchParams();
+    SCOPE_KEYS.forEach((key) => filters[key] && scope.set(key, filters[key]));
+    const qs = scope.toString();
+    navigate(qs ? `/properties?${qs}` : '/properties');
+  }, [navigate, debouncedSearch, filters]);
 
   // ── Compare helpers ────────────────────────
 
@@ -501,13 +508,15 @@ if (prevFiltersAndSort.filters !== filters || prevFiltersAndSort.sortBy !== sort
                 </span>
               ))}
 
-              <button
-                type="button"
-                className="clear-all-filters"
-                onClick={clearFilters}
-              >
-                Clear all
-              </button>
+              {activeChips.some(({ key }) => !SCOPE_KEYS.includes(key)) && (
+                <button
+                  type="button"
+                  className="clear-all-filters"
+                  onClick={clearFilters}
+                >
+                  Clear all
+                </button>
+              )}
             </div>
           )}
 
