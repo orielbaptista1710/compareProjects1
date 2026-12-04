@@ -9,7 +9,6 @@ import app from "./helpers/testApp.js";
 import { startTestDb, stopTestDb, clearTestDb } from "./helpers/db.js";
 import { createProperty, createUser } from "./helpers/fixtures.js";
 import { invalidatePropertyCaches } from "../utils/propertyCache.js";
-import Property from "../models/Property.js";
 
 beforeAll(async () => {
   await startTestDb();
@@ -27,8 +26,7 @@ afterEach(async () => {
 const titlesOf = (res) => res.body.data.map((card) => card.title).sort();
 
 // One approved listing from each poster, plus an older listing with no
-// listedBy (a developer listing) and a rental (the schema doesn't allow
-// listingType "rent" yet, so it is written straight to the collection).
+// listedBy (a developer listing), a rental and a pending listing.
 async function seed() {
   // One shared poster account keeps this fast (each createProperty would otherwise make a user).
   const { _id: userId } = await createUser();
@@ -38,8 +36,7 @@ async function seed() {
   await add({ status: "approved", title: "Legacy" });
   await add({ status: "approved", title: "Agent", listedBy: "agent", listingType: "resale" });
   await add({ status: "approved", title: "Owner", listedBy: "owner", listingType: "resale" });
-  const rental = await add({ status: "approved", title: "Rental", listedBy: "agent" });
-  await Property.collection.updateOne({ _id: rental._id }, { $set: { listingType: "rent" } });
+  await add({ status: "approved", title: "Rental", listedBy: "agent", listingType: "rent" });
   await add({ status: "pending", title: "Pending", listedBy: "developer" });
 }
 
@@ -98,19 +95,25 @@ describe("GET /api/properties — intent=buy", () => {
     expect(res.body.totalProperties).toBe(4);
   });
 
-  it("ignores any other intent", async () => {
-    await seed();
+  it.each(["intent=rent", "intent=buy&intent=buy", "intent[$ne]=buy"])(
+    "ignores any other intent (%s)",
+    async (qs) => {
+      await seed();
 
-    const res = await request(app).get("/api/properties?intent=rent");
+      const res = await request(app).get(`/api/properties?${qs}`);
 
-    expect(res.body.totalProperties).toBe(5);
-  });
+      expect(res.status).toBe(200);
+      expect(res.body.totalProperties).toBe(5);
+    }
+  );
 
   it("combines with listedBy", async () => {
     await seed();
 
-    const res = await request(app).get("/api/properties?intent=buy&listedBy=agent");
+    const agent = await request(app).get("/api/properties?intent=buy&listedBy=agent");
+    const developer = await request(app).get("/api/properties?intent=buy&listedBy=developer");
 
-    expect(titlesOf(res)).toEqual(["Agent"]);
+    expect(titlesOf(agent)).toEqual(["Agent"]);
+    expect(titlesOf(developer)).toEqual(["Dev", "Legacy"]);
   });
 });
