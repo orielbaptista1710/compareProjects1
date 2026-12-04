@@ -139,4 +139,44 @@ describe("EnquiriesTab", () => {
     await screen.findByText("Buyer on page 3");
     await waitFor(() => expect(screen.getByRole("button", { name: "Next" })).toBeDisabled());
   });
+
+  it("is a labelled table: screen readers get the column titles and rows", async () => {
+    API.get.mockResolvedValue({ data: { enquiries: [enquiry(), enquiry({ id: "e2" })], total: 2 } });
+    renderTab();
+
+    const table = await screen.findByRole("table", { name: "Enquiries" });
+    expect(screen.getAllByRole("columnheader").map((h) => h.textContent)).toEqual([
+      "Buyer",
+      "Listing and message",
+      "Contact",
+    ]);
+    // the header row plus one row per enquiry
+    expect(table.querySelectorAll('[role="row"]')).toHaveLength(3);
+    expect(screen.getAllByRole("cell")).toHaveLength(6);
+  });
+
+  it("steps back to the last real page when the total shrinks while on a later page", async () => {
+    // 45 enquiries (3 pages) until page 3 is asked for; by then 5 are gone, so
+    // the server says 40 (2 pages), for page 3 (empty) and for every call after.
+    let shrunk = false;
+    API.get.mockImplementation(async (_url, { params }) => {
+      if (params.page === 3) shrunk = true;
+      const total = shrunk ? 40 : 45;
+      if (params.page === 3) return { data: { enquiries: [], total } };
+      return {
+        data: { enquiries: [enquiry({ id: `p${params.page}`, buyerName: `Buyer on page ${params.page}` })], total },
+      };
+    });
+    renderTab();
+
+    await screen.findByText("Buyer on page 1");
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    await screen.findByText("Buyer on page 2");
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+
+    // not a blank board: it lands back on page 2 of 2
+    expect(await screen.findByText("Page 2 of 2")).toBeInTheDocument();
+    expect(await screen.findByText("Buyer on page 2")).toBeInTheDocument();
+    expect(screen.queryByText("Page 3 of 2")).not.toBeInTheDocument();
+  });
 });
