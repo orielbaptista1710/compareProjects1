@@ -1,7 +1,8 @@
 //frontend/src/contexts/CityContext.jsx
 
 /* eslint-disable react-refresh/only-export-components */
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { TOP_SELECTOR_CITIES } from "../database/citySelectorData";
 
 import { createContext, useContext } from "react";
 export const CityContext = createContext();
@@ -22,9 +23,12 @@ const STORAGE_KEY = "selectedCity";
 
 // localStorage can throw (Safari private mode, blocked site data, full quota).
 // This provider wraps the whole app, so storage problems must never crash it.
+// Only a city the selector actually offers is trusted: anything else in storage
+// (edited by hand, left by an old version) falls back to the default.
 const readStoredCity = () => {
   try {
-    return localStorage.getItem(STORAGE_KEY);
+    const stored = localStorage.getItem(STORAGE_KEY);
+    return TOP_SELECTOR_CITIES.some(({ name }) => name === stored) ? stored : null;
   } catch {
     return null;
   }
@@ -45,8 +49,11 @@ export const CityProvider = ({ children }) => {
     }
   }, [city]);
 
+  // Stable value so consumers only re-render when the city actually changes.
+  const value = useMemo(() => ({ city, setCity }), [city]);
+
   return (
-    <CityContext.Provider value={{ city, setCity }}>
+    <CityContext.Provider value={value}>
       {children}
     </CityContext.Provider>
   );

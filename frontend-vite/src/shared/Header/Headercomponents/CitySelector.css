@@ -62,19 +62,13 @@
   color: var(--color-on-dark-muted);
 }
 
-@media (max-width: 480px) {
-  .city-trigger {
-    min-width: 0;
-    max-width: 150px;
-  }
-}
-
-/* Small phones: logo + City + ☰ don't fit in one row, so the trigger becomes
+/* Phones: logo + City + ☰ don't fit in one row, so the trigger becomes
    a square pin button. The city name is hidden visually only — it stays the
    button's accessible name for screen readers. */
-@media (max-width: 420px) {
+@media (max-width: 553px) {
   .city-trigger {
     width: var(--control-height);
+    min-width: 0;
     max-width: none;
     padding: 0;
     justify-content: center;
@@ -179,13 +173,12 @@
 ------------------------------------------ */
 .city-actions {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
   align-items: center;
   margin: var(--space-3) 0 var(--space-2);
   gap: var(--space-3);
 }
 
-.detect-btn,
 .reset-btn {
   background: none;
   border: none;
@@ -205,21 +198,11 @@
   transition: color var(--dur-fast) var(--ease-out);
 }
 
-.detect-btn,
-.detect-btn svg {
-  color: var(--color-primary);
-}
-
-.detect-btn:hover {
-  color: var(--color-primary-dark);
-}
-
 /* Red: clearing a selection is the one destructive action here */
 .reset-btn {
   color: var(--color-error-text);
 }
 
-.detect-btn:focus-visible,
 .reset-btn:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 2px;
@@ -355,7 +338,6 @@
   .city-icon,
   .city-trigger,
   .city-search,
-  .detect-btn,
   .reset-btn {
     transition: none;
   }

@@ -10,7 +10,7 @@ import "./CitySelector.css";
 
 /**
  * CitySelector component allows users to select a city from a dropdown list,
- * search through cities, detect their location, or reset the selection.
+ * search through cities, or reset the selection.
  * It updates the URL parameters when a city is selected on the properties page.
  */
  export default function CitySelector() {
@@ -57,22 +57,14 @@ import "./CitySelector.css";
   }, [handleSelectCity]);
 
   /**
-   * Detect user location (placeholder)
-   */
-  const detectLocation = useCallback(() => {
-    // TODO: replace with real geolocation + reverse geocoding
-    const detectedCity = "Mumbai";
-    handleSelectCity(detectedCity);
-  }, [handleSelectCity]);
-
-  /**
    * Filter cities based on search
    */
   const filteredCities = useMemo(() => {
-    if (!search.trim()) return TOP_SELECTOR_CITIES;
+    const term = search.trim().toLowerCase();
+    if (!term) return TOP_SELECTOR_CITIES;
 
     return TOP_SELECTOR_CITIES.filter(({ name }) =>
-      name.toLowerCase().includes(search.toLowerCase())
+      name.toLowerCase().includes(term)
     );
   }, [search]);
 
@@ -106,18 +98,13 @@ import "./CitySelector.css";
           </div>
 
           {/* Actions */}
-          <div className="city-actions">
-            <button className="detect-btn" onClick={detectLocation}>
-              <MapPin size={16} />
-              Detect my location
-            </button>
-
-            {city !== DEFAULT_CITY && (
+          {city !== DEFAULT_CITY && (
+            <div className="city-actions">
               <button className="reset-btn" onClick={handleResetCity}>
                 Reset to {DEFAULT_CITY}
               </button>
-            )}
-          </div>
+            </div>
+          )}
 
           {/* Cities */}
           <p className="city-title">Top Cities</p>

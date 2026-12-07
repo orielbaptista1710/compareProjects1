@@ -146,6 +146,18 @@ const sanitiseSearch = (value) => {
 };
 
 /**
+ * Mongo filter for the `city` field, or null if the input is invalid.
+ * Exact (anchored, case-insensitive) match, except "Goa": listings are saved
+ * as "North Goa" / "South Goa", so the header's single "Goa" choice matches both.
+ */
+const buildCityFilter = (value) => {
+  const safe = sanitiseSearch(value);
+  if (!safe) return null;
+  const body = safe.toLowerCase() === 'goa' ? '(?:north |south )?goa' : safe;
+  return { $regex: new RegExp(`^${body}$`, 'i') };
+};
+
+/**
  * Parse a query parameter that may arrive as a single string or an array.
  * Express repeats the key for multi-value params: ?bhk=2&bhk=3
  */
@@ -277,7 +289,7 @@ const getLocalitiesByCity = asyncHandler(async (req, res) => {
     `localities:${trimmedCity.toLowerCase()}`,
     async () => {
       const found = await Property.distinct('locality', {
-        city:   { $regex: new RegExp(`^${escapeRegex(trimmedCity)}$`, 'i') },
+        city:   buildCityFilter(trimmedCity),
         status: 'approved',
       });
       return found.filter(Boolean).sort();
@@ -300,10 +312,8 @@ const getFeaturedProperties = asyncHandler(async (req, res) => {
 
   const query = { featured: true, status: 'approved' };
 
-  if (req.query.city) {
-    const safeCity = sanitiseSearch(req.query.city);
-    if (safeCity) query.city = { $regex: new RegExp(`^${safeCity}$`, 'i') };
-  }
+  const cityFilter = buildCityFilter(req.query.city);
+  if (cityFilter) query.city = cityFilter;
 
   const properties = await Property.find(query)
     .select(
@@ -326,10 +336,8 @@ const getRecentProperties = asyncHandler(async (req, res) => {
 
   const query = { status: 'approved' };
 
-  if (req.query.city) {
-    const safeCity = sanitiseSearch(req.query.city);
-    if (safeCity) query.city = { $regex: new RegExp(`^${safeCity}$`, 'i') };
-  }
+  const cityFilter = buildCityFilter(req.query.city);
+  if (cityFilter) query.city = cityFilter;
 
   const properties = await Property.find(query)
     .select(
@@ -454,10 +462,8 @@ const getAllApprovedProperties = asyncHandler(async (req, res) => {
   const query = { status: 'approved' };
 
   // ── City ─────────────────────────────────────
-  if (req.query.city) {
-    const safeCity = sanitiseSearch(req.query.city);
-    if (safeCity) query.city = { $regex: new RegExp(`^${safeCity}$`, 'i') };
-  }
+  const cityFilter = buildCityFilter(req.query.city);
+  if (cityFilter) query.city = cityFilter;
 
   // ── Who posted it / buy intent ───────────────
   // Only known values reach the query; anything else (a bad string, or an
@@ -701,10 +707,8 @@ const getLocationOptions = asyncHandler(async (req, res) => {
     $or: [{ locality: regex }, { city: regex }, { pincode: regex }],
   };
 
-  if (city) {
-    const safeCity = sanitiseSearch(city);
-    if (safeCity) match.city = { $regex: new RegExp(`^${safeCity}$`, 'i') };
-  }
+  const cityFilter = buildCityFilter(city);
+  if (cityFilter) match.city = cityFilter;
 
   const results = await Property.aggregate([
     { $match: match },

@@ -90,6 +90,34 @@ describe("GET /api/properties/localities/:city", () => {
   });
 });
 
+// Listings are stored as "North Goa" / "South Goa" but the header offers just "Goa".
+describe("city = Goa matches North Goa and South Goa", () => {
+  it("returns localities from both, but not from other cities", async () => {
+    await createProperty({ status: "approved", city: "North Goa", locality: "Calangute" });
+    await createProperty({ status: "approved", city: "South Goa", locality: "Colva" });
+    await createProperty({ status: "approved", city: "Pune", locality: "Baner" });
+
+    const res = await request(app).get("/api/properties/localities/Goa");
+
+    expect(res.body.localities).toEqual(["Calangute", "Colva"]);
+  });
+
+  it("filters listing endpoints by Goa, and a regex-looking city matches nothing", async () => {
+    await createProperty({ status: "approved", city: "North Goa" });
+    await createProperty({ status: "approved", city: "South Goa" });
+    await createProperty({ status: "approved", city: "Pune" });
+
+    const goa = await request(app).get("/api/properties/recent?city=goa");
+    expect(goa.body.map((p) => p.city).sort()).toEqual(["North Goa", "South Goa"]);
+
+    const exact = await request(app).get("/api/properties/recent?city=South%20Goa");
+    expect(exact.body.map((p) => p.city)).toEqual(["South Goa"]);
+
+    const injected = await request(app).get("/api/properties/recent?city=.*");
+    expect(injected.body).toEqual([]);
+  });
+});
+
 describe("GET /api/properties — sortBy and areaUnit validation", () => {
   it.each(["constructor", "__proto__", "toString", "hasOwnProperty", "nonsense"])(
     "falls back to relevance (200) for sortBy=%s",
