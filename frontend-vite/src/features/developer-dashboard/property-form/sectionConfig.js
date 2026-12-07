@@ -15,7 +15,7 @@ export const SECTIONS = [
     title: "Basic information",
     next: "basic information",
     description: "What you're listing and the words buyers read first.",
-    fields: ["propertyType", "developerName", "projectName", "description", "long_description"],
+    fields: ["listingType", "propertyType", "developerName", "projectName", "description", "long_description"],
   },
   {
     id: "location",

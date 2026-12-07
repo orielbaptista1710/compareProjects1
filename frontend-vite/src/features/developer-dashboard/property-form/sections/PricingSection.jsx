@@ -1,11 +1,12 @@
 // sections/PricingSection.jsx
 // Price (amount + Lakh / Crore, stored as rupees: FORM-06), EMI, negotiable,
-// and area with its unit and optional type (FORM-07).
+// and area with its unit and optional type (FORM-07). A rental's price is the
+// monthly rent, and it has no EMI.
 
 import React from "react";
 import { useFormContext, useWatch, Controller } from "react-hook-form";
 import { AREA_UNITS } from "../../../../assests/constants/propertyFormConstants";
-import { AREA_TYPES } from "../../../../constants/listingRules";
+import { AREA_TYPES, LISTING_TYPES } from "../../../../constants/listingRules";
 import { formatRupees } from "../../../listings/price";
 import PriceInput from "../components/PriceInput";
 
@@ -26,6 +27,7 @@ const PricingSection = () => {
 
   // useWatch (not watch) so typing re-renders only this section, not the form
   const emiRaw = useWatch({ control, name: "emiStarts" });
+  const isRent = useWatch({ control, name: "listingType" }) === LISTING_TYPES.RENT;
 
   return (
     <section aria-labelledby="pricing-section-title" className="form-section">
@@ -37,7 +39,7 @@ const PricingSection = () => {
       <div className="form-row">
         <div className="form-col">
           <label htmlFor="price">
-            Total Price <span className="required">*</span>
+            {isRent ? "Monthly Rent" : "Total Price"} <span className="required">*</span>
           </label>
           <Controller
             name="price"
@@ -60,6 +62,7 @@ const PricingSection = () => {
           )}
         </div>
 
+        {!isRent && (
         <div className="form-col">
           <label htmlFor="emiStarts">
             EMI Starts From (₹/mo){" "}
@@ -83,6 +86,7 @@ const PricingSection = () => {
             <span className="field-error" role="alert">{errors.emiStarts.message}</span>
           )}
         </div>
+        )}
       </div>
 
       {/* Price Negotiable */}

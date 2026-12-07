@@ -10,7 +10,7 @@ const LABELS = {
   long_description: "Detailed description",
   developerName: "Developer name",
   projectName: "Project name",
-  listingType: "Sale or resale",
+  listingType: "Sale or rent",
   state: "State",
   city: "City",
   locality: "Locality",

@@ -8,8 +8,8 @@ import { MEDIA_UPLOAD_ENABLED } from "../../../config/features";
 // Limits, minimums and required fields shared with the API (FORM-04)
 import {
   TEXT_LIMITS as MAX, TEXT_MINIMUMS as MIN, PINCODE_PATTERN,
-  PRICE_RANGE, EMI_RANGE, SQFT_PER_UNIT, AREA_SQFT_RANGE, AREA_TYPES, ROOM_COUNT_MAX,
-  FIELDS_NOT_FOR_TYPE, FURNISHING_REQUIRED_TYPES,
+  PRICE_RANGE, RENT_RANGE, EMI_RANGE, SQFT_PER_UNIT, AREA_SQFT_RANGE, AREA_TYPES, ROOM_COUNT_MAX,
+  FIELDS_NOT_FOR_TYPE, FURNISHING_REQUIRED_TYPES, LISTING_TYPES, LISTING_TYPES_FOR,
 } from "../../../constants/listingRules";
 import { parseFloor, FLOOR_HINT } from "../../../features/listings/floor";
 
@@ -24,14 +24,21 @@ const optionalCount = optionalNum(
   z.union([z.coerce.number().int().min(0).max(ROOM_COUNT_MAX), z.string().regex(/^\d+\+$/)]).optional()
 );
 
-// Whole rupees within the API's range (FORM-06). The price input converts
-// Lakh / Crore to rupees, so a fraction here means a fraction of a rupee.
+// Whole rupees (FORM-06). The price input converts Lakh / Crore to rupees, so
+// a fraction here means a fraction of a rupee.
+const wholeRupees = (what) =>
+  z.coerce.number({ error: `${what} must be a number` }).int(`${what} must be in whole rupees`);
+// ...within the API's range
 const rupees = ({ lowest, highest }, what, { lowText, highText }) =>
-  z.coerce
-    .number({ error: `${what} must be a number` })
-    .int(`${what} must be in whole rupees`)
+  wholeRupees(what)
     .min(lowest, `${what} must be at least ${lowText}`)
     .max(highest, `${what} must be at most ${highText}`);
+
+// A sale price and a monthly rent have their own ranges, as in the API.
+const PRICE_LIMITS = {
+  sale: { ...PRICE_RANGE, what: "Price", lowText: "₹1 Lakh", highText: "₹1,000 Crore" },
+  rent: { ...RENT_RANGE, what: "Monthly rent", lowText: "₹1,000", highText: "₹10 Lakh" },
+};
 
 // Same check as the API: 10 sq ft to 1 crore sq ft in any unit (FORM-07)
 const areaInRange = ({ value, unit }) => {
@@ -43,9 +50,13 @@ const areaInRange = ({ value, unit }) => {
 // Fields the chosen type doesn't have (bhk on a Plot, FORM-08) are left out
 // before checking, so a hidden field can't block publishing and isn't sent.
 // They stay in the form, so switching back to Flat brings them back.
+// A rental has no EMI, so its hidden EMI is left out the same way.
 const withoutFieldsNotForType = (values) => {
-  const skip = FIELDS_NOT_FOR_TYPE[values?.propertyType];
-  if (!skip?.length) return values;
+  const skip = [
+    ...(FIELDS_NOT_FOR_TYPE[values?.propertyType] ?? []),
+    ...(values?.listingType === LISTING_TYPES.RENT ? ["emiStarts"] : []),
+  ];
+  if (!skip.length) return values;
   const kept = { ...values };
   for (const field of skip) delete kept[field];
   return kept;
@@ -56,6 +67,8 @@ const withoutFieldsNotForType = (values) => {
 // ROLE_OVERRIDES below).
 const baseShape = {
     // ── Basic Info ────────────────────────────────────────────────
+    // Developers don't choose (always a sale); owners and agents must (ROLE_OVERRIDES)
+    listingType:      z.string().optional(),
     // Trimmed before the length checks, as the server does
     developerName:    z.string().trim().min(MIN.developerName, `Developer name must be at least ${MIN.developerName} characters`).max(MAX.developerName),
     // No title here: it is generated on submit (features/listings/listingTitle.js)
@@ -77,7 +90,8 @@ const baseShape = {
     lng: z.coerce.number().min(-180).max(180).optional(),
  
     // ── Pricing ───────────────────────────────────────────────────
-    price:           optionalNum(rupees(PRICE_RANGE, "Price", { lowText: "₹1 Lakh", highText: "₹1,000 Crore" })),
+    // Range checked below, once the listing type is known
+    price:           optionalNum(wholeRupees("Price")),
     emiStarts:       optionalNum(rupees(EMI_RANGE, "EMI", { lowText: "₹1", highText: "₹1 Crore" }).optional()),
     priceNegotiable: z.boolean().optional().default(false),
 
@@ -186,17 +200,26 @@ const MEDIA_DEFAULTS = { coverImage: "", galleryImages: [], brochure: "", videoU
 // can't make a save fail. Developers keep the full rules.
 const optionalDeveloperName = z.string().trim().max(MAX.developerName).optional().or(z.literal(""));
 const optionalUnits = optionalNum(z.coerce.number().int().min(1).optional());
+// Owners and agents pick For sale or For rent; no default, so a rental can't
+// be posted as a sale by mistake.
+const chosenListingType = (role) =>
+  z.enum(LISTING_TYPES_FOR[role], { error: "Choose For sale or For rent" });
 
 const ROLE_OVERRIDES = {
   [LISTED_BY.DEVELOPER]: {},
   // Agents see the RERA/possession section, so possessionStatus stays required.
-  [LISTED_BY.AGENT]: { developerName: optionalDeveloperName, unitsAvailable: optionalUnits },
+  [LISTED_BY.AGENT]: {
+    developerName: optionalDeveloperName,
+    unitsAvailable: optionalUnits,
+    listingType: chosenListingType(LISTED_BY.AGENT),
+  },
   // Owners have no RERA/possession or Building section.
   [LISTED_BY.OWNER]: {
     developerName: optionalDeveloperName,
     unitsAvailable: optionalUnits,
     possessionStatus: z.string().optional(),
-  }, 
+    listingType: chosenListingType(LISTED_BY.OWNER),
+  },
 };
 
 const buildPropertySchema = (role) =>
@@ -216,6 +239,19 @@ const buildPropertySchema = (role) =>
           code: z.ZodIssueCode.custom,
           message: "RERA number is required when RERA Approved is checked",
         });
+      }
+      // Same ranges as the API. Only a whole number is checked: anything else
+      // already has its own error.
+      if (Number.isInteger(data.price)) {
+        const limits = PRICE_LIMITS[data.listingType === LISTING_TYPES.RENT ? "rent" : "sale"];
+        if (data.price < limits.lowest || data.price > limits.highest) {
+          const low = data.price < limits.lowest;
+          ctx.addIssue({
+            path: ["price"],
+            code: "custom",
+            message: `${limits.what} must be at ${low ? `least ${limits.lowText}` : `most ${limits.highText}`}`,
+          });
+        }
       }
       // Same check as the API (FORM-18)
       const floor = parseFloor(data.floor);
@@ -247,6 +283,7 @@ export const propertySchema = propertySchemas[LISTED_BY.DEVELOPER];
 // Matches initialFormData from developerDashPropertyHelpers.js exactly
 // so RHF defaultValues and Dashboard state stay in sync.
 export const defaultPropertyValues = {
+  listingType:      "",
   developerName:    "",
   title:            "",
   description:      "",
