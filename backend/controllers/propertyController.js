@@ -16,7 +16,7 @@ import { buildListingSearch } from '../services/searchService.js';
 import logger from '../utils/logger.js';
 import { safeErrorMeta } from '../utils/safeError.js';
 import { currentVersion, versionMatch, readVersion } from '../utils/contentVersion.js';
-import { LOCKED_AFTER_APPROVAL } from '../constants/listingRules.js';
+import { LOCKED_AFTER_APPROVAL, LISTING_TYPES, LISTING_TYPES_FOR } from '../constants/listingRules.js';
 
 // ─────────────────────────────────────────────
 // Constants
@@ -310,7 +310,7 @@ const getLocalitiesByCity = asyncHandler(async (req, res) => {
 const getFeaturedProperties = asyncHandler(async (req, res) => {
   const limit = clampInt(req.query.limit, 3, 1, MAX_LIMIT_FEATURED);
 
-  const query = { featured: true, status: 'approved' };
+  const query = { featured: true, status: 'approved', listingType: { $ne: LISTING_TYPES.RENT } };
 
   const cityFilter = buildCityFilter(req.query.city);
   if (cityFilter) query.city = cityFilter;
@@ -334,7 +334,7 @@ const getFeaturedProperties = asyncHandler(async (req, res) => {
 const getRecentProperties = asyncHandler(async (req, res) => {
   const limit = clampInt(req.query.limit, 6, 1, MAX_LIMIT_RECENT);
 
-  const query = { status: 'approved' };
+  const query = { status: 'approved', listingType: { $ne: LISTING_TYPES.RENT } };
 
   const cityFilter = buildCityFilter(req.query.city);
   if (cityFilter) query.city = cityFilter;
@@ -381,6 +381,7 @@ const getRelatedProperties = asyncHandler(async (req, res) => {
   const related = await Property.find({
     _id:    { $ne: id },
     status: 'approved',
+    listingType: { $ne: LISTING_TYPES.RENT }, // a rental's price is per month
     $or: [
       // Same developer first (most relevant for a developer dashboard context).
       // Owner/agent listings have no developerName; matching on a missing value
@@ -476,8 +477,10 @@ const getAllApprovedProperties = asyncHandler(async (req, res) => {
       ? { $in: [LISTED_BY.DEVELOPER, null] }
       : listedBy;
   }
-  // Buy = everything except rentals. $ne also matches listings with no listingType.
-  if (intent === 'buy') query.listingType = { $ne: 'rent' };
+  // A rental's price is per month, so rentals stay out of every sale list and
+  // only come back for intent=rent (any other intent value, e.g. buy, means sale).
+  // $ne also matches listings with no listingType.
+  query.listingType = intent === 'rent' ? LISTING_TYPES.RENT : { $ne: LISTING_TYPES.RENT };
 
   // ── Array filters ($in) ──────────────────────
   const arrayFilters = [
@@ -895,12 +898,27 @@ const refuseIfPendingCapReached = async (res, owner) => {
   }
 };
 
-// Owners sell their own home, which is always a resale. Agents may choose,
-// defaulting to resale. Developers choose freely (unchanged).
-const resolveListingType = (owner, requested) => {
-  if (owner.listedBy === LISTED_BY.OWNER) return 'resale';
-  if (owner.listedBy === LISTED_BY.AGENT) return requested || 'resale';
-  return requested;
+// The type a listing is saved with (LISTING_TYPES_FOR: developers sale, owners
+// resale or rent, agents any). `requested` is what the client sent, `saved` the
+// listing's current type on an edit. Keeping the saved type is never refused, so
+// an older listing outside its poster's list (a resale-flagged developer
+// listing) can still be edited. Returns the type, or null for one this poster
+// may not choose.
+const resolveListingType = (listedBy, requested, saved) => {
+  const allowed = LISTING_TYPES_FOR[listedBy];
+  if (requested === undefined || requested === saved) return saved ?? allowed[0];
+  return allowed.includes(requested) ? requested : null;
+};
+
+// Responds 400 for a listing type this poster may not choose.
+const listingTypeRefused = (res, listedBy) => {
+  const reason = `Choose one of: ${LISTING_TYPES_FOR[listedBy].join(', ')}`;
+  res.status(400).json({ success: false, message: 'Invalid fields: listingType', errors: { listingType: reason } });
+};
+
+// Rentals have no EMI; the form hides it and the API ignores it.
+const dropFieldsNotForRent = (body, listingType) => {
+  if (listingType === LISTING_TYPES.RENT) delete body.emiStarts;
 };
 
 // ── Retry protection on create (FORM-11) ──
@@ -955,6 +973,10 @@ const addProperty = asyncHandler(async (req, res) => {
   if (!consent) return consentRequired(res);
   dropFieldsNotForType(safeBody, safeBody.propertyType);
   dropBlankAreaType(safeBody);
+  const listingType = resolveListingType(owner.listedBy, safeBody.listingType);
+  if (!listingType) return listingTypeRefused(res, owner.listedBy);
+  safeBody.listingType = listingType;
+  dropFieldsNotForRent(safeBody, listingType);
   if (!meetsListingRules(res, safeBody, owner.listedBy)) return;
 
   await refuseIfPendingCapReached(res, owner);
@@ -965,12 +987,10 @@ const addProperty = asyncHandler(async (req, res) => {
   }
   if (safeBody.coordinates === null) delete safeBody.coordinates; // nothing to remove yet
 
-  const listingType = resolveListingType(owner, safeBody.listingType);
   let property;
   try {
     property = await Property.create({
       ...safeBody,
-      ...(listingType && { listingType }),
       consent,
       userId: owner.id,
       ownerModel: owner.model,
@@ -1072,6 +1092,12 @@ const updateProperty = asyncHandler(async (req, res) => {
   if (safeBody.coordinates === null && !hasPin(saved.coordinates)) delete safeBody.coordinates;
   const propertyType = safeBody.propertyType ?? saved.propertyType;
   dropFieldsNotForType(safeBody, propertyType);
+  // Rules follow who posted the listing (older listings without listedBy are
+  // developer listings), not who is logged in now.
+  const listedBy = saved.listedBy ?? LISTED_BY.DEVELOPER;
+  const listingType = resolveListingType(listedBy, safeBody.listingType, saved.listingType);
+  if (!listingType) return listingTypeRefused(res, listedBy);
+  dropFieldsNotForRent(safeBody, listingType);
   const changed = changedFields(saved, safeBody);
   dropBlankAreaType(safeBody);
 
@@ -1096,10 +1122,8 @@ const updateProperty = asyncHandler(async (req, res) => {
   }
 
   // Checked on the listing as it would be saved, so an edit can't empty a
-  // required field either. Rules follow who posted it (older listings without
-  // listedBy are developer listings), not who is logged in now.
-  const listedBy = saved.listedBy ?? LISTED_BY.DEVELOPER;
-  const asSaved = dropFieldsNotForType({ ...saved, ...safeBody }, propertyType);
+  // required field either.
+  const asSaved = dropFieldsNotForType({ ...saved, ...safeBody, listingType }, propertyType);
   if (!meetsListingRules(res, asSaved, listedBy)) return;
 
   // An edit puts a reviewed listing back in the queue, so it counts like a new one
@@ -1131,8 +1155,8 @@ const updateProperty = asyncHandler(async (req, res) => {
   if (propertyType !== saved.propertyType) {
     for (const field of fieldsNotForType(propertyType)) property[field] = undefined;
   }
-  const listingType = resolveListingType(owner, property.listingType);
-  if (listingType) property.listingType = listingType;
+  property.listingType = listingType;
+  if (listingType === LISTING_TYPES.RENT) property.emiStarts = undefined;
   property.status = LISTING_STATUS.PENDING;
   // Written even when it was already pending: if a review lands between the
   // read above and this save, the edited content must not end up approved.

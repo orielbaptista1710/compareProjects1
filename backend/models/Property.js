@@ -46,7 +46,7 @@ const propertySchema = new mongoose.Schema({
   featured: { type: Boolean, default: false }, 
   
   //new feature added to differentiate between sale and resale properties and differnt authentication for owner, agent and developer(based on new auth system) 
-  listingType: { type: String, enum: ['sale', 'resale', 'rent'] }, //add rent later
+  listingType: { type: String, enum: ['sale', 'resale', 'rent'] },
   // Set server-side from the poster's account, never from the request body.
   listedBy: { type: String, enum: Object.values(LISTED_BY) },
 

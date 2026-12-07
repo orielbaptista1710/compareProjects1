@@ -127,6 +127,8 @@ describe("the form's limits and number rules", () => {
     ["a price under ₹1 lakh", { price: 99999 }, "price", "Price must be at least ₹1,00,000"],
     ["a price over ₹1,000 crore", { price: 10000000001 }, "price", "Price must be at most ₹10,00,00,00,000"],
     ["a price in paise", { price: 9500000.5 }, "price", "Price must be in whole rupees"],
+    ["a monthly rent under ₹1,000", { listingType: "rent", price: 999 }, "price", "Monthly rent must be at least ₹1,000"],
+    ["a monthly rent over ₹10 lakh", { listingType: "rent", price: 1000001 }, "price", "Monthly rent must be at most ₹10,00,000"],
     ["an EMI in paise", { emiStarts: 45000.5 }, "emiStarts", "EMI must be in whole rupees"],
     ["an EMI over ₹1 crore", { emiStarts: 10000001 }, "emiStarts", "EMI must be at most ₹1,00,00,000"],
     ["an area under 10 sq ft", { area: { value: 5, unit: "sqft" } }, "area.value", expect.stringMatching(/check the unit/)],
