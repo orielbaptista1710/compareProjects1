@@ -10,7 +10,6 @@ import PropertyCard       from '../../features/properties/components/PropertyCar
 import SmartContactForm   from '../../features/property-details/components/section/SmartContactForm/SmartContactForm';
 // import PropertyMap        from '../../features/properties/components/PropertyMap/PropertyMap';
 import FilterPanel        from '../../features/property-filters/components/FilterPanel/FilterPanel';
-import ProjectViewSideBar from '../../components/ProjectViewSideBar';
 import CompareTray        from './PropertiesComponents/CompareTray/CompareTray';
 import ResultsHeader      from '../../features/property-filters/components/ResultsHeader/ResultsHeader';
 import Pagination         from '../../features/properties/components/PropertyPagination/Pagination';
@@ -572,9 +571,6 @@ if (prevFiltersAndSort.filters !== filters || prevFiltersAndSort.sortBy !== sort
             city={filters.city}
             locality={filters.locality}
           /> */}
-          <div className="side-projects-view">
-            <ProjectViewSideBar />
-          </div>
         </div>
 
       </div>

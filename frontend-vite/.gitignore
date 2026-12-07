@@ -10,6 +10,9 @@ lerna-debug.log*
 node_modules
 dist
 dist-ssr
+
+# Retired components kept locally for reference (not shipped, not tracked)
+/archive/
 *.local
 
 # Editor directories and files

@@ -403,9 +403,6 @@
     overflow-y: visible;
   }
   .contact-and-sideview > * { flex: 1 1 320px; }
-
-  /* ProjectViewSideBar not needed below 1024px */
-  .side-projects-view { display: none; }
 }
 
 

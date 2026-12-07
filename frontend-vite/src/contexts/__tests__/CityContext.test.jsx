@@ -53,13 +53,23 @@ describe("CityContext", () => {
     });
 
     it("loads different valid city values from localStorage", () => {
-      localStorage.setItem("selectedCity", "Delhi");
+      localStorage.setItem("selectedCity", "Pune");
 
       const { result } = renderHook(() => useCity(), {
         wrapper,
       });
 
-      expect(result.current.city).toBe("Delhi");
+      expect(result.current.city).toBe("Pune");
+    });
+
+    it("ignores a stored value that is not a selectable city", () => {
+      localStorage.setItem("selectedCity", "<script>alert(1)</script>");
+
+      const { result } = renderHook(() => useCity(), {
+        wrapper,
+      });
+
+      expect(result.current.city).toBe("Mumbai");
     });
   });
 
