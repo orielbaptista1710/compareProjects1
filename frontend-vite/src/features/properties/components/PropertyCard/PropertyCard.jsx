@@ -55,13 +55,15 @@ function PropertyCard({
   compareIds,
   isInCompare,
   showCompareBtn = true,
+  priority = false,
 }) {
   const navigate = useNavigate();
   const poster = posterOf(property);
   const isBuilder = poster === POSTER.BUILDER;
   const posterLabel = POSTER_LABELS[poster];
   const [expanded, setExpanded] = useState(false);
-  const [imageError, setImageError] = useState(false);
+  // 0 = resized image, 1 = original URL (resized one failed), 2 = placeholder.
+  const [imageFailures, setImageFailures] = useState(0);
   const [selectedIndex, setSelectedIndex] = useState(0);
   const tileRefs = useRef([]);
   const configRowRef = useRef(null);
@@ -161,7 +163,6 @@ function PropertyCard({
     configRowRef.current?.scrollBy({ left: direction * 180, behavior: 'smooth' });
   }, []);
 
-  const handleImageError = useCallback(() => setImageError(true), []);
 
   const shareProperty = useCallback(
     (e) => {
@@ -181,7 +182,9 @@ function PropertyCard({
   // width on phones), so ask for resized versions and let the browser pick one.
   // Non-Cloudinary URLs and the fallback come back unchanged, so no srcSet then.
   const { imageUrl, imageSrcSet } = useMemo(() => {
-    const original = imageError ? getPropertyImage(null) : getPropertyImage(property);
+    const original = imageFailures >= 2 ? getPropertyImage(null) : getPropertyImage(property);
+    // The resized URL failed once: retry the untouched original before the placeholder.
+    if (imageFailures >= 1) return { imageUrl: original, imageSrcSet: undefined };
     // Leave the URL alone when resizing is unsafe or pointless: whitespace/commas
     // would let a posted URL inject extra srcSet candidates, and a legacy thumbnail
     // that already carries a transformation (w_400,h_300,...) would just be
@@ -195,7 +198,13 @@ function PropertyCard({
       .map((w) => `${getOptimizedImageUrl(original, { width: w })} ${w}w`)
       .join(', ');
     return { imageUrl: src, imageSrcSet: srcSet };
-  }, [imageError, property]);
+  }, [imageFailures, property]);
+
+  // If nothing was resized, the original is what just failed, so go to the placeholder.
+  const handleImageError = useCallback(
+    () => setImageFailures((n) => (imageSrcSet ? n + 1 : 2)),
+    [imageSrcSet]
+  );
 
   const location = getPropertyLocation(property);
 
@@ -287,7 +296,8 @@ function PropertyCard({
           alt={displayTitle || 'Property'}
           className="pc-img"
           onError={handleImageError}
-          loading="lazy"
+          loading={priority ? 'eager' : 'lazy'}
+          fetchPriority={priority ? 'high' : undefined}
         />
       </div>
 

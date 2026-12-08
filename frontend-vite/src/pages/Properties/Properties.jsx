@@ -535,6 +535,7 @@ if (prevFiltersAndSort.filters !== filters || prevFiltersAndSort.sortBy !== sort
                         property={project}
                         addToCompare={addToCompare}
                         compareIds={compareIdSet}
+                        priority={index === 0}
                       />
                       {showTray && (
                         <CompareTray
