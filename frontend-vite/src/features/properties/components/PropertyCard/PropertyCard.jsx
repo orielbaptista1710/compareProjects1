@@ -19,6 +19,13 @@ import { getPropertyLocation } from "../../../../utils/propertyHelpers";
 import useHeartProperty from "../../../../hooks/useHeartProperty";
 import { posterOf, POSTER, POSTER_LABELS } from "../../../../constants/roles";
 
+// Widths requested from Cloudinary for the card image. Index 1 is the default
+// src; `sizes` mirrors PropertyCard.css (280px column, full width at <=768px).
+const CARD_IMAGE_WIDTHS = [400, 600, 900];
+const CARD_IMAGE_SIZES = '(max-width: 768px) 100vw, 280px';
+const SRCSET_UNSAFE = /[\s,]/;
+const ALREADY_TRANSFORMED = /\/image\/upload\/[a-z]{1,3}_[^/]*\//;
+
 // Builds a unit-shaped object out of a flat (ungrouped) property, so the rest
 // of this component never has to branch on "is this grouped or not" — every
 // property, grouped or not, is rendered as "a project with 1+ units."
@@ -170,9 +177,24 @@ function PropertyCard({
     [property, effective]
   );
 
-  const imageUrl = useMemo(() => {
-    if (imageError) return getPropertyImage(null);
-    return getPropertyImage(property);
+  // Cloudinary originals can be ~1 MB; the card shows at most ~280px wide (full
+  // width on phones), so ask for resized versions and let the browser pick one.
+  // Non-Cloudinary URLs and the fallback come back unchanged, so no srcSet then.
+  const { imageUrl, imageSrcSet } = useMemo(() => {
+    const original = imageError ? getPropertyImage(null) : getPropertyImage(property);
+    // Leave the URL alone when resizing is unsafe or pointless: whitespace/commas
+    // would let a posted URL inject extra srcSet candidates, and a legacy thumbnail
+    // that already carries a transformation (w_400,h_300,...) would just be
+    // re-cropped to the same size for every width.
+    if (SRCSET_UNSAFE.test(original) || ALREADY_TRANSFORMED.test(original)) {
+      return { imageUrl: original, imageSrcSet: undefined };
+    }
+    const src = getOptimizedImageUrl(original, { width: CARD_IMAGE_WIDTHS[1] });
+    if (src === original) return { imageUrl: original, imageSrcSet: undefined };
+    const srcSet = CARD_IMAGE_WIDTHS
+      .map((w) => `${getOptimizedImageUrl(original, { width: w })} ${w}w`)
+      .join(', ');
+    return { imageUrl: src, imageSrcSet: srcSet };
   }, [imageError, property]);
 
   const location = getPropertyLocation(property);
@@ -260,6 +282,8 @@ function PropertyCard({
 
         <img
           src={imageUrl}
+          srcSet={imageSrcSet}
+          sizes={imageSrcSet ? CARD_IMAGE_SIZES : undefined}
           alt={displayTitle || 'Property'}
           className="pc-img"
           onError={handleImageError}

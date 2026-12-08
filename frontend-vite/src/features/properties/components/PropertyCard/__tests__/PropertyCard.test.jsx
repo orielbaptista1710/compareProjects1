@@ -118,6 +118,44 @@ describe("PropertyCard — single-unit (flat property, today's behavior)", () =>
     expect(avatar).toHaveAttribute("alt", "Acme Developers");
   });
 
+  it("serves Cloudinary card images resized, with a srcSet, instead of the original", () => {
+    const original = "https://res.cloudinary.com/demo/image/upload/v1/props/cover.png";
+    const { container } = renderCard({ property: { ...flatProperty, coverImage: { url: original } } });
+    const img = container.querySelector("img.pc-img");
+    expect(img).toHaveAttribute("src", "https://res.cloudinary.com/demo/image/upload/f_auto,q_auto,w_600/v1/props/cover.png");
+    expect(img.getAttribute("srcset")).toBe(
+      [400, 600, 900]
+        .map((w) => `https://res.cloudinary.com/demo/image/upload/f_auto,q_auto,w_${w}/v1/props/cover.png ${w}w`)
+        .join(", ")
+    );
+    expect(img).toHaveAttribute("sizes");
+    expect(img).toHaveAttribute("loading", "lazy");
+  });
+
+  it("does not re-transform a legacy thumbnail that already has a Cloudinary transformation", () => {
+    const thumb = "https://res.cloudinary.com/demo/image/upload/w_400,h_300,c_fill,f_auto,q_auto:eco/v1/props/cover.png";
+    const { container } = renderCard({ property: { ...flatProperty, coverImage: { thumbnail: thumb } } });
+    const img = container.querySelector("img.pc-img");
+    expect(img).toHaveAttribute("src", thumb);
+    expect(img).not.toHaveAttribute("srcset");
+  });
+
+  it("never builds a srcSet from a URL containing whitespace or commas (no extra candidates)", () => {
+    const evil = "https://res.cloudinary.com/demo/image/upload/v1/a.jpg?x=1 1w, https://evil.example/t.gif";
+    const { container } = renderCard({ property: { ...flatProperty, coverImage: { url: evil } } });
+    const img = container.querySelector("img.pc-img");
+    expect(img).not.toHaveAttribute("srcset");
+    expect(img.getAttribute("src")).toBe(evil);
+  });
+
+  it("leaves non-Cloudinary card images untouched and adds no srcSet", () => {
+    const { container } = renderCard({ property: { ...flatProperty, coverImage: { url: "https://cdn.test/a.jpg" } } });
+    const img = container.querySelector("img.pc-img");
+    expect(img).toHaveAttribute("src", "https://cdn.test/a.jpg");
+    expect(img).not.toHaveAttribute("srcset");
+    expect(img).not.toHaveAttribute("sizes");
+  });
+
   it("combines possession status, units, parking, bathrooms, facing and furnishing into one compact meta line", () => {
     const { container } = renderCard({
       property: {
