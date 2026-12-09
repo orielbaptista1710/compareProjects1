@@ -118,6 +118,76 @@ describe("PropertyCard — single-unit (flat property, today's behavior)", () =>
     expect(avatar).toHaveAttribute("alt", "Acme Developers");
   });
 
+  it("serves Cloudinary card images resized, with a srcSet, instead of the original", () => {
+    const original = "https://res.cloudinary.com/demo/image/upload/v1/props/cover.png";
+    const { container } = renderCard({ property: { ...flatProperty, coverImage: { url: original } } });
+    const img = container.querySelector("img.pc-img");
+    // c_limit: Cloudinary may shrink but never enlarge (stored thumbnails are only 400px).
+    expect(img).toHaveAttribute("src", "https://res.cloudinary.com/demo/image/upload/f_auto,q_auto,w_600,c_limit/v1/props/cover.png");
+    expect(img.getAttribute("srcset")).toBe(
+      [400, 600, 900]
+        .map((w) => `https://res.cloudinary.com/demo/image/upload/f_auto,q_auto,w_${w},c_limit/v1/props/cover.png ${w}w`)
+        .join(", ")
+    );
+    expect(img.getAttribute("sizes")).toBe(
+      "(max-width: 768px) 100vw, (max-width: 900px) 220px, (max-width: 1100px) 250px, 280px"
+    );
+    expect(img).toHaveAttribute("loading", "lazy");
+  });
+
+  it("does not re-transform a legacy thumbnail that already has a Cloudinary transformation", () => {
+    const thumb = "https://res.cloudinary.com/demo/image/upload/w_400,h_300,c_fill,f_auto,q_auto:eco/v1/props/cover.png";
+    const { container } = renderCard({ property: { ...flatProperty, coverImage: { thumbnail: thumb } } });
+    const img = container.querySelector("img.pc-img");
+    expect(img).toHaveAttribute("src", thumb);
+    expect(img).not.toHaveAttribute("srcset");
+  });
+
+  it("never builds a srcSet from a URL containing whitespace or commas (no extra candidates)", () => {
+    const evil = "https://res.cloudinary.com/demo/image/upload/v1/a.jpg?x=1 1w, https://evil.example/t.gif";
+    const { container } = renderCard({ property: { ...flatProperty, coverImage: { url: evil } } });
+    const img = container.querySelector("img.pc-img");
+    expect(img).not.toHaveAttribute("srcset");
+    expect(img.getAttribute("src")).toBe(evil);
+  });
+
+  it("leaves non-Cloudinary card images untouched and adds no srcSet", () => {
+    const { container } = renderCard({ property: { ...flatProperty, coverImage: { url: "https://cdn.test/a.jpg" } } });
+    const img = container.querySelector("img.pc-img");
+    expect(img).toHaveAttribute("src", "https://cdn.test/a.jpg");
+    expect(img).not.toHaveAttribute("srcset");
+    expect(img).not.toHaveAttribute("sizes");
+  });
+
+  it("loads the priority card image eagerly with high fetch priority; others stay lazy", () => {
+    const url = "https://res.cloudinary.com/demo/image/upload/v1/props/cover.png";
+    const property = { ...flatProperty, coverImage: { url } };
+    const first = renderCard({ property, priority: true }).container.querySelector("img.pc-img");
+    expect(first).toHaveAttribute("loading", "eager");
+    expect(first).toHaveAttribute("fetchpriority", "high");
+    const other = renderCard({ property }).container.querySelector("img.pc-img");
+    expect(other).toHaveAttribute("loading", "lazy");
+    expect(other).not.toHaveAttribute("fetchpriority");
+  });
+
+  it("retries the original URL when the resized image fails, then falls back to the placeholder", () => {
+    const original = "https://res.cloudinary.com/demo/image/upload/v1/props/cover.png";
+    const { container } = renderCard({ property: { ...flatProperty, coverImage: { url: original } } });
+    const img = () => container.querySelector("img.pc-img");
+    expect(img().getAttribute("src")).toContain("w_600");
+    fireEvent.error(img());
+    expect(img().getAttribute("src")).toBe(original);
+    expect(img()).not.toHaveAttribute("srcset");
+    fireEvent.error(img());
+    expect(img().getAttribute("src")).not.toBe(original);
+  });
+
+  it("goes straight to the placeholder when an unresized image fails", () => {
+    const { container } = renderCard({ property: { ...flatProperty, coverImage: { url: "https://cdn.test/a.jpg" } } });
+    fireEvent.error(container.querySelector("img.pc-img"));
+    expect(container.querySelector("img.pc-img").getAttribute("src")).not.toBe("https://cdn.test/a.jpg");
+  });
+
   it("combines possession status, units, parking, bathrooms, facing and furnishing into one compact meta line", () => {
     const { container } = renderCard({
       property: {

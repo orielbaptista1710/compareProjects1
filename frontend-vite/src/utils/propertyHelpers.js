@@ -57,7 +57,8 @@ export const getOptimizedImageUrl = (
     quality && `q_${quality}`,
     width && `w_${width}`,
     height && `h_${height}`,
-    crop && width && height && `c_${crop}`,
+    // "limit" only ever shrinks, so it is valid with a width alone (no upscaling).
+    crop && width && (height || crop === "limit") && `c_${crop}`,
   ]
     .filter(Boolean)
     .join(",");
