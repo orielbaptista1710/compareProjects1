@@ -29,6 +29,7 @@ const OWNER_LISTING = {
   address: "Lokhandwala Complex, Andheri West",
   pincode: "400053",
   price: 9500000,
+  listingType: "resale",
   propertyType: "Flats/Apartments",
   furnishing: "Semi Furnished",
   area: { value: 900, unit: "sqft" },
@@ -109,7 +110,7 @@ describe("form roles", () => {
     });
 
     it("says which fields can't change on a listing approved before", () => {
-      const LOCKED = /Property type, BHK and location .* can't be changed on an approved listing/;
+      const LOCKED = /Sale or rent, property type, BHK and location .* can't be changed on an approved listing/;
       const { unmount } = renderForm({ formData: OWNER_LISTING, editingId: "p1", editingLocked: true });
       expect(screen.getByText(LOCKED)).toBeInTheDocument();
       unmount();
@@ -127,6 +128,8 @@ describe("form roles", () => {
       expect(screen.getByLabelText(/Project name/)).toBeInTheDocument();
       expect(collapsedRow(/^Building/)).toBeInTheDocument();
       expect(collapsedRow(/RERA and possession/)).toBeInTheDocument();
+      // Developers always sell; the API saves their listings as a sale
+      expect(screen.queryByLabelText(/Sale or rent/)).not.toBeInTheDocument();
     });
   });
 
@@ -161,6 +164,38 @@ describe("form roles", () => {
       await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
       expect(onSubmit.mock.calls[0][0].title).toBe("2 BHK flat in Andheri West");
     });
+
+    it("must choose sale or rent before publishing", async () => {
+      renderForm({ role: LISTED_BY.OWNER, formData: { ...OWNER_LISTING, listingType: "" }, editingId: "p1" });
+
+      tickConsent();
+      expect(screen.getByLabelText(/Sale or rent/)).toHaveValue("");
+      expect(publishButton("Update listing")).toBeDisabled();
+    });
+
+    it("can't change sale or rent on a listing approved before, but can on one that isn't", () => {
+      const { unmount } = renderForm({ role: LISTED_BY.OWNER, formData: OWNER_LISTING, editingId: "p1", editingLocked: true });
+      expect(screen.getByLabelText(/Sale or rent/)).toBeDisabled();
+      expect(screen.getByLabelText(/Sale or rent/)).toHaveValue("resale");
+      unmount();
+
+      renderForm({ role: LISTED_BY.OWNER, formData: OWNER_LISTING, editingId: "p1" });
+      expect(screen.getByLabelText(/Sale or rent/)).toBeEnabled();
+    });
+
+    it("lets an approved listing with no saved type still choose one", () => {
+      renderForm({ role: LISTED_BY.OWNER, formData: { ...OWNER_LISTING, listingType: "" }, editingId: "p1", editingLocked: true });
+      expect(screen.getByLabelText(/Sale or rent/)).toBeEnabled();
+    });
+
+    it("asks a rental for its monthly rent, with no EMI", async () => {
+      renderForm({ role: LISTED_BY.OWNER, formData: { ...OWNER_LISTING, listingType: "rent", price: 30000 }, editingId: "p1" });
+
+      collapsedRow(/Price and area/).click();
+
+      expect(await screen.findByText(/Monthly Rent/)).toBeInTheDocument();
+      expect(screen.queryByLabelText(/EMI Starts From/)).not.toBeInTheDocument();
+    });
   });
 
   describe("agent", () => {
@@ -170,6 +205,12 @@ describe("form roles", () => {
       expect(collapsedRow(/RERA and possession/)).toBeInTheDocument();
       expect(collapsedRow(/^Building/)).toBeInTheDocument();
       expect(screen.queryByLabelText(/Developer or builder name/)).not.toBeInTheDocument();
+    });
+
+    it("keeps an older listing saved as sale showing For sale", () => {
+      renderForm({ role: LISTED_BY.AGENT, formData: { ...OWNER_LISTING, listingType: "sale" }, editingId: "p1" });
+
+      expect(screen.getByLabelText(/Sale or rent/)).toHaveValue("sale");
     });
 
     it("still needs a possession status", async () => {

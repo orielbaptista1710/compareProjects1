@@ -5,7 +5,7 @@
 import { describe, it, expect } from "vitest";
 import { propertySchemas, PROPERTY_FORM_FIELDS } from "../propertySchema";
 import {
-  REQUIRED_FIELDS, TEXT_LIMITS, TEXT_MINIMUMS, FIELDS_NOT_FOR_TYPE, FURNISHING_REQUIRED_TYPES,
+  REQUIRED_FIELDS, TEXT_LIMITS, TEXT_MINIMUMS, FIELDS_NOT_FOR_TYPE, FURNISHING_REQUIRED_TYPES, LISTING_TYPES_FOR,
 } from "../../../../constants/listingRules";
 import { LISTED_BY } from "../../../../constants/roles";
 
@@ -26,9 +26,12 @@ const FILLED = {
 };
 
 const ROLES = [LISTED_BY.OWNER, LISTED_BY.AGENT, LISTED_BY.DEVELOPER];
+// Owners and agents must pick sale or rent in the form (the API would default it)
+const choosesType = (role) => LISTING_TYPES_FOR[role].length > 1;
 // A flat must also say how it's furnished (FURNISHING_REQUIRED_TYPES)
 const onlyRequired = (role) => ({
   ...Object.fromEntries(REQUIRED_FIELDS[role].map((f) => [f, FILLED[f]])),
+  ...(choosesType(role) && { listingType: "resale" }),
   furnishing: FILLED.furnishing,
   // the two ticks at the end of the form
   termsAccepted: true,
@@ -101,6 +104,30 @@ describe.each(ROLES)("the %s form", (role) => {
     ["a fraction of a rupee", 9500000.5, false],
   ])("price: %s", (_, price, ok) => {
     expect(schema.safeParse({ ...onlyRequired(role), price }).success).toBe(ok);
+  });
+
+  it("makes owners and agents choose sale or rent; developers don't", () => {
+    const values = { ...onlyRequired(role), listingType: "" };
+    const result = schema.safeParse(values);
+    expect(result.success).toBe(!choosesType(role));
+    if (choosesType(role)) expect(result.error.issues[0].message).toBe("Choose For sale or For rent");
+  });
+
+  it.each([
+    ["₹1,000", 1000, true],
+    ["₹10 lakh", 1000000, true],
+    ["under ₹1,000", 999, false],
+    ["over ₹10 lakh", 1000001, false],
+  ])("monthly rent: %s", (_, price, ok) => {
+    if (!choosesType(role)) return;
+    expect(schema.safeParse({ ...onlyRequired(role), listingType: "rent", price }).success).toBe(ok);
+  });
+
+  it("ignores a rental's hidden EMI, even if it was left invalid", () => {
+    if (!choosesType(role)) return;
+    const result = schema.safeParse({ ...onlyRequired(role), listingType: "rent", price: "30000", emiStarts: "45000.5" });
+    expect(result.success).toBe(true);
+    expect(result.data).not.toHaveProperty("emiStarts");
   });
 
   it("refuses an EMI in paise or over ₹1 crore", () => {

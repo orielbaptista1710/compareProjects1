@@ -36,6 +36,7 @@ const SAVED_LISTING = {
   address: "Lokhandwala Complex, Andheri West",
   pincode: "400053",
   price: 9500000,
+  listingType: "resale",
   propertyType: "Flats/Apartments",
   furnishing: "Semi Furnished",
   area: { value: 900, unit: "sqft" },

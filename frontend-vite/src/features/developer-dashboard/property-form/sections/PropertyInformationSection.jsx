@@ -8,6 +8,7 @@
 import React from "react";
 import { useFormContext, useWatch } from "react-hook-form";
 import { PROPERTY_TYPE_CONFIG } from "../../../../assests/constants/propertyTypeConfig";
+import { LISTING_TYPES } from "../../../../constants/listingRules";
 
 const TYPE_GROUPS = PROPERTY_TYPE_CONFIG.filter((g) => g.target === "propertyType");
 const KNOWN_TYPES = new Set(TYPE_GROUPS.flatMap((g) => g.items.map((i) => i.value)));
@@ -20,8 +21,10 @@ const FieldError = ({ id, error }) =>
     <span id={id} className="field-error" role="alert">{error.message}</span>
   ) : null;
 
-// showDeveloperFields: false for owners and agents (see roleConfig.js)
-const PropertyInformationSection = ({ showDeveloperFields = true }) => {
+// showDeveloperFields: false for owners and agents; chooseListingType: true
+// for them (see roleConfig.js)
+// listingTypeLocked: an approved listing can't change its sale/rent type (the API refuses it)
+const PropertyInformationSection = ({ showDeveloperFields = true, chooseListingType = false, listingTypeLocked = false }) => {
   const {
     register,
     control,
@@ -37,11 +40,36 @@ const PropertyInformationSection = ({ showDeveloperFields = true }) => {
   const propertyType = useWatch({ control, name: "propertyType" });
   const legacyType = propertyType && !KNOWN_TYPES.has(propertyType) ? propertyType : null;
 
+  // "For sale" is stored as resale. An agent's older listing saved as "sale"
+  // keeps that value, so opening it doesn't count as a change.
+  const listingType = useWatch({ control, name: "listingType" });
+  const saleValue = listingType === LISTING_TYPES.SALE ? LISTING_TYPES.SALE : LISTING_TYPES.RESALE;
+
   return (
     <section aria-labelledby="info-section-title" className="form-section">
       <h3 id="info-section-title" className="section-title">Basic information</h3>
 
       <div className="form-row">
+        {chooseListingType && (
+        <div className="form-col">
+          <label htmlFor="listingType">
+            Sale or rent <span className="required">*</span>
+          </label>
+          <select
+            id="listingType"
+            {...register("listingType")}
+            disabled={listingTypeLocked}
+            aria-invalid={errors.listingType ? "true" : undefined}
+            aria-describedby={errors.listingType ? "listingType-error" : undefined}
+          >
+            <option value="">Select sale or rent</option>
+            <option value={saleValue}>For sale</option>
+            <option value={LISTING_TYPES.RENT}>For rent</option>
+          </select>
+          <FieldError id="listingType-error" error={errors.listingType} />
+        </div>
+        )}
+
         <div className="form-col">
           <label htmlFor="propertyType">
             Property type <span className="required">*</span>

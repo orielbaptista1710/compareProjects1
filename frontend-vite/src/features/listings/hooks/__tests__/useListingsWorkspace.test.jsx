@@ -140,7 +140,10 @@ describe("useListingsWorkspace", () => {
     const owner = renderHook(() =>
       useListingsWorkspace({ endpoints: ENDPOINTS, role: LISTED_BY.OWNER })
     );
+    // Owners choose sale or rent instead
     act(() => owner.result.current.handleSubmit(withoutDeveloper));
+    expect(toast.error).toHaveBeenCalledWith(expect.stringContaining("listingType"));
+    act(() => owner.result.current.handleSubmit({ ...withoutDeveloper, listingType: "rent" }));
     expect(listings.addProperty).toHaveBeenCalledTimes(1);
   });
 

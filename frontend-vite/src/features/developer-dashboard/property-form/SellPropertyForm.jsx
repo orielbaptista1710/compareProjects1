@@ -58,7 +58,7 @@ const SellPropertyForm = ({
   // The map allowance is per form opened, not per tab: a lister posting several
   // listings in one visit must not lose the map (runs once, before the sections render).
   useState(resetMapsBudget);
-  const { sections, showDeveloperFields, requiredFields } = formRoleConfig(role);
+  const { sections, showDeveloperFields, chooseListingType, requiredFields } = formRoleConfig(role);
   const unitsRequired = requiredFields.includes("unitsAvailable");
   const schema = propertySchemas[role] ?? propertySchemas[LISTED_BY.DEVELOPER];
   const firstId = sections[0].id;
@@ -253,7 +253,13 @@ const SellPropertyForm = ({
 
   const renderSection = (id) => {
     switch (id) {
-      case "info":      return <PropertyInformationSection showDeveloperFields={showDeveloperFields} />;
+      case "info":      return (
+        <PropertyInformationSection
+          showDeveloperFields={showDeveloperFields}
+          chooseListingType={chooseListingType}
+          listingTypeLocked={lockedFields.includes("listingType")}
+        />
+      );
       case "location":  return (
         <SellProLocationSection
           autocompleteRef={autocompleteRef}
@@ -261,7 +267,7 @@ const SellPropertyForm = ({
           onPlaceChanged={handlePlaceChanged}
           onMapClick={handleMapClick}
           onRemovePin={removePin}
-          lockedFields={lockedFields}
+          lockedFields={lockedFields.filter((field) => field !== "listingType")}
           mapOnClick={isEditing}
         />
       );
@@ -309,7 +315,7 @@ const SellPropertyForm = ({
 
           {isEditing && editingLocked && (
             <p className="spf-notice" role="note">
-              Property type, BHK and location (state, city, locality, pincode, address and
+              Sale or rent, property type, BHK and location (state, city, locality, pincode, address and
               map pin) can&apos;t be changed on an approved listing once they are filled in. For a different property, post a
               new listing.
             </p>

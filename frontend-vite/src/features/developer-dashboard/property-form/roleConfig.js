@@ -7,6 +7,8 @@
 //   showDeveloperFields developer/builder name and project name inputs. Only
 //                       developer listings are grouped into project cards, so
 //                       owners and agents aren't asked for them.
+//   chooseListingType   For sale / For rent choice. Developers always sell
+//                       (LISTING_TYPES_FOR in constants/listingRules.js).
 //
 // The matching validation rules live in propertySchema.js (propertySchemas).
 import { LISTED_BY } from "../../../constants/roles";
@@ -21,18 +23,21 @@ export const FORM_ROLES = Object.freeze({
     sections: SECTIONS,
     requiredFields: REQUIRED_FIELDS,
     showDeveloperFields: true,
+    chooseListingType: false,
   }),
   // Agents keep RERA and possession (the RERA number itself is optional).
   [LISTED_BY.AGENT]: Object.freeze({
     sections: SECTIONS,
-    requiredFields: requiredWithout("developerName", "unitsAvailable"),
+    requiredFields: [...requiredWithout("developerName", "unitsAvailable"), "listingType"],
     showDeveloperFields: false,
+    chooseListingType: true,
   }),
-  // Owners sell one home: no RERA/possession or Building section.
+  // Owners sell or rent out one home: no RERA/possession or Building section.
   [LISTED_BY.OWNER]: Object.freeze({
     sections: sectionsWithout("building", "rera"),
-    requiredFields: requiredWithout("developerName", "unitsAvailable", "possessionStatus"),
+    requiredFields: [...requiredWithout("developerName", "unitsAvailable", "possessionStatus"), "listingType"],
     showDeveloperFields: false,
+    chooseListingType: true,
   }),
 });
 
