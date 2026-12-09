@@ -79,7 +79,6 @@ describe("POST /api/customers/listings", () => {
         listedBy: "developer",
         ownerModel: "User",
         userId: String(someoneElse._id),
-        listingType: "sale",
       });
 
     expect(res.status).toBe(201);
@@ -89,7 +88,7 @@ describe("POST /api/customers/listings", () => {
     expect(saved.listedBy).toBe("owner");
     expect(saved.ownerModel).toBe("Customer");
     expect(String(saved.userId)).toBe(String(customer._id));
-    expect(saved.listingType).toBe("resale"); // owners always sell resale
+    expect(saved.listingType).toBe("resale"); // an owner's default (listingType.test.js)
   });
 
   it("doesn't require a developer name and never joins a developer's project group", async () => {

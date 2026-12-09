@@ -18,8 +18,8 @@ import { toPlainText } from "../utils/sanitizeInput.js";
 import { PHOTO_CATEGORIES } from "../constants/media.js";
 import {
   TEXT_LIMITS, TEXT_MINIMUMS, PINCODE_PATTERN, REQUIRED_FIELDS, INDIA_BOUNDS, FLOOR_RANGE,
-  PRICE_RANGE, EMI_RANGE, SQFT_PER_UNIT, AREA_SQFT_RANGE, AREA_TYPES, ROOM_COUNT_MAX,
-  FIELDS_NOT_FOR_TYPE, FURNISHING_REQUIRED_TYPES,
+  PRICE_RANGE, RENT_RANGE, EMI_RANGE, SQFT_PER_UNIT, AREA_SQFT_RANGE, AREA_TYPES, ROOM_COUNT_MAX,
+  FIELDS_NOT_FOR_TYPE, FURNISHING_REQUIRED_TYPES, LISTING_TYPES,
 } from "../constants/listingRules.js";
 import { LISTED_BY } from "../constants/roles.js";
 import { mediaPublicHost } from "../services/mediaStorage.js";
@@ -65,15 +65,14 @@ const floorNumber = optional(
 const count = optional(
   z.coerce.number().int("Use a whole number").min(0).max(ROOM_COUNT_MAX, `Use ${ROOM_COUNT_MAX} or fewer`)
 );
+const inRupees = (amount) => `₹${amount.toLocaleString("en-IN")}`;
+const wholeRupees = (what) => z.coerce.number().finite().int(`${what} must be in whole rupees`);
 // Whole rupees within a range (FORM-06)
 const rupees = ({ lowest, highest }, what) =>
   optional(
-    z.coerce
-      .number()
-      .finite()
-      .int(`${what} must be in whole rupees`)
-      .min(lowest, `${what} must be at least ₹${lowest.toLocaleString("en-IN")}`)
-      .max(highest, `${what} must be at most ₹${highest.toLocaleString("en-IN")}`)
+    wholeRupees(what)
+      .min(lowest, `${what} must be at least ${inRupees(lowest)}`)
+      .max(highest, `${what} must be at most ${inRupees(highest)}`)
   );
 const AREA_UNITS = Object.keys(SQFT_PER_UNIT);
 // Within AREA_SQFT_RANGE once converted to square feet (FORM-07). Reported on
@@ -145,7 +144,8 @@ export const propertyInputSchema = z.object({
   description: limited("description"),
   long_description: limited("long_description"),
   projectName: limited("projectName"),
-  listingType: optional(z.enum(["sale", "resale"])),
+  // Which types this poster may choose is checked by the controller
+  listingType: optional(z.enum(Object.values(LISTING_TYPES))),
 
   // ── Consent ─────────────────────────────────
   // Ticks from the end of the form. They are never saved as fields: the
@@ -189,7 +189,8 @@ export const propertyInputSchema = z.object({
   ]),
 
   // ── Pricing & size ──────────────────────────
-  price: rupees(PRICE_RANGE, "Price"),
+  // Its range depends on the listing type, so listingRuleErrors checks it
+  price: optional(wholeRupees("Price")),
   emiStarts: rupees(EMI_RANGE, "EMI"),
   priceNegotiable: z.boolean(),
   area: optional(
@@ -297,8 +298,9 @@ const isBlank = (value) =>
 
 /**
  * What a listing still breaks of the shared rules (constants/listingRules.js)
- * that a per-field check can't see: the fields this poster must fill in, and
- * minimum lengths of those fields. `listing` is the whole listing as it would
+ * that a per-field check can't see: the fields this poster must fill in,
+ * minimum lengths of those fields, and the price range for the listing type
+ * (so `listing.listingType` must already be resolved). `listing` is the whole listing as it would
  * be saved (a new body, or the saved listing with the edit applied), so an
  * edit can't empty a required field either.
  *
@@ -326,6 +328,15 @@ export const listingRuleErrors = (listing, listedBy) => {
   const { floor, totalFloors } = listing;
   if (Number.isFinite(floor) && Number.isFinite(totalFloors) && floor > totalFloors) {
     errors.floor = `The building has ${totalFloors} floors`;
+  }
+  // A sale price and a monthly rent have their own ranges (FORM-06)
+  const rent = listing.listingType === LISTING_TYPES.RENT;
+  const { lowest, highest } = rent ? RENT_RANGE : PRICE_RANGE;
+  const what = rent ? "Monthly rent" : "Price";
+  if (Number.isFinite(listing.price) && listing.price < lowest) {
+    errors.price = `${what} must be at least ${inRupees(lowest)}`;
+  } else if (Number.isFinite(listing.price) && listing.price > highest) {
+    errors.price = `${what} must be at most ${inRupees(highest)}`;
   }
   return errors;
 };

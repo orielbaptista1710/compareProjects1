@@ -1,7 +1,7 @@
 // backend/fakeTests/listingEditGuards.test.js
 //
 // Phase 1 guards on editing a listing:
-//   - type, BHK and location can't change once a listing has been approved
+//   - sale/rent, type, BHK and location can't change once a listing has been approved
 //   - an edit that sends a listing back to review counts toward the pending cap
 //   - a form opened on an older version can't overwrite a newer save
 //   - deactivating a developer hides their live listings, reactivating restores them
@@ -52,11 +52,13 @@ describe("fields locked after approval", () => {
     ["pincode", { pincode: "400050" }],
     ["address", { address: "Flat 9, a different building on another road" }],
     ["coordinates", { coordinates: { lat: 19.1, lng: 72.9 } }],
+    ["listingType", { listingType: "rent", price: 30000 }],
   ])("refuses a change to %s on an approved listing", async (field, body) => {
     const customer = await owner();
     const listing = await customerListing(customer, {
       status: "approved",
       coordinates: { lat: 19.0, lng: 72.8 },
+      listingType: "resale",
     });
 
     const res = await editAsCustomer(customer, listing, body);

@@ -45,9 +45,22 @@ export const FLOOR_RANGE = Object.freeze({ lowest: -5, highest: 200 });
 // fine for catching pins dropped on the wrong country.
 export const INDIA_BOUNDS = Object.freeze({ south: 6.5, north: 37.6, west: 68, east: 97.5 });
 
+// What a listing offers (Property.listingType), and which a poster may choose.
+// Developers sell new homes; owners sell their own home (a resale) or rent it
+// out; agents may post any. The first type in each list is the default when
+// none is sent.
+export const LISTING_TYPES = Object.freeze({ SALE: "sale", RESALE: "resale", RENT: "rent" });
+export const LISTING_TYPES_FOR = Object.freeze({
+  [LISTED_BY.DEVELOPER]: Object.freeze([LISTING_TYPES.SALE]),
+  [LISTED_BY.AGENT]: Object.freeze([LISTING_TYPES.RESALE, LISTING_TYPES.SALE, LISTING_TYPES.RENT]),
+  [LISTED_BY.OWNER]: Object.freeze([LISTING_TYPES.RESALE, LISTING_TYPES.RENT]),
+});
+
 // Price and EMI are whole rupees (FORM-06). ₹1 lakh to ₹1,000 crore catches a
-// missing or extra zero without refusing large land deals.
+// missing or extra zero without refusing large land deals. A rental's price is
+// the monthly rent: ₹1,000 to ₹10 lakh. Rentals have no EMI.
 export const PRICE_RANGE = Object.freeze({ lowest: 100000, highest: 10000000000 });
+export const RENT_RANGE = Object.freeze({ lowest: 1000, highest: 1000000 });
 export const EMI_RANGE = Object.freeze({ lowest: 1, highest: 10000000 });
 
 // Square feet in one of each area unit (FORM-07). Whatever the unit, an area
@@ -86,6 +99,7 @@ export const FURNISHING_REQUIRED_TYPES = Object.freeze(["Flats/Apartments", "Vil
 // can't change them (a different property needs a new listing). Filling in one
 // that was never set is allowed. Price and area stay editable.
 export const LOCKED_AFTER_APPROVAL = Object.freeze([
+  "listingType",
   "propertyType",
   "bhk",
   "state",
