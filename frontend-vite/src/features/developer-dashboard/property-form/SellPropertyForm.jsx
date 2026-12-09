@@ -254,7 +254,11 @@ const SellPropertyForm = ({
   const renderSection = (id) => {
     switch (id) {
       case "info":      return (
-        <PropertyInformationSection showDeveloperFields={showDeveloperFields} chooseListingType={chooseListingType} />
+        <PropertyInformationSection
+          showDeveloperFields={showDeveloperFields}
+          chooseListingType={chooseListingType}
+          listingTypeLocked={lockedFields.includes("listingType")}
+        />
       );
       case "location":  return (
         <SellProLocationSection
@@ -263,7 +267,7 @@ const SellPropertyForm = ({
           onPlaceChanged={handlePlaceChanged}
           onMapClick={handleMapClick}
           onRemovePin={removePin}
-          lockedFields={lockedFields}
+          lockedFields={lockedFields.filter((field) => field !== "listingType")}
           mapOnClick={isEditing}
         />
       );

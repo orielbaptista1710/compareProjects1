@@ -17,6 +17,12 @@ describe("lockedFieldsOf", () => {
     expect(lockedFieldsOf(saved).sort()).toEqual(["city", "state"]);
   });
 
+  it("locks the sale/rent type once the listing has one, and leaves a missing one editable", () => {
+    expect(lockedFieldsOf({ listingType: "rent" })).toEqual(["listingType"]);
+    expect(lockedFieldsOf({ listingType: "" })).toEqual([]);
+    expect(lockedFieldsOf({ city: "Mumbai" })).toEqual(["city"]);
+  });
+
   it("locks nothing for an empty listing", () => {
     expect(lockedFieldsOf()).toEqual([]);
   });

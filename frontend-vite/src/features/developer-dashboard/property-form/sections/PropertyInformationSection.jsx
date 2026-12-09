@@ -23,7 +23,8 @@ const FieldError = ({ id, error }) =>
 
 // showDeveloperFields: false for owners and agents; chooseListingType: true
 // for them (see roleConfig.js)
-const PropertyInformationSection = ({ showDeveloperFields = true, chooseListingType = false }) => {
+// listingTypeLocked: an approved listing can't change its sale/rent type (the API refuses it)
+const PropertyInformationSection = ({ showDeveloperFields = true, chooseListingType = false, listingTypeLocked = false }) => {
   const {
     register,
     control,
@@ -57,6 +58,7 @@ const PropertyInformationSection = ({ showDeveloperFields = true, chooseListingT
           <select
             id="listingType"
             {...register("listingType")}
+            disabled={listingTypeLocked}
             aria-invalid={errors.listingType ? "true" : undefined}
             aria-describedby={errors.listingType ? "listingType-error" : undefined}
           >
