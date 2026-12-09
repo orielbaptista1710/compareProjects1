@@ -1,5 +1,5 @@
 // pages/Properties/Properties
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, lazy, Suspense } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useQuery, keepPreviousData } from '@tanstack/react-query';
 import Skeleton from 'react-loading-skeleton';
@@ -7,7 +7,11 @@ import Skeleton from 'react-loading-skeleton';
 import { X, SlidersHorizontal, ChevronLeft, MessageCircle } from 'lucide-react';
 
 import PropertyCard       from '../../features/properties/components/PropertyCard/PropertyCard';
-import SmartContactForm   from '../../features/property-details/components/section/SmartContactForm/SmartContactForm';
+// Lazy: the form is the only thing on this page that needs MUI (~67 KB gzip),
+// and it isn't needed for first paint.
+const SmartContactForm = lazy(() =>
+  import('../../features/property-details/components/section/SmartContactForm/SmartContactForm')
+);
 // import PropertyMap        from '../../features/properties/components/PropertyMap/PropertyMap';
 import FilterPanel        from '../../features/property-filters/components/FilterPanel/FilterPanel';
 import CompareTray        from './PropertiesComponents/CompareTray/CompareTray';
@@ -385,7 +389,9 @@ if (prevFiltersAndSort.filters !== filters || prevFiltersAndSort.sortBy !== sort
            *   - renders option buttons in a 2-col grid
            *   - width: 100% fills the sheet body
            */}
-          <SmartContactForm isInSheet />
+          <Suspense fallback={null}>
+            <SmartContactForm isInSheet />
+          </Suspense>
         </div>
       </div>
 
@@ -566,7 +572,9 @@ if (prevFiltersAndSort.filters !== filters || prevFiltersAndSort.sortBy !== sort
             The sidebar CSS constrains it to ~380px width.
         ─────────────────────────────────────────────────────────────── */}
         <div className="contact-and-sideview">
-          <SmartContactForm />
+          <Suspense fallback={null}>
+            <SmartContactForm />
+          </Suspense>
           {/* <PropertyMap
             properties={properties}
             city={filters.city}
