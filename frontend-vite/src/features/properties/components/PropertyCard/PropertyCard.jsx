@@ -22,7 +22,8 @@ import { posterOf, POSTER, POSTER_LABELS } from "../../../../constants/roles";
 // Widths requested from Cloudinary for the card image. Index 1 is the default
 // src; `sizes` mirrors PropertyCard.css (280px column, full width at <=768px).
 const CARD_IMAGE_WIDTHS = [400, 600, 900];
-const CARD_IMAGE_SIZES = '(max-width: 768px) 100vw, 280px';
+const CARD_IMAGE_SIZES =
+  '(max-width: 768px) 100vw, (max-width: 900px) 220px, (max-width: 1100px) 250px, 280px';
 const SRCSET_UNSAFE = /[\s,]/;
 const ALREADY_TRANSFORMED = /\/image\/upload\/[a-z]{1,3}_[^/]*\//;
 
@@ -163,7 +164,6 @@ function PropertyCard({
     configRowRef.current?.scrollBy({ left: direction * 180, behavior: 'smooth' });
   }, []);
 
-
   const shareProperty = useCallback(
     (e) => {
       e.stopPropagation();
@@ -192,10 +192,11 @@ function PropertyCard({
     if (SRCSET_UNSAFE.test(original) || ALREADY_TRANSFORMED.test(original)) {
       return { imageUrl: original, imageSrcSet: undefined };
     }
-    const src = getOptimizedImageUrl(original, { width: CARD_IMAGE_WIDTHS[1] });
+    // crop "limit": never enlarge, so a 400px stored thumbnail isn't scaled up to 600/900.
+    const src = getOptimizedImageUrl(original, { width: CARD_IMAGE_WIDTHS[1], crop: 'limit' });
     if (src === original) return { imageUrl: original, imageSrcSet: undefined };
     const srcSet = CARD_IMAGE_WIDTHS
-      .map((w) => `${getOptimizedImageUrl(original, { width: w })} ${w}w`)
+      .map((w) => `${getOptimizedImageUrl(original, { width: w, crop: 'limit' })} ${w}w`)
       .join(', ');
     return { imageUrl: src, imageSrcSet: srcSet };
   }, [imageFailures, property]);

@@ -122,13 +122,16 @@ describe("PropertyCard — single-unit (flat property, today's behavior)", () =>
     const original = "https://res.cloudinary.com/demo/image/upload/v1/props/cover.png";
     const { container } = renderCard({ property: { ...flatProperty, coverImage: { url: original } } });
     const img = container.querySelector("img.pc-img");
-    expect(img).toHaveAttribute("src", "https://res.cloudinary.com/demo/image/upload/f_auto,q_auto,w_600/v1/props/cover.png");
+    // c_limit: Cloudinary may shrink but never enlarge (stored thumbnails are only 400px).
+    expect(img).toHaveAttribute("src", "https://res.cloudinary.com/demo/image/upload/f_auto,q_auto,w_600,c_limit/v1/props/cover.png");
     expect(img.getAttribute("srcset")).toBe(
       [400, 600, 900]
-        .map((w) => `https://res.cloudinary.com/demo/image/upload/f_auto,q_auto,w_${w}/v1/props/cover.png ${w}w`)
+        .map((w) => `https://res.cloudinary.com/demo/image/upload/f_auto,q_auto,w_${w},c_limit/v1/props/cover.png ${w}w`)
         .join(", ")
     );
-    expect(img).toHaveAttribute("sizes");
+    expect(img.getAttribute("sizes")).toBe(
+      "(max-width: 768px) 100vw, (max-width: 900px) 220px, (max-width: 1100px) 250px, 280px"
+    );
     expect(img).toHaveAttribute("loading", "lazy");
   });
 
