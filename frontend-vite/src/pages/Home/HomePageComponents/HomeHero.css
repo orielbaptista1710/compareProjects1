@@ -2,7 +2,7 @@
 .home-hero {
   position: relative;
   width: 100%;
-  min-height: 70vh;
+  min-height: 100vh;
   background: 
     /* linear-gradient(to bottom,
       color-mix(in srgb, var(--color-ink) 30%, transparent) 0%,
@@ -53,7 +53,7 @@
 }
 
 .hero-content .p-hero-content {
-  font-size: var(--text-lg);
+  font-size: var(--text-xl);
   font-weight: var(--weight-medium);
   margin-bottom: var(--space-6);
   color: var(--color-ink);

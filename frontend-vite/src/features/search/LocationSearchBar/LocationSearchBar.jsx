@@ -257,7 +257,7 @@ const removeItem = (item) => {
       type="text"
       className="lsb-input"
       value={inputValue}
-      placeholder={notice || (selectedItems.length ? "Add more..." : placeholder)}
+      placeholder={notice || (selectedItems.length ? "+ Add" : placeholder)}
       onChange={handleInputChange}
       onFocus={() => setOpen(true)}
       onKeyDown={handleKeyDown}

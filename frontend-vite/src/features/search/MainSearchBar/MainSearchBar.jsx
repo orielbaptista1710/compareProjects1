@@ -1,10 +1,12 @@
 // src/pages/Home/HeroSearch/MainSearchBar.jsx
 import { useState, useCallback } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { Search } from "lucide-react";
 import ExpandableSearch from "../ExpandableSearch/ExpandableSearch";
 import LocationSearchBar from "../LocationSearchBar/LocationSearchBar";
 import PropertyTypePills from "../PropertyTypePills/PropertyTypePills";
 import { useCity } from "../../../contexts/CityContext";
+import { LISTED_BY } from "../../../constants/roles";
 import "./MainSearchBar.css";
 
 const buildQueryString = (params) => {
@@ -20,19 +22,27 @@ const buildQueryString = (params) => {
   return qs.toString();
 };
 
+// Scope choice: these params are the same ones the header's Buy / Projects links
+// send (see SCOPE_KEYS in utils/filters.schema.js). Exactly one is always active.
+const SCOPES = [
+  { id: "projects", label: "Projects", params: { listedBy: LISTED_BY.DEVELOPER } },
+  { id: "buy", label: "Buy", params: { intent: "buy" } },
+];
+
 export default function MainSearchBar() {
   const navigate = useNavigate();
   const { setCity } = useCity();
 
   const [location, setLocation] = useState(null);
   const [pillFilters, setPillFilters] = useState({});
+  const [scopeId, setScopeId] = useState("projects");
 
   const handlePillChange = useCallback((target, values) => {
     setPillFilters((prev) => ({ ...prev, [target]: values }));
   }, []);
 
   const handleSearch = useCallback(() => {
-    const params = { ...pillFilters };
+    const params = { ...pillFilters, ...SCOPES.find((s) => s.id === scopeId).params };
 
     if (location?.type === "city") {
       params.city = location.city;
@@ -45,11 +55,30 @@ export default function MainSearchBar() {
 
     if (params.city) setCity(params.city);
     navigate(`/properties?${buildQueryString(params)}`);
-  }, [location, pillFilters, navigate, setCity]);
+  }, [location, pillFilters, scopeId, navigate, setCity]);
 
   return (
     <div className="mainsearch-bar">
       <div className="mainsearch-card">
+        <div className="mainsearch-tabs">
+          <div className="mainsearch-scopes" role="group" aria-label="Search scope">
+            {SCOPES.map(({ id, label }) => (
+              <button
+                key={id}
+                type="button"
+                className="mainsearch-scope"
+                aria-pressed={scopeId === id}
+                onClick={() => setScopeId(id)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <Link to="/post-property" className="mainsearch-post-link">
+            Selling? Post your property free <span aria-hidden="true">→</span>
+          </Link>
+        </div>
+
         {/* Structured search — builds a /properties listing query. */}
         <div className="mainsearch-row">
           <div className="mainsearch-field mainsearch-field-location">
@@ -65,6 +94,7 @@ export default function MainSearchBar() {
           </div>
 
           <button type="button" className="mainsearch-btn" onClick={handleSearch}>
+            <Search size={18} aria-hidden="true" />
             Search
           </button>
         </div>

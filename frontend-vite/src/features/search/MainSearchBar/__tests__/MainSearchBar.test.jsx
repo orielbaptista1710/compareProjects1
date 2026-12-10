@@ -7,7 +7,14 @@ import MainSearchBar from "../MainSearchBar";
 const navigate = vi.fn();
 const setCity = vi.fn();
 
-vi.mock("react-router-dom", () => ({ useNavigate: () => navigate }));
+vi.mock("react-router-dom", () => ({
+  useNavigate: () => navigate,
+  Link: ({ to, children, ...rest }) => (
+    <a href={to} {...rest}>
+      {children}
+    </a>
+  ),
+}));
 vi.mock("../../../../contexts/CityContext", () => ({ useCity: () => ({ setCity }) }));
 vi.mock("../../ExpandableSearch/ExpandableSearch", () => ({ default: () => null }));
 
@@ -42,7 +49,7 @@ describe("MainSearchBar", () => {
   it("searches every city when nothing is chosen", async () => {
     await userEvent.setup().click((render(<MainSearchBar />), search()));
 
-    expect(navigate).toHaveBeenCalledWith("/properties?");
+    expect(navigate).toHaveBeenCalledWith("/properties?listedBy=developer");
     expect(setCity).not.toHaveBeenCalled();
   });
 
@@ -53,7 +60,7 @@ describe("MainSearchBar", () => {
     await user.click(screen.getByText("pick-city"));
     await user.click(search());
 
-    expect(navigate).toHaveBeenCalledWith("/properties?city=Pune");
+    expect(navigate).toHaveBeenCalledWith("/properties?listedBy=developer&city=Pune");
     expect(setCity).toHaveBeenCalledWith("Pune");
   });
 
@@ -64,7 +71,7 @@ describe("MainSearchBar", () => {
     await user.click(screen.getByText("pick-locality"));
     await user.click(search());
 
-    expect(navigate).toHaveBeenCalledWith("/properties?city=Pune&locality=Baner");
+    expect(navigate).toHaveBeenCalledWith("/properties?listedBy=developer&city=Pune&locality=Baner");
   });
 
   it("sends typed text as a trimmed search without touching the city", async () => {
@@ -74,7 +81,7 @@ describe("MainSearchBar", () => {
     await user.click(screen.getByText("pick-text"));
     await user.click(search());
 
-    expect(navigate).toHaveBeenCalledWith("/properties?search=lodha+park");
+    expect(navigate).toHaveBeenCalledWith("/properties?listedBy=developer&search=lodha+park");
     expect(setCity).not.toHaveBeenCalled();
   });
 
@@ -85,7 +92,7 @@ describe("MainSearchBar", () => {
     await user.click(screen.getByText("pick-blank"));
     await user.click(search());
 
-    expect(navigate).toHaveBeenCalledWith("/properties?");
+    expect(navigate).toHaveBeenCalledWith("/properties?listedBy=developer");
   });
 
   it("includes property-type pills in the query", async () => {
@@ -93,10 +100,70 @@ describe("MainSearchBar", () => {
     render(<MainSearchBar />);
 
     await user.click(screen.getByText("pick-city"));
-    await user.click(screen.getByRole("button", { name: /Property Type/ }));
+    await user.click(screen.getByRole("button", { name: /Property type/ }));
     await user.click(screen.getByRole("button", { name: "Villa" }));
     await user.click(search());
 
-    expect(navigate).toHaveBeenCalledWith("/properties?propertyType=Villa&city=Pune");
+    expect(navigate).toHaveBeenCalledWith("/properties?propertyType=Villa&listedBy=developer&city=Pune");
+  });
+
+  describe("Buy / Projects scope", () => {
+    const tab = (name) => screen.getByRole("button", { name });
+
+    it("starts on Projects and has no Rent tab", () => {
+      render(<MainSearchBar />);
+
+      expect(tab("Projects")).toHaveAttribute("aria-pressed", "true");
+      expect(tab("Buy")).toHaveAttribute("aria-pressed", "false");
+      expect(screen.queryByRole("button", { name: "Rent" })).toBeNull();
+    });
+
+    it("Buy sends intent=buy and replaces listedBy", async () => {
+      const user = userEvent.setup();
+      render(<MainSearchBar />);
+
+      await user.click(tab("Buy"));
+      await user.click(search());
+
+      expect(tab("Buy")).toHaveAttribute("aria-pressed", "true");
+      expect(navigate).toHaveBeenCalledWith("/properties?intent=buy");
+    });
+
+    it("combines with location and property type in one query", async () => {
+      const user = userEvent.setup();
+      render(<MainSearchBar />);
+
+      await user.click(screen.getByText("pick-locality"));
+      await user.click(screen.getByRole("button", { name: /Property type/ }));
+      await user.click(screen.getByRole("button", { name: "Villa" }));
+      await user.click(tab("Buy"));
+      await user.click(search());
+
+      expect(navigate).toHaveBeenCalledWith(
+        "/properties?propertyType=Villa&intent=buy&city=Pune&locality=Baner"
+      );
+    });
+
+    it("can switch back to Projects, and clicking the active tab keeps it", async () => {
+      const user = userEvent.setup();
+      render(<MainSearchBar />);
+
+      await user.click(tab("Buy"));
+      await user.click(tab("Projects"));
+      await user.click(tab("Projects"));
+      await user.click(search());
+
+      expect(tab("Projects")).toHaveAttribute("aria-pressed", "true");
+      expect(navigate).toHaveBeenCalledWith("/properties?listedBy=developer");
+    });
+
+    it("links to the post-property page", () => {
+      render(<MainSearchBar />);
+
+      expect(screen.getByRole("link", { name: /Post your property free/ })).toHaveAttribute(
+        "href",
+        "/post-property"
+      );
+    });
   });
 });

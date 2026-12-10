@@ -39,7 +39,7 @@
 
 .ai-search-icon {
   flex-shrink: 0;
-  color: var(--color-ink-muted);
+  color: var(--color-primary);
 }
 
 .ai-search-input {
@@ -67,7 +67,7 @@
   align-items: center;
   justify-content: center;
   border-radius: var(--radius-sm);
-  background: var(--color-ink);
+  background: var(--color-primary-deep);
   color: var(--color-on-dark);
   cursor: pointer;
   transition: opacity var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
