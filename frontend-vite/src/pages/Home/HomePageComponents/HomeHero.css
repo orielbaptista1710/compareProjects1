@@ -3,6 +3,7 @@
   position: relative;
   width: 100%;
   min-height: 100vh;
+  min-height: 100svh; /* excludes a phone's collapsing address bar; vh is the fallback */
   background: 
     /* linear-gradient(to bottom,
       color-mix(in srgb, var(--color-ink) 30%, transparent) 0%,
