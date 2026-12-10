@@ -4,7 +4,7 @@ import React, { useState,
   useEffect, useCallback } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, Home, Search } from "lucide-react";
+import { ArrowRight, Home, Sparkles } from "lucide-react";
 import PropertyCardSmall from "../Propertycardsmall/PropertyCardSmall";
 import { useOutsideClick } from "../../../hooks/useOutsideClick";
 import { useEscapeKey } from "../../../hooks/useEscapeKey";
@@ -238,7 +238,7 @@ const ExpandableSearch = () => {
       <div className="ai-search-container">
         <form className="ai-search-form" onSubmit={handleSubmit} role="search">
           <div className="ai-input-wrapper">
-            <Search size={18} className="ai-search-icon" aria-hidden="true" />
+            <Sparkles size={18} className="ai-search-icon" aria-hidden="true" />
             <input
               id="property-search-input"
               value={query}

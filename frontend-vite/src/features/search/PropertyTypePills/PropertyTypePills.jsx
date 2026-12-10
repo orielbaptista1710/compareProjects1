@@ -33,16 +33,20 @@ const PropertyTypePills = ({ valueMap, onChange }) => {
     return labels;
   }, [sections, valueMap]);
 
+  // The empty button reads as the field's placeholder. Once it is open or has a
+  // value, the caller's label (e.g. "Property type") takes over above it.
+  const floated = open || selectedLabels.length > 0;
+
   const summaryLabel =
     selectedLabels.length === 0
-      ? "Property Type"
+      ? floated ? "Any type" : "Property type"
       : selectedLabels.length === 1
       ? selectedLabels[0]
       : `${selectedLabels[0]} +${selectedLabels.length - 1}`;
 
   return (
     <div className="ptp-wrapper" ref={wrapperRef}>
-      <button type="button" className="ptp-trigger" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-haspopup="true">
+      <button type="button" className="ptp-trigger" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-haspopup="true" data-floated={floated || undefined}>
         <Home size={18} className="ptp-trigger-icon" aria-hidden="true" />
         <span className="ptp-trigger-label">{summaryLabel}</span>
         {open ? <ChevronUp size={16} className="ptp-trigger-chevron" aria-hidden="true" /> : <ChevronDown size={16} className="ptp-trigger-chevron" aria-hidden="true" />}
