@@ -29,7 +29,11 @@ const NavigationBar = () => {
       if (!menuRef.current?.contains(e.target)) setActiveDropdown(null);
     };
     const onKeyDown = (e) => {
-      if (e.key === 'Escape') setActiveDropdown(null);
+      if (e.key === 'Escape') {
+        // Give focus back to the toggle, or it is lost when the panel unmounts.
+        menuRef.current?.querySelector('.nav-linkk--toggle[aria-expanded="true"]')?.focus();
+        setActiveDropdown(null);
+      }
     };
     document.addEventListener('pointerdown', onPointerDown);
     document.addEventListener('keydown', onKeyDown);
@@ -90,7 +94,6 @@ const NavigationBar = () => {
                   <button
                     type="button"
                     className="nav-linkk nav-linkk--toggle"
-                    aria-haspopup="true"
                     aria-expanded={activeDropdown === index}
                     aria-controls={`nav-dropdown-${index}`}
                     onClick={() => toggleDropdown(index)}
@@ -117,9 +120,19 @@ const NavigationBar = () => {
                 {activeDropdown === index && item.items && (
                   <div className="nav-dropdown" id={`nav-dropdown-${index}`}>
                     <div className="nav-dropdown__main">
-                      {item.menuTitle && (
-                        <p className="nav-dropdown__title">{item.menuTitle}</p>
-                      )}
+                      <div className="nav-dropdown__head">
+                        {item.menuTitle && (
+                          <p className="nav-dropdown__title">{item.menuTitle}</p>
+                        )}
+                        <Link
+                          to={item.path}
+                          className="nav-dropdown__all"
+                          onClick={() => setActiveDropdown(null)}
+                        >
+                          All {item.menuTitle?.toLowerCase() ?? 'items'}
+                          <ArrowRight size={14} aria-hidden="true" />
+                        </Link>
+                      </div>
                       <div className="nav-dropdown__grid">
                         {item.items.map((subItem) => {
                           const Icon = MENU_ICONS[subItem.icon];
@@ -154,7 +167,13 @@ const NavigationBar = () => {
                         <Link
                           to={item.aside.cta.path}
                           className="nav-dropdown__cta"
-                          onClick={() => setActiveDropdown(null)}
+                          onClick={(e) => {
+                            // The page-anchor path (/apnaloan#calculator) goes through the
+                            // bar's own scroll handling; a plain Link would not scroll.
+                            e.preventDefault();
+                            setActiveDropdown(null);
+                            handleNavigation(item.aside.cta.path);
+                          }}
                         >
                           {item.aside.cta.name}
                         </Link>

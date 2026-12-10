@@ -50,6 +50,16 @@ describe("NavigationBar loans dropdown", () => {
     expect(screen.queryByText("Home loan")).not.toBeInTheDocument();
   });
 
+  it("links straight to the loans page and gives focus back on Escape", () => {
+    const trigger = renderNav();
+    fireEvent.click(trigger);
+    expect(screen.getByRole("link", { name: /^All loans/ })).toHaveAttribute("href", "/apnaloan");
+
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(trigger).toHaveFocus();
+    expect(trigger).not.toHaveAttribute("aria-haspopup");
+  });
+
   it("closes after picking a loan type", () => {
     const trigger = renderNav();
     fireEvent.click(trigger);
