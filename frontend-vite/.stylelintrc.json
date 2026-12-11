@@ -20,7 +20,9 @@
         "src/shared/Popups/DeveloperPopup.css",
         "src/features/property-filters/**/*.css",
         "src/features/customer-dashboard/CustomerProfileDashComponents/tabs/EnquiriesTab.css",
-        "src/pages/Auth/CustomerAuth/authStyles/*.css"
+        "src/pages/Auth/CustomerAuth/authStyles/*.css",
+        "src/pages/Home/HomePageComponents/BrowseByType.css",
+        "src/pages/Home/HomePageComponents/HomeShortlist.css"
       ],
       "rules": {
         "color-no-hex": [true, { "severity": "error" }],

@@ -1,12 +1,15 @@
-# These paths ask the code owner for review: a mistake here is a security bug or can
-# break production. Everything else (listings UI, search, discover, news, locations,
-# most routes and models) only needs one approval from any teammate, so routine PRs
-# don't wait on the owner. Keep this list short; add a path only for a clear reason.
+# Allowlist: the owner reviews everything by default (the "*" line), except the few
+# open paths at the bottom of this file, which teammates can merge on their own once
+# CI is green. GitHub uses the LAST matching line, so the open paths must stay last.
 #
-# IMPORTANT: do NOT turn on "Require review from Code Owners" in branch protection while
-# there is only one code owner. GitHub never lets a PR author approve their own PR, so
-# the owner's own PRs on these paths could not merge. Turn it on once a second owner
-# (or a team handle) is listed here. Until then the rule is review-requested, not enforced.
+# Enforced by the master ruleset: PR required, 0 approvals, "Require review from Code
+# Owners" on, CI checks required, repository admins on the bypass list (so the owner's
+# own PRs still merge). See docs/proposals/HOME_PAGE_HANDOFF.md.
+#
+# The specific lines below are already covered by "*"; they stay as a record of why
+# each path is sensitive (a mistake there is a security bug or breaks production).
+
+*                                          @orielbaptista1710
 
 # Auth, sessions and roles (developer/admin JWT, Firebase customers)
 /backend/middleware/                       @orielbaptista1710
@@ -85,3 +88,9 @@
 /.gitignore                                @orielbaptista1710
 /docs/RUNBOOK.md                           @orielbaptista1710
 # When a render.yaml blueprint is committed, add "/render.yaml @orielbaptista1710" here.
+
+# ---------------------------------------------------------------------------------
+# OPEN PATHS: no owner, so no owner review needed. Keep these LAST.
+# Home page sections only: each new section sits inside a SectionErrorBoundary, so a
+# bug hides that one section instead of crashing the page.
+/frontend-vite/src/pages/Home/
