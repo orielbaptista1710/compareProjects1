@@ -7,6 +7,7 @@ import PostPropertyBanner from './HomePageComponents/PostPropertyBanner';
 import HomeLoanBanner from './HomePageComponents/HomeLoanBanner';
 import HomeHero from './HomePageComponents/HomeHero';
 import CompareBar from '../../shared/CompareBar/CompareBar';
+import SectionErrorBoundary from '../../shared/SectionErrorBoundary/SectionErrorBoundary';
 
 // import BaseLayout from '../../layouts/BaseLayout';
 // import FullWidthSection from '../../layouts/FullWidthSection';
@@ -50,9 +51,18 @@ function Home() {
 
       {/* <RankedProjects /> */}
 
+      {/* New Home sections go below the hero, each wrapped like this:
+            <SectionErrorBoundary name="browse-by-type">
+              <section><BrowseByType /></section>
+            </SectionErrorBoundary>
+          If the section crashes, only it disappears; the rest of Home stays up.
+          See docs/proposals/HOME_PAGE_HANDOFF.md. */}
+
+      <SectionErrorBoundary name="featured-projects">
       <section>
       <DiscoverFeaturedProjects />
       </section>
+      </SectionErrorBoundary>
       
 
       {/* </FullWidthSection> */}
@@ -61,9 +71,11 @@ function Home() {
 
 
       {/* Team Section */}
+      <SectionErrorBoundary name="recently-added">
       <section>
       <RecentlyAdded />
       </section>
+      </SectionErrorBoundary>
 
       {/* </BaseLayout> */}
 
