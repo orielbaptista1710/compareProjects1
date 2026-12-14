@@ -23,10 +23,13 @@ export const DEFAULT_FILTERS = {
   amenities:        [],   
   floorLabel:       [],
   possessionStatus: [],
-  // Page scope set by the header's Projects / Buy links ("" = everything).
+  // Page scope set by the header's Projects / Buy / Rent links ("" = everything except rentals).
   listedBy:         "",   // owner | agent | developer
-  intent:           "",   // buy (everything except rentals)
+  intent:           "",   // buy (everything except rentals) | rent (rentals only)
 };
+
+// The API reads intent=rent as "rentals only" and anything else as sale.
+const INTENTS = ['buy', 'rent'];
 
 export const parseFiltersFromURL = (search) => {
   const p = new URLSearchParams(search);
@@ -74,15 +77,15 @@ export const parseFiltersFromURL = (search) => {
     amenities:        p.getAll('amenities'),
     // Only known values; anything else in a shared link is dropped, as the API does.
     listedBy:         Object.values(LISTED_BY).includes(p.get('listedBy')) ? p.get('listedBy') : '',
-    intent:           p.get('intent') === 'buy' ? 'buy' : '',
+    intent:           INTENTS.includes(p.get('intent')) ? p.get('intent') : '',
   };
 };
 
-// Set by the header's Projects / Buy links. Not something picked in the filter
+// Set by the header's Projects / Buy / Rent links. Not something picked in the filter
 // panel, so it stays out of "N active" counts.
 export const SCOPE_KEYS = ["listedBy", "intent"];
 
-// Query string after "Clear all": every filter goes, but the Projects / Buy
+// Query string after "Clear all": every filter goes, but the Projects / Buy / Rent
 // scope stays. Once only the scope is left, clearing again shows everything,
 // so "Reset filters" on an empty Projects page is never a no-op.
 export const searchAfterClear = (filters, search) => {
@@ -142,7 +145,7 @@ export const formatFilterValue = (key, value) => {
       return LISTED_BY_LABELS[stringValue] ?? stringValue;
 
     case "intent":
-      return "Buy";
+      return stringValue === "rent" ? "Rent" : "Buy";
 
     case "bhk":
       return `${stringValue} BHK`;
