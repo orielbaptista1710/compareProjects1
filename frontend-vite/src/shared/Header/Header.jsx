@@ -178,7 +178,7 @@ function Header() {
         </Link>
       </li>
       <li>
-        <Link to="/" className="header-nav-link" onClick={closeMenu}>
+        <Link to="/properties?intent=rent" className="header-nav-link" onClick={closeMenu}>
           Rent
         </Link>
       </li>

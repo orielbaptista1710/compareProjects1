@@ -22,11 +22,12 @@ const buildQueryString = (params) => {
   return qs.toString();
 };
 
-// Scope choice: these params are the same ones the header's Buy / Projects links
-// send (see SCOPE_KEYS in utils/filters.schema.js). Exactly one is always active.
+// Scope choice: these params are the same ones the header's Projects / Buy / Rent
+// links send (see SCOPE_KEYS in utils/filters.schema.js). Exactly one is always active.
 const SCOPES = [
   { id: "projects", label: "Projects", params: { listedBy: LISTED_BY.DEVELOPER } },
   { id: "buy", label: "Buy", params: { intent: "buy" } },
+  { id: "rent", label: "Rent", params: { intent: "rent" } },
 ];
 
 export default function MainSearchBar() {

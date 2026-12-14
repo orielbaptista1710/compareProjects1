@@ -22,10 +22,11 @@ describe("parseFiltersFromURL — page scope (Projects / Buy links)", () => {
   it("reads listedBy and intent", () => {
     expect(parseFiltersFromURL("?listedBy=developer")).toMatchObject({ listedBy: "developer", intent: "" });
     expect(parseFiltersFromURL("?intent=buy")).toMatchObject({ listedBy: "", intent: "buy" });
+    expect(parseFiltersFromURL("?intent=rent")).toMatchObject({ listedBy: "", intent: "rent" });
   });
 
   it("drops unknown values from a shared link", () => {
-    expect(parseFiltersFromURL("?listedBy=hacker&intent=rent")).toMatchObject({ listedBy: "", intent: "" });
+    expect(parseFiltersFromURL("?listedBy=hacker&intent=lease")).toMatchObject({ listedBy: "", intent: "" });
   });
 
   it("is empty when absent", () => {
@@ -39,6 +40,7 @@ describe("searchAfterClear — Clear all with a Projects / Buy scope", () => {
   it("drops every filter but keeps the scope", () => {
     expect(clear("?listedBy=developer&city=Pune&bhk=2")).toBe("?listedBy=developer");
     expect(clear("?intent=buy&listedBy=agent&bhk=2")).toBe("?listedBy=agent&intent=buy");
+    expect(clear("?intent=rent&city=Pune")).toBe("?intent=rent");
   });
 
   it("shows everything once only the scope is left", () => {
@@ -62,6 +64,7 @@ describe("formatFilterValue — scope chips", () => {
     expect(formatFilterValue("listedBy", "developer")).toBe("Developer");
     expect(formatFilterValue("listedBy", "owner")).toBe("Owner");
     expect(formatFilterValue("intent", "buy")).toBe("Buy");
+    expect(formatFilterValue("intent", "rent")).toBe("Rent");
   });
 });
 

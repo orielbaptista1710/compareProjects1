@@ -107,15 +107,26 @@ describe("MainSearchBar", () => {
     expect(navigate).toHaveBeenCalledWith("/properties?propertyType=Villa&listedBy=developer&city=Pune");
   });
 
-  describe("Buy / Projects scope", () => {
+  describe("Projects / Buy / Rent scope", () => {
     const tab = (name) => screen.getByRole("button", { name });
 
-    it("starts on Projects and has no Rent tab", () => {
+    it("starts on Projects", () => {
       render(<MainSearchBar />);
 
       expect(tab("Projects")).toHaveAttribute("aria-pressed", "true");
       expect(tab("Buy")).toHaveAttribute("aria-pressed", "false");
-      expect(screen.queryByRole("button", { name: "Rent" })).toBeNull();
+      expect(tab("Rent")).toHaveAttribute("aria-pressed", "false");
+    });
+
+    it("Rent sends intent=rent and replaces listedBy", async () => {
+      const user = userEvent.setup();
+      render(<MainSearchBar />);
+
+      await user.click(tab("Rent"));
+      await user.click(search());
+
+      expect(tab("Rent")).toHaveAttribute("aria-pressed", "true");
+      expect(navigate).toHaveBeenCalledWith("/properties?intent=rent");
     });
 
     it("Buy sends intent=buy and replaces listedBy", async () => {
