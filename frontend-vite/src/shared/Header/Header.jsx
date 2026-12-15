@@ -9,7 +9,8 @@ import {HeaderAuthSection} from "./Headercomponents/HeaderAuthSection"
 
 import CitySelector from "./Headercomponents/CitySelector";
 import HeaderMegaMenu from "./Headercomponents/HeaderMegaMenu";
-import { OWNER_MENU, AGENT_MENU } from "./Headercomponents/headerMenus";
+import HeaderBrowseMenu from "./Headercomponents/HeaderBrowseMenu";
+import { OWNER_MENU, AGENT_MENU, BROWSE_MENUS } from "./Headercomponents/headerMenus";
 
 import { useHeaderMenu } from "./hooks/useHeaderMenu";
 import { useHeaderScroll } from "./hooks/useHeaderScroll";
@@ -167,21 +168,9 @@ function Header() {
           Home
         </button>
       </li>
-      <li>
-        <Link to="/properties?listedBy=developer" className="header-nav-link" onClick={closeMenu}>
-          Projects
-        </Link>
-      </li>
-      <li>
-        <Link to="/properties?intent=buy" className="header-nav-link" onClick={closeMenu}>
-          Buy
-        </Link>
-      </li>
-      <li>
-        <Link to="/properties?intent=rent" className="header-nav-link" onClick={closeMenu}>
-          Rent
-        </Link>
-      </li>
+      <HeaderBrowseMenu menu={BROWSE_MENUS.projects} closeMenu={closeMenu} signedIn={Boolean(currentUser)} />
+      <HeaderBrowseMenu menu={BROWSE_MENUS.buy} closeMenu={closeMenu} signedIn={Boolean(currentUser)} />
+      <HeaderBrowseMenu menu={BROWSE_MENUS.rent} closeMenu={closeMenu} signedIn={Boolean(currentUser)} />
       <HeaderMegaMenu menu={OWNER_MENU} closeMenu={closeMenu} signedIn={Boolean(currentUser)} />
       <HeaderMegaMenu menu={AGENT_MENU} closeMenu={closeMenu} signedIn={Boolean(currentUser)} />
       <li>
