@@ -83,6 +83,33 @@ describe("HeaderBrowseMenu", () => {
     expect(toggle).toHaveAttribute("aria-expanded", "false");
   });
 
+  it("keeps the panel open when the mouse leaves while keyboard focus is inside it", () => {
+    vi.useFakeTimers();
+    const { toggle, item } = renderMenu(BROWSE_MENUS.buy);
+    fireEvent.click(toggle);
+    screen.getByRole("link", { name: "2 BHK" }).focus();
+
+    fireEvent.pointerEnter(item, { pointerType: "mouse" });
+    fireEvent.pointerLeave(item, { pointerType: "mouse" });
+    act(() => vi.advanceTimersByTime(500));
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("link", { name: "2 BHK" })).toHaveFocus();
+  });
+
+  it("closes when keyboard focus moves out of the menu, but not between its own links", () => {
+    const { toggle } = renderMenu(BROWSE_MENUS.buy);
+    fireEvent.click(toggle);
+    const link = screen.getByRole("link", { name: "2 BHK" });
+
+    fireEvent.blur(toggle, { relatedTarget: link }); // inside: stays open
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    fireEvent.blur(link, { relatedTarget: null }); // blank click: stays open
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+
+    fireEvent.blur(link, { relatedTarget: document.body }); // Tabbed away
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+  });
+
   it("ignores hover for touch and inside the mobile drawer", () => {
     const { toggle, item } = renderMenu();
     fireEvent.pointerEnter(item, { pointerType: "touch" });

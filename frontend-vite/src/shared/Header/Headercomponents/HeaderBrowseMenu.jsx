@@ -46,7 +46,16 @@ export default function HeaderBrowseMenu({ menu, closeMenu, signedIn = false }) 
   const handlePointerLeave = (event) => {
     if (!isDesktopMouse(event)) return;
     cancelClose();
+    // Keyboard focus is inside: don't pull the panel out from under it
+    if (rootRef.current?.contains(document.activeElement)) return;
     closeTimer.current = setTimeout(() => setOpen(false), CLOSE_DELAY_MS);
+  };
+
+  // Tabbing out of the menu closes it, so two panels never stack.
+  // (relatedTarget is null for a click on a blank part of the panel: stay open.)
+  const handleBlur = (event) => {
+    const next = event.relatedTarget;
+    if (next && !event.currentTarget.contains(next)) close();
   };
 
   // A link was chosen: close this menu and the mobile drawer
@@ -64,6 +73,7 @@ export default function HeaderBrowseMenu({ menu, closeMenu, signedIn = false }) 
       ref={rootRef}
       onPointerEnter={handlePointerEnter}
       onPointerLeave={handlePointerLeave}
+      onBlur={handleBlur}
     >
       <div className="header-browse__row">
         <Link to={menu.basePath} className="header-nav-link header-browse__label" onClick={handleNavigate}>
