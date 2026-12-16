@@ -6,6 +6,8 @@ import RecentlyAdded from './HomePageComponents/RecentlyAdded';
 import PostPropertyBanner from './HomePageComponents/PostPropertyBanner';
 import HomeLoanBanner from './HomePageComponents/HomeLoanBanner';
 import HomeHero from './HomePageComponents/HomeHero';
+import BrowseByType from './HomePageComponents/BrowseByType';
+import HomeShortlist from './HomePageComponents/HomeShortlist';
 import CompareBar from '../../shared/CompareBar/CompareBar';
 import SectionErrorBoundary from '../../shared/SectionErrorBoundary/SectionErrorBoundary';
 
@@ -57,6 +59,14 @@ function Home() {
             </SectionErrorBoundary>
           If the section crashes, only it disappears; the rest of Home stays up.
           See docs/proposals/HOME_PAGE_HANDOFF.md. */}
+
+      <SectionErrorBoundary name="home-shortlist">
+        <section><HomeShortlist /></section>
+      </SectionErrorBoundary>
+
+      <SectionErrorBoundary name="browse-by-type">
+        <section><BrowseByType /></section>
+      </SectionErrorBoundary>
 
       <SectionErrorBoundary name="featured-projects">
       <section>
