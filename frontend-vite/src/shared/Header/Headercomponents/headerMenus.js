@@ -63,16 +63,22 @@ export const BROWSE_MENUS = Object.freeze({
       Object.freeze({
         title: "By stage",
         links: Object.freeze([
-          // Stored both ways ("Ready To Move" on most listings), so match both
+          // Stored both ways ("Ready To Move" on most listings), so match both.
+          // "Immediate" also means move-in now.
           {
             label: "Ready to move",
-            params: [["possessionStatus", "Ready to Move"], ["possessionStatus", "Ready To Move"]],
+            params: [
+              ["possessionStatus", "Ready to Move"],
+              ["possessionStatus", "Ready To Move"],
+              ["possessionStatus", "Immediate"],
+            ],
           },
           { label: "Under construction", params: [["possessionStatus", "Under Construction"]] },
           { label: "New launch", params: [["possessionStatus", "New Launch"]] },
         ]),
       }),
-      typeColumn([["Flats / Apartments", "Flats/Apartments"], ["Villas", "Villa"], ["Plots", "Plot"]]),
+      // No Plots here: a plot has no BHK, so it doesn't fit the size column next to it
+      typeColumn([["Flats / Apartments", "Flats/Apartments"], ["Villas", "Villa"]]),
       BHK_COLUMN,
     ]),
     banner: Object.freeze({
