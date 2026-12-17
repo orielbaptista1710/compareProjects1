@@ -190,16 +190,34 @@ describe("POST /api/auth/login", () => {
     expect(res.status).toBe(401);
   });
 
+  // Seconds the token cookie lives: Max-Age, else Expires, else 0 (a session
+  // cookie ends with the browser). Never throws, so the it.fails below can only
+  // fail on its lifetime assertions.
+  const cookieLifetime = (cookie) => {
+    const maxAge = /Max-Age=(\d+)/i.exec(cookie);
+    if (maxAge) return Number(maxAge[1]);
+    const expires = /Expires=([^;]+)/i.exec(cookie);
+    return expires ? Math.round((Date.parse(expires[1]) - Date.now()) / 1000) : 0;
+  };
+
+  // Preconditions for the it.fails below, kept in a normal test: if login or
+  // the cookie breaks, this goes red instead of the it.fails passing quietly.
+  it("issues a decodable token with an expiry in a token cookie", async () => {
+    const res = await login({ username: cast.developerA.username, password: PASSWORD });
+    expect(res.status).toBe(200);
+    const decoded = jwt.decode(tokenFromSetCookie(res));
+    expect(decoded).toEqual(expect.objectContaining({ iat: expect.any(Number), exp: expect.any(Number) }));
+  });
+
   // TODO(fix #F5): agreed fix is a shorter session. Today it's 8h
   // (authController.js:71 and :77). Passes once both are 2h or less.
-  it.fails("session lifetime is 2h or less (token exp and cookie Max-Age)", async () => {
+  it.fails("session lifetime is 2h or less (token exp and cookie lifetime)", async () => {
     const res = await login({ username: cast.developerA.username, password: PASSWORD });
-    const { iat, exp } = jwt.decode(tokenFromSetCookie(res));
-    const cookie = res.headers["set-cookie"].find((c) => c.startsWith("token="));
-    const maxAge = Number(/Max-Age=(\d+)/i.exec(cookie)[1]);
+    const decoded = jwt.decode(tokenFromSetCookie(res) ?? "") ?? {};
+    const cookie = (res.headers["set-cookie"] ?? []).find((c) => c.startsWith("token=")) ?? "";
 
-    expect(exp - iat).toBeLessThanOrEqual(2 * 60 * 60);
-    expect(maxAge).toBeLessThanOrEqual(2 * 60 * 60);
+    expect(decoded.exp - decoded.iat).toBeLessThanOrEqual(2 * 60 * 60);
+    expect(cookieLifetime(cookie)).toBeLessThanOrEqual(2 * 60 * 60);
   });
 });
 
@@ -289,15 +307,42 @@ describe("POST /api/auth/logout", () => {
 // ═════════════════════════════════════════════════════════════════════════════
 // Developer-only routes: wrong auth of every kind
 // ═════════════════════════════════════════════════════════════════════════════
+// wrongOwner: what developer B must get when calling the route. media/sign has
+// none on purpose: it takes no listing id, so there is no other owner to reach.
 const DEVELOPER_ROUTES = [
-  { method: "post", url: () => "/api/properties/add", body: () => validListing() },
+  {
+    method: "post",
+    url: () => "/api/properties/add",
+    body: () => validListing(),
+    wrongOwner: (res) => {
+      // B's call creates B's own listing, never one owned by A
+      expect(res.status).toBe(201);
+      expect(res.body.property.userId).toBe(String(cast.developerB._id));
+    },
+  },
   { method: "post", url: () => "/api/properties/media/sign", body: () => ({}) },
-  { method: "get", url: () => "/api/properties/my-properties" },
-  { method: "put", url: () => `/api/properties/update/${cast.propertyA._id}`, body: () => ({ ...CONSENT, title: "Hijacked" }) },
-  { method: "delete", url: () => `/api/properties/delete/${cast.propertyA._id}` },
+  {
+    method: "get",
+    url: () => "/api/properties/my-properties",
+    wrongOwner: (res) => {
+      expect(res.status).toBe(200);
+      expect(res.body.map((p) => p._id)).toEqual([String(cast.propertyB._id)]);
+    },
+  },
+  {
+    method: "put",
+    url: () => `/api/properties/update/${cast.propertyA._id}`,
+    body: () => ({ ...CONSENT, title: "Hijacked" }),
+    wrongOwner: (res) => expect(res.status).toBe(404),
+  },
+  {
+    method: "delete",
+    url: () => `/api/properties/delete/${cast.propertyA._id}`,
+    wrongOwner: (res) => expect(res.status).toBe(404),
+  },
 ];
 
-describe.each(DEVELOPER_ROUTES)("$method developer route: wrong auth", ({ method, url, body }) => {
+describe.each(DEVELOPER_ROUTES)("$method developer route: wrong auth", ({ method, url, body, wrongOwner }) => {
   const call = (headers = {}) => {
     const req = request(app)[method](url()).set(headers);
     return body ? req.send(body()) : req;
@@ -341,11 +386,9 @@ describe.each(DEVELOPER_ROUTES)("$method developer route: wrong auth", ({ method
     expect(res.body).toEqual({ success: false, message: "Account has been deactivated. Contact support." });
   });
 
-  it("refused for the wrong owner: developer B can't reach developer A's listing", async () => {
-    const res = await call(loginAsDeveloper(cast.developerB));
-    // my-properties/add/media are self-scoped (200/201/other); update/delete must 404
-    if (method === "put" || method === "delete") expect(res.status).toBe(404);
-    if (method === "get") expect(res.body.map((p) => p._id)).not.toContain(String(cast.propertyA._id));
+  // The afterEach above also proves A's listing still exists, unchanged
+  it.runIf(Boolean(wrongOwner))("wrong owner: developer B can't reach developer A's listing", async () => {
+    wrongOwner(await call(loginAsDeveloper(cast.developerB)));
   });
 });
 
