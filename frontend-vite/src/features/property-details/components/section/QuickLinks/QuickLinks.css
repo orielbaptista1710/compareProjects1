@@ -19,7 +19,7 @@
 .quick-action-btn {
   border: none;
   background: none;
-  font-size: 0.8rem;
+  font-size: var(--text-help);
   font-weight: var(--weight-semibold);
   color: var(--color-ink);
   display: flex;
@@ -80,7 +80,7 @@
 
 .quick-modal-title {
   margin: 0 0 1.2rem;
-  font-size: 1.2rem;
+  font-size: var(--text-lg);
   font-weight: var(--weight-semibold);
   color: var(--color-ink);
   text-align: center;
@@ -97,7 +97,7 @@
   padding: 0.7rem 0.75rem;
   border: 1px solid var(--color-line);
   border-radius: var(--radius-sm);
-  font-size: 0.9rem;
+  font-size: var(--text-sm);
   transition: border 0.2s ease, box-shadow 0.2s ease;
 }
 
@@ -110,7 +110,7 @@
   display: flex;
   align-items: flex-start;
   gap: 0.5rem;
-  font-size: 0.8rem;
+  font-size: var(--text-help);
   color: var(--color-ink-muted);
   cursor: pointer;
 }
@@ -125,9 +125,9 @@
   display: flex;
   align-items: center;
   gap: 0.4rem;
-  font-size: 0.85rem;
+  font-size: var(--text-sm);
   padding: 0.5rem 0.6rem;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
 }
 
 .quick-form-status--success {
@@ -146,7 +146,7 @@
   border: none;
   padding: 0.75rem;
   border-radius: var(--radius-sm);
-  font-size: 0.95rem;
+  font-size: var(--text-body);
   font-weight: var(--weight-medium);
   cursor: pointer;
   transition: background 0.2s ease, transform 0.1s ease;
@@ -171,7 +171,7 @@
   right: 12px;
   background: none;
   border: none;
-  font-size: 1.3rem;
+  font-size: var(--text-xl);
   color: var(--color-ink-muted);
   cursor: pointer;
   transition: color 0.2s ease;

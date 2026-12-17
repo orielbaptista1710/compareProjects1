@@ -36,7 +36,7 @@
   border: 1px solid var(--color-line);
   border-radius: var(--radius-full);
   color: var(--color-ink);
-  font-size: 0.8rem;
+  font-size: var(--text-help);
   white-space: nowrap;
   text-decoration: none;
   transition: background var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
@@ -57,7 +57,7 @@
   align-items: center;
   gap: 0.35rem;
   min-height: 40px;
-  font-size: 0.8rem;
+  font-size: var(--text-help);
   color: var(--color-ink);
   white-space: nowrap;
   cursor: pointer;

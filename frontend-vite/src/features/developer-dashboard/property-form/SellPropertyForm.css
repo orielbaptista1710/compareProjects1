@@ -57,7 +57,7 @@
 .sell-property-form .spf-page {
   max-width: 1200px;
   margin: 0 auto;
-  padding: 28px 40px var(--space-7);
+  padding: var(--space-6) var(--space-7) var(--space-7);
   box-sizing: border-box;
 }
 
@@ -80,7 +80,7 @@
 .sell-property-form .spf-breadcrumb ol {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: var(--space-2);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -89,7 +89,7 @@
 }
 .sell-property-form .spf-breadcrumb li + li::before {
   content: "/";
-  margin-right: 6px;
+  margin-right: var(--space-2);
 }
 .sell-property-form .spf-breadcrumb__link {
   padding: 0;
@@ -133,7 +133,7 @@
   justify-content: center;
   gap: var(--space-2);
   min-height: var(--spf-h);
-  padding: 0 18px;
+  padding: 0 var(--space-4);
   border: 1px solid transparent;
   border-radius: var(--spf-r-sm);
   font-family: var(--spf-body);
@@ -254,7 +254,7 @@
 .sell-property-form .spf-card__toggle {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: var(--space-4);
   width: 100%;
   min-height: 64px;
   padding: var(--space-4) var(--space-5);
@@ -364,8 +364,8 @@
 .sell-property-form .form-row {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: var(--space-4) 20px;
-  margin-bottom: 20px;
+  gap: var(--space-4) var(--space-5);
+  margin-bottom: var(--space-5);
 }
 .sell-property-form .form-row:last-child { margin-bottom: 0; }
 .sell-property-form .form-row--3col {
@@ -375,7 +375,7 @@
 .sell-property-form .form-col {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--space-2);
   min-width: 0;
 }
 .sell-property-form .form-col--narrow { max-width: 240px; }
@@ -426,7 +426,7 @@
 }
 .sell-property-form :where(textarea) {
   min-height: 112px;
-  padding: 10px var(--space-3);
+  padding: var(--space-3) var(--space-3);
   line-height: 1.5;
   resize: vertical;
 }
@@ -466,7 +466,7 @@
 .sell-property-form .checkbox-row {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-3);
   min-height: var(--spf-h);
   font-weight: var(--weight-medium);
   cursor: pointer;
@@ -481,7 +481,7 @@
 
 .sell-property-form .fieldset {
   min-width: 0;
-  margin: 0 0 20px;
+  margin: 0 0 var(--space-5);
   padding: 0;
   border: 0;
 }
@@ -518,7 +518,7 @@
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-2);
   min-height: var(--spf-h);
   padding: 0 var(--space-4);
   border: 1px solid var(--spf-line-strong);
@@ -652,7 +652,7 @@
 }
 
 .sell-property-form .spf-rail-card {
-  padding: 20px;
+  padding: var(--space-5);
   background: var(--spf-surface);
   border: 1px solid var(--spf-line);
   border-radius: var(--spf-r-md);
@@ -678,7 +678,7 @@
   border-radius: var(--spf-r-sm);
 }
 .sell-property-form .spf-preview__photo {
-  padding: 20px var(--space-4) var(--space-4);
+  padding: var(--space-5) var(--space-4) var(--space-4);
   background: var(--spf-bg);
   border-bottom: 1px solid var(--spf-line);
   text-align: center;
@@ -710,7 +710,7 @@
   font-weight: var(--weight-semibold);
 }
 .sell-property-form .spf-preview__title {
-  margin: 6px 0 0;
+  margin: var(--space-2) 0 0;
   font-family: var(--spf-head);
   font-size: var(--text-body, 0.9375rem);
   font-weight: var(--weight-semibold);
@@ -724,7 +724,7 @@
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   gap: var(--space-3);
-  padding: 9px var(--space-4);
+  padding: var(--space-2) var(--space-4);
   border-top: 1px solid var(--spf-line);
   font-size: var(--text-help, 0.8125rem);
 }
@@ -775,10 +775,10 @@
 .sell-property-form .spf-checklist__item {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-3);
   width: 100%;
   min-height: var(--spf-h);
-  padding: 0 6px;
+  padding: 0 var(--space-2);
   border: 0;
   border-radius: var(--spf-r-sm);
   background: none;

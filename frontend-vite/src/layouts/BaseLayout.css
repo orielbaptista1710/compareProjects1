@@ -12,7 +12,7 @@
 .base-container {
   width: 100%;
   max-width: 1300px;       /* Desktop max width */
-  padding: 0 20px;         /* Standard spacing */
+  padding: 0 var(--space-5);         /* Standard spacing */
   box-sizing: border-box;
 }
 
@@ -35,6 +35,6 @@
 /* Small phones */
 @media (max-width: 480px) {
   .base-container {
-    padding: 0 10px;
+    padding: 0 var(--space-3);
   }
 }

@@ -4,13 +4,13 @@
 
 /* No Media Message */
 .no-media {
-  padding: 60px 20px;
+  padding: 60px var(--space-5);
   text-align: center;
   color: var(--color-placeholder);
   font-size: var(--text-md);
   background: var(--color-surface-subtle);
   border-radius: var(--radius-sm);
-  margin-bottom: 20px;
+  margin-bottom: var(--space-5);
 }
 
 /* ===========================
@@ -98,7 +98,7 @@
   backdrop-filter: blur(8px);
   color: var(--color-on-dark);
   padding: var(--space-2) var(--space-4);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   font-size: var(--text-sm);
   font-weight: var(--weight-semibold);
   opacity: 0;
@@ -235,7 +235,7 @@
   display: flex !important;
   justify-content: center;
   align-items: center;
-  padding: 20px;
+  padding: var(--space-5);
   outline: none;
 }
 
@@ -341,7 +341,7 @@
 .lightbox-slider-container .slick-dots li.slick-active button {
   background: var(--color-surface);
   width: 24px;
-  border-radius: 5px;
+  border-radius: var(--radius-sm);
   box-shadow: 0 2px 8px rgba(255, 255, 255, 0.3);
 }
 
@@ -387,7 +387,7 @@
 /* Tablet Landscape */
 @media (max-width: 1024px) {
   .gallery-section {
-    gap: 6px;
+    gap: var(--space-2);
   }
 
   .main-image img {
@@ -458,18 +458,18 @@
 
   .main-image::after {
     font-size: var(--text-help);
-    padding: 6px var(--space-3);
+    padding: var(--space-2) var(--space-3);
   }
 }
 
 /* Mobile */
 @media (max-width: 480px) {
   .gallery-section {
-    margin-bottom: 20px;
+    margin-bottom: var(--space-5);
   }
 
   .main-image {
-    border-radius: 10px;
+    border-radius: var(--radius-md);
   }
 
   .main-image img {
@@ -486,7 +486,7 @@
 
   .lightbox-slider-container {
     width: 100%;
-    padding: 0 10px;
+    padding: 0 var(--space-3);
   }
 
   .lightbox-close {
@@ -507,13 +507,13 @@
   }
 
   .lightbox-slide {
-    padding: 10px;
+    padding: var(--space-3);
   }
 
   .lightbox-slide img,
   .lightbox-slide video {
     max-height: 60vh;
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
   }
 
   .main-image::after {

@@ -10,7 +10,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 20px;
+  margin-bottom: var(--space-5);
 }
 
 .logout-button {
@@ -32,7 +32,7 @@
   justify-content: center;
   align-items: center;
   height: 200px;
-  font-size: 1.2rem;
+  font-size: var(--text-lg);
   color: var(--color-ink-muted);
 }
 
@@ -51,7 +51,7 @@
   background: none;
   border: none;
   color: inherit;
-  font-size: 1.2rem;
+  font-size: var(--text-lg);
   cursor: pointer;
 }
 
@@ -114,7 +114,7 @@
 .property-card p {
   margin: 0.5rem 0;
   color: var(--color-ink-muted);
-  font-size: 0.95rem;
+  font-size: var(--text-body);
 }
 
 .property-card strong {
@@ -132,7 +132,7 @@
   flex: 1;
   padding: 0.6rem;
   border: none;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   font-weight: var(--weight-medium);
   cursor: pointer;
   transition: all 0.2s ease;
@@ -161,7 +161,7 @@
   text-align: center;
   color: var(--color-ink-muted);
   padding: 2rem;
-  font-size: 1.1rem;
+  font-size: var(--text-lg);
 }
 
 /* Status indicators */
@@ -228,7 +228,7 @@
 .modal-buttons button {
   padding: 0.6rem 1.2rem;
   border: none;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   font-weight: var(--weight-medium);
   cursor: pointer;
   transition: all 0.2s ease;

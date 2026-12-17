@@ -2,7 +2,7 @@
 
 .hero {
   text-align: center;
-  padding: 80px 20px;
+  padding: 80px var(--space-5);
 }
 
 .hero h1 {
@@ -20,8 +20,8 @@
 .features {
   display: flex;
   justify-content: center;
-  gap: 20px;
-  padding: 40px 20px 80px;
+  gap: var(--space-5);
+  padding: var(--space-7) var(--space-5) 80px;
   flex-wrap: wrap;
 }
 
@@ -35,7 +35,7 @@
 }
 
 .card h3 {
-  margin-bottom: 10px;
+  margin-bottom: var(--space-3);
   color: var(--color-text-primary);
 }
 

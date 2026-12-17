@@ -70,7 +70,7 @@
 .popup-info {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--space-2);
   flex: 1;
   min-width: 0;
 }
@@ -97,8 +97,8 @@
 
 .popup-meta {
   display: flex;
-  gap: 6px;
-  font-size: 11px;
+  gap: var(--space-2);
+  font-size: var(--text-xs);
   font-weight: var(--weight-semibold);
   color: var(--color-placeholder);
   text-transform: uppercase;

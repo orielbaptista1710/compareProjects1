@@ -59,7 +59,7 @@
 }
 
 .pd-stat__label {
-  font-size: .68rem;
+  font-size: var(--text-xs);
   font-weight: var(--weight-bold);
   text-transform: uppercase;
   letter-spacing: .07em;
@@ -68,7 +68,7 @@
 }
 
 .pd-stat__value {
-  font-size: .92rem;
+  font-size: var(--text-body);
   font-weight: var(--weight-bold);
   color: var(--color-text-primary);
   white-space: nowrap;
@@ -89,8 +89,8 @@
     height: 34px;
   }
 
-  .pd-stat__value { font-size: .85rem; }
-  .pd-stat__label { font-size: .63rem; }
+  .pd-stat__value { font-size: var(--text-sm); }
+  .pd-stat__label { font-size: var(--text-xs); }
 }
 
 /* ── Reduced motion ─────────────────────────────────────────── */

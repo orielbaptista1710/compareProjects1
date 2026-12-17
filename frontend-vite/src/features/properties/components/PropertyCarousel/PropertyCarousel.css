@@ -1,5 +1,5 @@
 .property-carousel {
-    padding: 40px 0;
+    padding: var(--space-7) 0;
     background: var(--color-surface-subtle);
     margin-bottom: 60px;
     position: relative;
@@ -7,7 +7,7 @@
   
   .carousel-title {
     text-align: center;
-    margin-bottom: 30px;
+    margin-bottom: var(--space-6);
     font-size: var(--text-2xl);
     color: var(--color-ink);
   }
@@ -76,7 +76,7 @@
     left: 15px;
     background: var(--color-ink);
     color: white;
-    padding: 5px 10px;
+    padding: var(--space-1) var(--space-3);
     border-radius: 4px;
     font-weight: var(--weight-bold);
     font-size: var(--text-sm);
@@ -90,7 +90,7 @@
   }
   
   .caro-property-details {
-    padding: 20px;
+    padding: var(--space-5);
   }
   
   .caro-property-price {
@@ -101,21 +101,21 @@
   }
   
   .caro-property-title {
-    font-size: 20px;
-    margin: 0 0 5px 0;
+    font-size: var(--text-xl);
+    margin: 0 0 var(--space-1) 0;
     color: var(--color-ink);
   }
   
   .property-address {
     color: var(--color-ink-muted);
     font-size: var(--text-sm);
-    margin-bottom: 15px;
+    margin-bottom: var(--space-4);
   }
   
   .property-features {
     display: flex;
-    gap: 15px;
-    margin-bottom: 15px;
+    gap: var(--space-4);
+    margin-bottom: var(--space-4);
     font-size: var(--text-sm);
   }
   
@@ -129,14 +129,14 @@
     font-size: var(--text-help);
     color: var(--color-ink-muted);
     border-top: 1px solid var(--color-line);
-    padding-top: 15px;
+    padding-top: var(--space-4);
   }
   
   .carousel-dots {
     display: flex;
     justify-content: center;
-    margin-top: 20px;
-    gap: 10px;
+    margin-top: var(--space-5);
+    gap: var(--space-3);
   }
   
   .dot {
@@ -157,7 +157,7 @@
   /* Responsive adjustments */
   @media (max-width: 768px) {
     .carousel-slide {
-      padding: 0 30px;
+      padding: 0 var(--space-6);
     }
     
     .nav-button {
