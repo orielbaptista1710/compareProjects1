@@ -45,7 +45,6 @@ const Disclaimer = () => {
           type="button"
           className="disclaimer-btn"
           onClick={handleDismiss}
-          aria-label="Dismiss disclaimer"
         >
           OK, Got it
         </button>
