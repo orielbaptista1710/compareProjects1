@@ -68,13 +68,13 @@ export const login = asyncHandler(async (req, res) => {
   const token = jwt.sign(
     { id: user._id, role: user.role }, 
     process.env.JWT_SECRET,
-    { expiresIn: '8h' }
+    { expiresIn: '2h' }
   );
 
   // Send JWT as HTTP-only cookie
   res.cookie('token', token, {
     ...AUTH_COOKIE_OPTIONS,
-    maxAge: 8 * 60 * 60 * 1000
+    maxAge: 2 * 60 * 60 * 1000
   });
 
   const userData = {

@@ -166,9 +166,9 @@ describe("LoginPage", () => {
     expect(screen.getByRole("alert")).not.toHaveTextContent(/deactivated/i);
   });
 
-  // TODO(fix #F3): Render answers 502/503 while the service restarts or deploys;
-  // today that shows the generic "Login failed".
-  it.fails.each([502, 503])("a %s (Render restarting) says the server is waking up", async (status) => {
+  // F3 (fixed): Render answers 502/503/504 while the service restarts or
+  // deploys; shown like no response, not the generic "Login failed".
+  it.each([502, 503, 504])("a %s (Render restarting) says the server is waking up", async (status) => {
     API.post.mockRejectedValue({ response: { status, data: {} } });
 
     await fillAndSubmit();
@@ -176,9 +176,9 @@ describe("LoginPage", () => {
     await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent(/waking up/i));
   });
 
-  // TODO(fix #F4): cold start can take ~50s; after a few seconds of
-  // "Signing in…" the page should say why.
-  it.fails("explains the wait when sign-in takes longer than a few seconds (cold start)", async () => {
+  // F4 (fixed): cold start can take ~50s; after 8s of "Signing in…" the
+  // page says why.
+  it("explains the wait when sign-in takes longer than a few seconds (cold start)", async () => {
     vi.useFakeTimers();
     try {
       API.post.mockReturnValue(new Promise(() => {}));

@@ -34,12 +34,21 @@ API.interceptors.response.use(
   (error) => {
     // only redirect on 401 if it's a developer/admin route
     // don't redirect customer firebase auth routes
-    if (error.response?.status === 401 && isDeveloperRoute(error.config?.url)) {
+    // A 401 from the /api/auth/me session check is skipped: ProtectedRoute and
+    // the dashboards send it to /login themselves, and "Session expired" is
+    // wrong for a visitor who never logged in.
+    const url = error.config?.url ?? '';
+    const isSessionCheck = url.includes('/api/auth/me');
+    const onLoginPage = () => window.location.pathname.includes('/login');
+
+    if (error.response?.status === 401 && isDeveloperRoute(url) && !isSessionCheck) {
       // avoid showing toast on login page itself
-      if (!window.location.pathname.includes('/login')) {
+      if (!onLoginPage()) {
         toast.error('Session expired. Please log in again.');
         setTimeout(() => {
-          window.location.href = '/login';
+          // Checked again: the user may have reached /login by now, and a hard
+          // reload there would wipe what they've started typing.
+          if (!onLoginPage()) window.location.href = '/login';
         }, 1500);
       }
     }

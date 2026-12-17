@@ -1,6 +1,6 @@
 // LoginPage for Developers and Admin Staff
 //frontend/src/pages/Auth/DeveloperAdminAuth/LoginPage.js
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import './LoginPage.css';
@@ -25,13 +25,23 @@ const LoginPage = () => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
-  const handleChange = (e) => { 
+  // A Render cold start can hold the login request for ~50s: after 8s of
+  // "Signing in…", say why.
+  const [slowServer, setSlowServer] = useState(false);
+  useEffect(() => {
+    if (!loading) return;
+    const timer = setTimeout(() => setSlowServer(true), 8000);
+    return () => clearTimeout(timer);
+  }, [loading]);
+
+  const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
+    setSlowServer(false);
     setError('');
 
     if (!formData.username || !formData.password) {
@@ -58,11 +68,14 @@ const LoginPage = () => {
     } catch (err) {
       const status = err.response?.status;
       const serverMsg = err.response?.data?.message;
+      // Render answers 502/503/504 while the service restarts or deploys:
+      // same situation as no response at all.
+      const serverDown = !err.response || [502, 503, 504].includes(status);
       const msg =
       status === 403 ? 'Your account has been deactivated. Contact admin.' :
       status === 429 ? 'Too many attempts. Try again in 15 minutes.' :
       status === 401 ? 'Invalid username or password.' :
-      !err.response   ? 'Server unreachable. It may be waking up — try again in 30 seconds.' :
+      serverDown      ? 'Server unreachable. It may be waking up — try again in 30 seconds.' :
       serverMsg       || 'Login failed. Please try again.';
 
       // Shown once, in the inline alert under the fields (no toast too —
@@ -157,6 +170,14 @@ const LoginPage = () => {
               >
                 {loading ? 'Signing in…' : 'Sign in'}
               </button>
+
+              <div role="status">
+                {loading && slowServer && (
+                  <p className="devlogin-help">
+                    The server is waking up. This can take up to a minute.
+                  </p>
+                )}
+              </div>
 
               <p className="devlogin-help">
                 Too many wrong attempts will pause sign-in for 15 minutes.

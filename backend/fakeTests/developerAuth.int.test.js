@@ -204,9 +204,9 @@ describe("POST /api/auth/login", () => {
     expect(decoded).toEqual(expect.objectContaining({ iat: expect.any(Number), exp: expect.any(Number) }));
   });
 
-  // TODO(fix #F5): agreed fix is a shorter session. Today it's 8h
-  // (authController.js:71 and :77). Passes once both are 2h or less.
-  it.fails("session lifetime is 2h or less (token exp and cookie lifetime)", async () => {
+  // F5 (fixed): session shortened from 8h to 2h
+  // (authController.js jwt expiresIn and cookie maxAge).
+  it("session lifetime is 2h or less (token exp and cookie lifetime)", async () => {
     const res = await login({ username: cast.developerA.username, password: PASSWORD });
     const decoded = jwt.decode(tokenFromSetCookie(res) ?? "") ?? {};
     const cookie = (res.headers["set-cookie"] ?? []).find((c) => c.startsWith("token=")) ?? "";
