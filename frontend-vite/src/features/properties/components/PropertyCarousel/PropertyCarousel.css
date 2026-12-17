@@ -30,7 +30,7 @@
     position: absolute;
     top: 50%;
     transform: translateY(-50%);
-    background: rgba(255, 255, 255, 0.7);
+    background: var(--color-on-dark-muted);
     border: none;
     border-radius: 50%;
     width: 40px;
@@ -39,7 +39,7 @@
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    box-shadow: var(--shadow-sm);
     z-index: 10;
     transition: all var(--dur-medium) ease;
   }
@@ -61,7 +61,7 @@
     background: white;
     border-radius: var(--radius-sm);
     overflow: hidden;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    box-shadow: var(--shadow-md);
     position: relative;
     transition: transform var(--dur-medium) ease;
   }

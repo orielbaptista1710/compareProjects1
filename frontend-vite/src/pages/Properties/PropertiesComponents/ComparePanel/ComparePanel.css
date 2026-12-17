@@ -6,7 +6,7 @@
 .cp-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.45);
+  background: var(--color-overlay);
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
   display: flex;
@@ -30,7 +30,7 @@
   background: var(--color-surface);
   border-radius: var(--radius-md);
   overflow: hidden;
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.16);
+  box-shadow: var(--shadow-lg);
   display: flex;
   flex-direction: column;
   animation: cp-up 0.25s cubic-bezier(0.4, 0, 0.2, 1);
@@ -135,7 +135,7 @@
   justify-content: center;
   width: 26px;
   height: 26px;
-  background: rgba(0, 0, 0, 0.5);
+  background: var(--color-overlay);
   border: none;
   border-radius: var(--radius-sm);
   color: var(--color-on-dark);

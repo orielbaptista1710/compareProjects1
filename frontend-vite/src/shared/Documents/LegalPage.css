@@ -39,7 +39,7 @@
 
 .legal-hero-content p {
   font-size: var(--text-body);
-  color: rgba(255, 255, 255, 0.75);
+  color: var(--color-on-dark-muted);
   margin: 0;
 }
 

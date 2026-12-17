@@ -8,7 +8,7 @@
   width: 100%;
   border-radius: var(--radius-md);
   overflow: hidden;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  box-shadow: var(--shadow-sm);
   background: var(--color-surface);
   flex-shrink: 0;
 }
@@ -25,7 +25,7 @@
   padding: 0 !important;
   border-radius: var(--radius-md) !important;
   background: var(--color-surface) !important;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1) !important;
+  box-shadow: var(--shadow-md) !important;
 }
 
 .leaflet-popup-content {

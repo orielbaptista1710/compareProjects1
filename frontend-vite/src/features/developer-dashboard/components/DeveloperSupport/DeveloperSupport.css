@@ -74,7 +74,7 @@
 
 .ds-hero__sub {
   font-size: var(--text-body);
-  color: rgba(255,255,255,0.75);
+  color: var(--color-on-dark-muted);
   line-height: 1.6;
   margin-bottom: var(--space-6);
   max-width: 440px;
@@ -91,7 +91,7 @@
   background: var(--ds-white);
   border-radius: 32px;
   padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
-  box-shadow: 0 4px 20px rgba(0,0,0,.18);
+  box-shadow: var(--shadow-md);
   gap: var(--space-2);
 }
 
@@ -504,7 +504,7 @@ textarea.ds-input {
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: rgba(255,255,255,0.25);
+  background: var(--color-on-dark-line);
   display: flex;
   align-items: center;
   justify-content: center;

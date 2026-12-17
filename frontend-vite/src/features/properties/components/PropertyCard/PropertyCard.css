@@ -92,7 +92,7 @@
 }
 
 .pc-icon-btn.pc-liked {
-  background: rgba(255, 255, 255, 0.9);
+  background: var(--color-on-dark-muted);
 }
 
 /* ===========================

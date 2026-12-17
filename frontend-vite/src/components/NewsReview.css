@@ -52,7 +52,7 @@
   position: relative;
   overflow: hidden;
   border-radius: var(--radius-md);
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--shadow-sm);
   margin-bottom: var(--space-5);
 }
 
@@ -194,7 +194,7 @@
 }
 
 .grid-item:hover, .grid-item.active {
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--shadow-sm);
   transform: translateY(-1px);
 }
 

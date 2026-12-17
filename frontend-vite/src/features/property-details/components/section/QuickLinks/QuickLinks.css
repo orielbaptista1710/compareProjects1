@@ -12,7 +12,7 @@
   padding: 1rem 0.6rem;
   border-top-right-radius: 20px;
   border-bottom-right-radius: 20px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  box-shadow: var(--shadow-md);
   z-index: 999;
 }
 
@@ -54,7 +54,7 @@
 .quick-modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.45);
+  background: var(--color-overlay);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -68,7 +68,7 @@
   padding: 1.8rem 1.5rem 1.6rem;
   width: 350px;
   max-width: 100%;
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.18);
+  box-shadow: var(--shadow-lg);
   position: relative;
   animation: quickModalFade 0.2s ease-out;
 }

@@ -161,7 +161,7 @@
 }
 
 .intr-pill.is-active .intr-pill__count {
-  color: rgba(255, 255, 255, 0.75);
+  color: var(--color-on-dark-muted);
 }
 
 /* ---------- Hero ---------- */

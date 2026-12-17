@@ -26,7 +26,7 @@
   width: 90px;
   display: block;
   animation: mg-bob 3.5s ease-in-out infinite;
-  filter: drop-shadow(0 4px 8px rgba(123, 47, 190, 0.2));
+  filter: drop-shadow(0 4px 8px color-mix(in srgb, var(--color-primary) 2300%, transparent));
 }
 
 @keyframes mg-bob {
@@ -43,7 +43,7 @@
   padding: var(--space-4) var(--space-6) var(--space-4) var(--space-4);
   max-width: 236px;
   min-width: 190px;
-  box-shadow: 0 6px 24px rgba(123, 47, 190, 0.12), 0 1px 4px rgba(0, 0, 0, 0.06);
+  box-shadow: var(--shadow-md);
 }
 
 .mg-bubble::before {

@@ -25,7 +25,7 @@
   position: relative;
   border-radius: var(--radius-md);
   overflow: hidden;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+  box-shadow: var(--shadow-md);
   cursor: pointer;
   height: 100%;
   min-height: 150px;
@@ -34,7 +34,7 @@
 
 .featured-article:hover {
   transform: translateY(-4px);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+  box-shadow: var(--shadow-lg);
 }
 
 .featured-article img {
@@ -83,7 +83,7 @@
   background: white;
   border-radius: var(--radius-md);
   overflow: hidden;
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+  box-shadow: var(--shadow-md);
   cursor: pointer;
   transition: transform var(--dur-medium) ease, box-shadow var(--dur-medium) ease;
   display: flex;
@@ -93,7 +93,7 @@
 
 .side-article-card:hover {
   transform: translateY(-3px);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14);
+  box-shadow: var(--shadow-md);
 }
 
 .side-article-card img {
@@ -135,7 +135,7 @@
 }
 
 .featured-overlay .article-date {
-  color: rgba(255, 255, 255, 0.85);
+  color: var(--color-on-dark-muted);
   font-size: var(--text-sm);
 }
 
@@ -230,14 +230,14 @@
   background: white;
   border-radius: var(--radius-md);
   overflow: hidden;
-  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+  box-shadow: var(--shadow-md);
   cursor: pointer;
   transition: transform var(--dur-medium) ease, box-shadow var(--dur-medium) ease;
 }
 
 .article-card:hover {
   transform: translateY(-6px);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+  box-shadow: var(--shadow-lg);
 }
 
 .article-image {
@@ -298,13 +298,13 @@
   font-weight: var(--weight-semibold);
   cursor: pointer;
   transition: background-color var(--dur-medium) ease, transform 0.2s ease;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  box-shadow: var(--shadow-md);
 }
 
 .view-all-btn:hover {
   background-color: var(--color-ink);
   transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+  box-shadow: var(--shadow-md);
 }
 
 .view-all-btn:active {
@@ -329,13 +329,13 @@
   background: var(--color-surface-muted);
   border-radius: var(--radius-md);
   padding: var(--space-6);
-  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
+  box-shadow: var(--shadow-md);
   transition: transform var(--dur-medium) ease, box-shadow var(--dur-medium) ease;
 }
 
 .tool-card:hover {
   transform: translateY(-6px);
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+  box-shadow: var(--shadow-md);
 }
 
 .tool-card h3 {

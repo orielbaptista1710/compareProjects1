@@ -7,7 +7,7 @@
   background: var(--color-surface);
   border-radius: var(--radius-md);
   border: 1px solid var(--color-line);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+  box-shadow: var(--shadow-md);
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
@@ -67,7 +67,7 @@
 
 .compare-card:hover {
   border-color: var(--color-line-strong);
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--shadow-md);
   transform: translateY(-4px);
 }
 
@@ -104,12 +104,12 @@
   height: 28px;
   border-radius: var(--radius-sm);
   border: none;
-  background: rgba(255, 255, 255, 0.95);
+  background: var(--color-on-dark-muted);
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+  box-shadow: var(--shadow-sm);
   transition: all 0.2s ease;
   z-index: 2;
   opacity: 0;
@@ -223,13 +223,13 @@
 .compare-page-btn {
   background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-light) 100%);
   color: var(--color-on-dark);
-  box-shadow: 0 4px 12px rgba(123, 47, 247, 0.25);
+  box-shadow: var(--shadow-brand);
 }
 
 .compare-page-btn:hover {
   background: var(--gradient-brand);
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(123, 47, 247, 0.35);
+  box-shadow: var(--shadow-brand);
 }
 
 .compare-page-btn:active,

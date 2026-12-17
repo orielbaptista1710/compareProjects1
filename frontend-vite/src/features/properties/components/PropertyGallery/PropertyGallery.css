@@ -44,12 +44,12 @@
   border-radius: var(--radius-md);
   cursor: pointer;
   background: linear-gradient(135deg, var(--color-ink-fill) 0%, var(--color-ink-fill) 100%);
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+  box-shadow: var(--shadow-md);
   transition: all var(--dur-medium) cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .main-image:hover {
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  box-shadow: var(--shadow-lg);
   transform: translateY(-2px);
 }
 
@@ -94,7 +94,7 @@
   bottom: 16px;
   left: 50%;
   transform: translateX(-50%);
-  background: rgba(0, 0, 0, 0.75);
+  background: var(--color-overlay);
   backdrop-filter: blur(8px);
   color: var(--color-on-dark);
   padding: var(--space-2) var(--space-4);
@@ -127,12 +127,12 @@
   border-radius: var(--radius-md);
   cursor: pointer;
   background: linear-gradient(135deg, var(--color-ink-fill) 0%, var(--color-ink-fill) 100%);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  box-shadow: var(--shadow-sm);
   transition: all var(--dur-medium) cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .thumbnail:hover {
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+  box-shadow: var(--shadow-md);
   transform: translateY(-2px);
 }
 
@@ -172,7 +172,7 @@
 .lightbox-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.96);
+  background: var(--color-overlay);
   display: flex;
   justify-content: center;
   align-items: center;
@@ -211,7 +211,7 @@
 }
 
 .lightbox-close:hover {
-  background: rgba(255, 255, 255, 0.15);
+  background: var(--color-on-dark-line);
   transform: scale(1.1);
 }
 
@@ -272,18 +272,18 @@
 .lightbox-slider-container .slick-next {
   width: 48px;
   height: 48px;
-  background: rgba(255, 255, 255, 0.15);
+  background: var(--color-on-dark-line);
   backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 1px solid var(--color-on-dark-line);
   border-radius: 50%;
   z-index: 2;
   transition: all var(--dur-medium) ease;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--shadow-md);
 }
 
 .lightbox-slider-container .slick-prev:hover,
 .lightbox-slider-container .slick-next:hover {
-  background: rgba(255, 255, 255, 0.25);
+  background: var(--color-on-dark-line);
   transform: scale(1.1);
 }
 

@@ -78,7 +78,7 @@
   align-items: center;
   gap: .3rem;
   padding: .3rem .65rem;
-  background: rgba(0,0,0,.62);
+  background: var(--color-overlay);
   color: var(--color-on-dark);
   font-size: var(--text-xs);
   font-weight: var(--weight-semibold);
@@ -87,7 +87,7 @@
   white-space: nowrap;
   transition: background var(--dur-fast);
 }
-.view-btn:hover { background: rgba(0,0,0,.85); }
+.view-btn:hover { background: var(--color-overlay); }
 
 /* ── Download button ─────────────────────────────────────────── */
 .download-btn {
