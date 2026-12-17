@@ -144,13 +144,20 @@ describe("HeaderBrowseMenu", () => {
     expect(screen.getByText("Have a home to rent out?")).toBeInTheDocument();
   });
 
-  it("matches both stored spellings of Ready to Move", () => {
+  it("Ready to move matches both stored spellings and Immediate", () => {
     const { toggle } = renderMenu(BROWSE_MENUS.projects);
     fireEvent.click(toggle);
     expect(screen.getByRole("link", { name: "Ready to move" })).toHaveAttribute(
       "href",
-      "/properties?listedBy=developer&possessionStatus=Ready+to+Move&possessionStatus=Ready+To+Move"
+      "/properties?listedBy=developer&possessionStatus=Ready+to+Move&possessionStatus=Ready+To+Move&possessionStatus=Immediate"
     );
+  });
+
+  it("lists Plots under Buy but not under Projects (a plot has no BHK)", () => {
+    const { toggle } = renderMenu(BROWSE_MENUS.projects);
+    fireEvent.click(toggle);
+    expect(screen.queryByRole("link", { name: "Plots" })).not.toBeInTheDocument();
+    expect(BROWSE_MENUS.buy.columns[0].links.map((link) => link.label)).toContain("Plots");
   });
 
   it("Buy budget links use rupee amounts", () => {
