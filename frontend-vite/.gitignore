@@ -29,3 +29,8 @@ dist-ssr
 # /// ingore certain files for now 
 tests/Breadcrumbs.test.js
 tests/LocationSearchBar.test.js
+
+# Playwright: saved logins (contain session cookies) and run output
+e2e/.auth/
+test-results/
+playwright-report/

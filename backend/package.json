@@ -5,6 +5,9 @@
   "scripts": {
     "postinstall": "prisma generate",
     "test": "vitest run",
+    "test:unit": "vitest run --exclude \"**/node_modules/**\" --exclude \"**/*.int.test.js\"",
+    "test:integration": "vitest run int.test.js",
+    "test:all": "vitest run",
     "start": "node server.js",
     "lint": "eslint .",
     "create-user": "node scripts/createUser.js",
