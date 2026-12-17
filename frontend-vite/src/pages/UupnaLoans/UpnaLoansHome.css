@@ -7,14 +7,14 @@
 
 .hero h1 {
   font-size: 42px;
-  margin-bottom: 16px;
+  margin-bottom: var(--space-4);
 }
 
 .hero p {
   max-width: 600px;
-  margin: 0 auto 24px;
+  margin: 0 auto var(--space-5);
   color: var(--color-ink-muted);
-  font-size: 18px;
+  font-size: var(--text-lg);
 }
 
 .features {
@@ -27,9 +27,9 @@
 
 .card {
   background: var(--color-surface);
-  padding: 24px;
+  padding: var(--space-5);
   width: 250px;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   border: 1px solid var(--color-border);
   text-align: center;
 }

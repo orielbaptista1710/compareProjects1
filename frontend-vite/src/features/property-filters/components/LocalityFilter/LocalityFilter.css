@@ -2,10 +2,10 @@
 .locality-search {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px 10px;
+  gap: var(--space-2);
+  padding: var(--space-2) 10px;
   border: 1px solid var(--color-line-strong);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   margin-bottom: 10px;
   background: var(--color-surface);
 }
@@ -14,16 +14,16 @@
   border: none;
   outline: none;
   width: 100%;
-  font-size: 14px;
+  font-size: var(--text-sm);
 }
 
 .filter-panel-scroll .checkbox-group {
   max-height: 260px;
   overflow-y: auto;
-  padding-right: 4px;
+  padding-right: var(--space-1);
 } 
 
 .filter-loading {
-  font-size: 13px;
+  font-size: var(--text-help);
   color: var(--color-ink-muted);
 } */

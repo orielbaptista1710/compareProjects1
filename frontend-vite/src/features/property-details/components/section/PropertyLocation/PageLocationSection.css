@@ -21,7 +21,7 @@
 
 /* Map frame */
 .ls-map-frame {
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   overflow: hidden;
   border: 1px solid var(--color-line);
   margin-bottom: .6rem;
@@ -40,7 +40,7 @@
   gap: .5rem;
   background: var(--color-surface-subtle);
   border: 1px solid var(--color-line);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   color: var(--color-placeholder);
   font-size: .83rem;
   margin-bottom: .6rem;
@@ -70,7 +70,7 @@
 
 .ls-landmarks__heading {
   font-size: .78rem;
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
   color: var(--color-ink);
   margin: 0 0 .6rem;
 }
@@ -88,9 +88,9 @@
   padding: .6rem .8rem;
   background: var(--color-surface-subtle);
   border: 1px solid var(--color-line);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   text-decoration: none;
-  transition: border-color .15s;
+  transition: border-color var(--dur-fast);
 }
 
 .ls-landmark:hover { border-color: var(--color-placeholder); }
@@ -99,7 +99,7 @@
 
 .ls-landmark__name {
   font-size: .8rem;
-  font-weight: 500;
+  font-weight: var(--weight-medium);
   color: var(--color-ink);
   flex: 1;
   white-space: nowrap;

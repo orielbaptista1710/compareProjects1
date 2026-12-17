@@ -90,6 +90,6 @@
   }
 
   .dashboard-tab-content {
-    padding: 16px;
+    padding: var(--space-4);
   }
 }

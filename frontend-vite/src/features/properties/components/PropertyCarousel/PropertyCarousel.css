@@ -8,7 +8,7 @@
   .carousel-title {
     text-align: center;
     margin-bottom: 30px;
-    font-size: 28px;
+    font-size: var(--text-2xl);
     color: var(--color-ink);
   }
   
@@ -41,7 +41,7 @@
     cursor: pointer;
     box-shadow: 0 2px 5px rgba(0,0,0,0.2);
     z-index: 10;
-    transition: all 0.3s ease;
+    transition: all var(--dur-medium) ease;
   }
   
   .nav-button:hover {
@@ -59,11 +59,11 @@
   
   .property-card {
     background: white;
-    border-radius: 8px;
+    border-radius: var(--radius-sm);
     overflow: hidden;
     box-shadow: 0 4px 12px rgba(0,0,0,0.1);
     position: relative;
-    transition: transform 0.3s ease;
+    transition: transform var(--dur-medium) ease;
   }
   
   .property-card:hover {
@@ -78,8 +78,8 @@
     color: white;
     padding: 5px 10px;
     border-radius: 4px;
-    font-weight: bold;
-    font-size: 14px;
+    font-weight: var(--weight-bold);
+    font-size: var(--text-sm);
     z-index: 1;
   }
   
@@ -94,10 +94,10 @@
   }
   
   .caro-property-price {
-    font-size: 22px;
-    font-weight: bold;
+    font-size: var(--text-xl);
+    font-weight: var(--weight-bold);
     color: var(--color-ink);
-    margin-bottom: 8px;
+    margin-bottom: var(--space-2);
   }
   
   .caro-property-title {
@@ -108,7 +108,7 @@
   
   .property-address {
     color: var(--color-ink-muted);
-    font-size: 14px;
+    font-size: var(--text-sm);
     margin-bottom: 15px;
   }
   
@@ -116,7 +116,7 @@
     display: flex;
     gap: 15px;
     margin-bottom: 15px;
-    font-size: 14px;
+    font-size: var(--text-sm);
   }
   
   .property-features span {
@@ -126,7 +126,7 @@
   .property-agent {
     display: flex;
     justify-content: space-between;
-    font-size: 13px;
+    font-size: var(--text-help);
     color: var(--color-ink-muted);
     border-top: 1px solid var(--color-line);
     padding-top: 15px;
@@ -146,7 +146,7 @@
     background: var(--color-line-strong);
     border: none;
     cursor: pointer;
-    transition: all 0.3s ease;
+    transition: all var(--dur-medium) ease;
   }
   
   .dot.active {

@@ -13,7 +13,7 @@ body {
   background: white;
   border-top: 1px solid var(--color-border);
   box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.08);
-  animation: slideUp 0.3s ease;
+  animation: slideUp var(--dur-medium) ease;
 }
 
 @keyframes slideUp {
@@ -29,7 +29,7 @@ body {
 .compare-bar {
   max-width: 1400px;
   margin: 0 auto;
-  padding: 16px 24px;
+  padding: var(--space-4) var(--space-5);
   display: flex;
   align-items: center;
   gap: 20px;
@@ -39,10 +39,10 @@ body {
 .compare-scroll {
   flex: 1;
   display: flex;
-  gap: 12px;
+  gap: var(--space-3);
   overflow-x: auto;
   scroll-behavior: smooth;
-  padding: 4px 0;
+  padding: var(--space-1) 0;
 }
 
 .compare-scroll::-webkit-scrollbar {
@@ -67,11 +67,11 @@ body {
   flex: 0 0 auto;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--space-3);
   background: var(--color-surface-muted);
   border: 1px solid var(--color-border);
   border-radius: 10px;
-  padding: 8px 12px;
+  padding: var(--space-2) var(--space-3);
   position: relative;
   transition: all 0.2s ease;
 }
@@ -92,14 +92,14 @@ body {
 .compare-item-info {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--space-1);
   min-width: 0;
   max-width: 180px;
 }
 
 .compare-item-title {
-  font-size: 0.875rem;
-  font-weight: 600;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
   color: var(--color-text-primary);
   margin: 0;
   overflow: hidden;
@@ -108,8 +108,8 @@ body {
 }
 
 .compare-item-price {
-  font-size: 0.8125rem;
-  font-weight: 700;
+  font-size: var(--text-help);
+  font-weight: var(--weight-bold);
   color: var(--color-primary);
   margin: 0;
 }
@@ -143,12 +143,12 @@ body {
 .comparebar-actions {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 .compare-count {
-  font-size: 0.875rem;
-  font-weight: 600;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
   color: var(--color-text-muted);
   white-space: nowrap;
 }
@@ -160,10 +160,10 @@ body {
   background: transparent;
   border: 1px solid var(--color-border);
   color: var(--color-text-muted);
-  padding: 8px 16px;
-  border-radius: 8px;
-  font-size: 0.875rem;
-  font-weight: 600;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
   cursor: pointer;
   transition: all 0.2s ease;
   white-space: nowrap;
@@ -179,10 +179,10 @@ body {
   background: var(--color-primary);
   color: white;
   border: none;
-  padding: 10px 24px;
-  border-radius: 8px;
-  font-size: 0.9375rem;
-  font-weight: 600;
+  padding: 10px var(--space-5);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-body);
+  font-weight: var(--weight-semibold);
   cursor: pointer;
   transition: all 0.2s ease;
   white-space: nowrap;
@@ -208,7 +208,7 @@ body {
   border: 1px solid var(--color-border);
   background: transparent;
   color: var(--color-text-muted);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
   transition: all 0.2s ease;
   flex-shrink: 0;
@@ -231,7 +231,7 @@ body {
 @media (max-width: 1024px) {
   .compare-bar {
     padding: 14px 20px;
-    gap: 16px;
+    gap: var(--space-4);
   }
 
   .compare-item-info {
@@ -246,8 +246,8 @@ body {
 @media (max-width: 768px) {
   .compare-bar {
     flex-direction: column;
-    padding: 12px 16px;
-    gap: 12px;
+    padding: var(--space-3) var(--space-4);
+    gap: var(--space-3);
   }
 
   .compare-scroll {
@@ -265,12 +265,12 @@ body {
   }
 
   .compare-count {
-    font-size: 0.8125rem;
+    font-size: var(--text-help);
   }
 
   .compare-clear-btn {
-    padding: 8px 12px;
-    font-size: 0.8125rem;
+    padding: var(--space-2) var(--space-3);
+    font-size: var(--text-help);
   }
 
   .compare-now-btn {
@@ -285,7 +285,7 @@ body {
 
 @media (max-width: 480px) {
   .compare-bar {
-    padding: 10px 12px;
+    padding: 10px var(--space-3);
   }
 
   .compare-item {
@@ -304,11 +304,11 @@ body {
   }
 
   .compare-item-title {
-    font-size: 0.8125rem;
+    font-size: var(--text-help);
   }
 
   .compare-item-price {
-    font-size: 0.75rem;
+    font-size: var(--text-xs);
   }
 
   .compare-remove-btn {
@@ -317,18 +317,18 @@ body {
   }
 
   .compare-count {
-    font-size: 0.75rem;
+    font-size: var(--text-xs);
   }
 
   .compare-clear-btn {
-    padding: 8px 10px;
-    font-size: 0.75rem;
-    gap: 4px;
+    padding: var(--space-2) 10px;
+    font-size: var(--text-xs);
+    gap: var(--space-1);
   }
 
   .compare-now-btn {
-    padding: 9px 16px;
-    font-size: 0.875rem;
+    padding: 9px var(--space-4);
+    font-size: var(--text-sm);
   }
 }
 

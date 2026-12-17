@@ -52,8 +52,8 @@
 }
 
 .cp-title {
-  font-size: 1rem;
-  font-weight: 600;
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
   color: var(--color-text-primary);
   margin: 0;
 }
@@ -70,10 +70,10 @@
   height: 32px;
   border: none;
   background: var(--color-ink-fill);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   color: var(--color-text-muted);
   cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease;
+  transition: background var(--dur-fast) ease, color var(--dur-fast) ease;
   flex-shrink: 0;
 }
 
@@ -121,7 +121,7 @@
   width: 100%;
   aspect-ratio: 16 / 9;
   object-fit: cover;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   background: var(--color-surface-active);
   display: block;
 }
@@ -140,7 +140,7 @@
   border-radius: 6px;
   color: var(--color-on-dark);
   cursor: pointer;
-  transition: background 0.15s ease;
+  transition: background var(--dur-fast) ease;
 }
 
 .cp-remove:hover {
@@ -159,7 +159,7 @@
 .cp-row-label {
   padding: 0.8rem 0.75rem;
   font-size: 0.72rem;
-  font-weight: 700;
+  font-weight: var(--weight-bold);
   text-transform: uppercase;
   letter-spacing: 0.07em;
   color: var(--color-text-placeholder);
@@ -180,15 +180,15 @@
 }
 
 .cp-cell--price {
-  font-size: 1rem;
-  font-weight: 700;
+  font-size: var(--text-md);
+  font-weight: var(--weight-bold);
   color: var(--color-primary);
 }
 
 /* ── Property name + type ── */
 .cp-prop-title {
   display: block;
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
   color: var(--color-text-primary);
   font-size: 0.85rem;
   line-height: 1.4;
@@ -205,7 +205,7 @@
 .cp-location {
   display: flex;
   align-items: flex-start;
-  gap: 4px;
+  gap: var(--space-1);
   font-size: 0.82rem;
   color: var(--color-text-muted);
   line-height: 1.4;
@@ -224,7 +224,7 @@
   padding: 0.2rem 0.55rem;
   border-radius: 20px;
   font-size: 0.72rem;
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
   border: 1px solid transparent;
 }
 
@@ -263,14 +263,14 @@
   align-items: center;
   gap: 0.35rem;
   padding: 0.5rem 1rem;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   font-size: 0.85rem;
-  font-weight: 500;
+  font-weight: var(--weight-medium);
   cursor: pointer;
   border: 1.5px solid transparent;
   text-decoration: none;
   font-family: inherit;
-  transition: all 0.15s ease;
+  transition: all var(--dur-fast) ease;
   white-space: nowrap;
 }
 

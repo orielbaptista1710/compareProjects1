@@ -38,8 +38,8 @@
 
 /* ─── "STEP 1" — purple, bold, uppercase, tracked, matches image ───────────── */
 .step-number {
-  font-size: 13px;
-  font-weight: 700;
+  font-size: var(--text-help);
+  font-weight: var(--weight-bold);
   color: var(--color-primary-dark);
   letter-spacing: 1.2px;
   text-transform: uppercase;
@@ -49,9 +49,9 @@
 /* ─── Title — large, bold, dark, matches image ─────────────────────────────── */
 .step-card-title {
   font-size: 20px;
-  font-weight: 700;
+  font-weight: var(--weight-bold);
   color: var(--color-text-primary);
-  margin: 0 0 12px;
+  margin: 0 0 var(--space-3);
   line-height: 1.3;
 }
 
@@ -78,12 +78,12 @@
 .step-detail--visible {
   max-height: 380px;
   opacity: 1;
-  margin-top: 16px;
+  margin-top: var(--space-4);
 }
 
 .step-detail-inner {
   border-top: 1px solid var(--color-line);
-  padding-top: 16px;
+  padding-top: var(--space-4);
 }
 
 .step-detail-inner p {
@@ -94,7 +94,7 @@
 }
 
 .step-detail-inner ul {
-  margin: 4px 0 10px;
+  margin: var(--space-1) 0 10px;
   padding-left: 18px;
 }
 
@@ -102,7 +102,7 @@
   font-size: 13.5px;
   color: var(--color-ink-muted);
   line-height: 1.7;
-  margin-bottom: 4px;
+  margin-bottom: var(--space-1);
   list-style-type: disc;
 }
 
@@ -110,8 +110,8 @@
 .step-learn-more {
   display: inline-block;
   margin-top: 20px;
-  font-size: 14px;
-  font-weight: 700;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
   color: var(--color-primary);
   transition: color 0.2s ease, letter-spacing 0.2s ease;
 }
@@ -131,7 +131,7 @@
   background: white;
   border: 1.5px solid var(--color-line);
   border-radius: 14px;
-  padding: 24px 28px;
+  padding: var(--space-5) 28px;
   display: flex;
   align-items: center;
   gap: 22px;
@@ -165,28 +165,28 @@
 }
 
 .guide-download-text strong {
-  font-size: 14px;
-  font-weight: 700;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
   color: var(--color-text-primary);
 }
 
 .guide-download-text span {
-  font-size: 13px;
+  font-size: var(--text-help);
   color: var(--color-text-muted);
   line-height: 1.5;
 }
 
 .guide-download-meta {
   display: flex;
-  gap: 8px;
+  gap: var(--space-2);
   flex-wrap: wrap;
-  margin-top: 8px;
+  margin-top: var(--space-2);
 }
 
 .dl-pill {
   display: inline-block;
   font-size: 11px;
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
   color: var(--color-text-muted);
   background: var(--color-ink-fill);
   border: 1px solid var(--color-line);
@@ -208,12 +208,12 @@
   gap: 7px;
   padding: 10px 20px;
   font-size: 13.5px;
-  font-weight: 600;
-  border-radius: 8px;
+  font-weight: var(--weight-semibold);
+  border-radius: var(--radius-sm);
   text-decoration: none;
   border: none;
   cursor: pointer;
-  transition: background-color 0.2s ease, transform 0.15s ease;
+  transition: background-color 0.2s ease, transform var(--dur-fast) ease;
   white-space: nowrap;
 }
 
@@ -263,7 +263,7 @@
   .guide-download-strip {
     flex-direction: column;
     align-items: flex-start;
-    gap: 16px;
+    gap: var(--space-4);
   }
 
   .guide-download-actions {

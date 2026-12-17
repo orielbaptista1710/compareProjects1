@@ -12,7 +12,7 @@
   gap: .65rem;
   padding: 2.5rem 1rem;
   color: var(--color-text-placeholder);
-  font-size: .875rem;
+  font-size: var(--text-sm);
 }
 
 /* ── Floor selector ──────────────────────────────────────────── */
@@ -29,10 +29,10 @@
   gap: .4rem;
   padding: .4rem .9rem;
   border: 1.5px solid var(--color-border);
-  border-radius: 999px;
+  border-radius: var(--radius-full);
   background: var(--color-surface-subtle);
   font-size: .8rem;
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
   color: var(--color-text-muted);
   cursor: pointer;
   transition: all .2s ease;
@@ -53,7 +53,7 @@
   text-transform: uppercase;
   background: rgba(255,255,255,.25);
   padding: .1rem .4rem;
-  border-radius: 999px;
+  border-radius: var(--radius-full);
 }
 
 /* ── Main 2-col layout ───────────────────────────────────────── */
@@ -99,12 +99,12 @@
   border-radius: 6px;
   padding: .3rem .6rem;
   font-size: .7rem;
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
   display: flex;
   align-items: center;
   gap: .3rem;
   opacity: 0;
-  transition: opacity .15s;
+  transition: opacity var(--dur-fast);
   pointer-events: none;
 }
 
@@ -139,8 +139,8 @@
 }
 
 .fp-unit-toggle__label {
-  font-size: .75rem;
-  font-weight: 600;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
   color: var(--color-text-muted);
   text-transform: uppercase;
   letter-spacing: .06em;
@@ -149,7 +149,7 @@
 .fp-unit-toggle__btns {
   display: flex;
   border: 1.5px solid var(--color-border);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   overflow: hidden;
 }
 
@@ -157,8 +157,8 @@
   padding: .3rem .65rem;
   border: none;
   background: var(--color-surface-subtle);
-  font-size: .75rem;
-  font-weight: 700;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
   color: var(--color-text-muted);
   cursor: pointer;
   transition: all .18s ease;
@@ -185,7 +185,7 @@
   gap: .55rem;
   padding: .7rem .9rem;
   border-bottom: 1px solid var(--color-border-subtle);
-  transition: background .15s;
+  transition: background var(--dur-fast);
 }
 
 .fp-summary-row:last-child { border-bottom: none; }
@@ -197,18 +197,18 @@
   flex: 1;
   font-size: .8rem;
   color: var(--color-text-muted);
-  font-weight: 500;
+  font-weight: var(--weight-medium);
 }
 
 .fp-summary-row__val {
   font-size: .85rem;
-  font-weight: 700;
+  font-weight: var(--weight-bold);
   color: var(--color-text-primary);
 }
 
 /* Room details */
 .fp-rooms__heading {
-  font-size: .75rem;
+  font-size: var(--text-xs);
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: .07em;
@@ -234,14 +234,14 @@
 
 .fp-room__name {
   font-size: .8rem;
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
   color: var(--color-text-secondary);
 }
 
 .fp-room__dim {
-  font-size: .75rem;
+  font-size: var(--text-xs);
   color: var(--color-text-placeholder);
-  font-weight: 500;
+  font-weight: var(--weight-medium);
 }
 
 /* ── Gallery strip ───────────────────────────────────────────── */
@@ -271,7 +271,7 @@
   aspect-ratio: 1;
   border: none;
   padding: 0;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   overflow: hidden;
   cursor: pointer;
   background: var(--color-surface-active);
@@ -369,7 +369,7 @@
   .fp-img { max-height: 240px; }
   .fp-gallery__grid { grid-template-columns: repeat(3, 1fr); }
   .fp-floor-selector { gap: .35rem; }
-  .fp-floor-btn { font-size: .75rem; padding: .35rem .7rem; }
+  .fp-floor-btn { font-size: var(--text-xs); padding: .35rem .7rem; }
 }
 
 /* ── Reduced motion ──────────────────────────────────────────── */

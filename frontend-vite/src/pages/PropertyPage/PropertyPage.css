@@ -94,7 +94,7 @@
 .pp-hero__chip {
   display: inline-block;
   font-size: .7rem;
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
   text-transform: uppercase;
   letter-spacing: .08em;
   color: var(--pp-sub);
@@ -103,7 +103,7 @@
 
 .pp-hero__title {
   font-size: clamp(1.25rem, 2.2vw, 1.6rem);
-  font-weight: 700;
+  font-weight: var(--weight-bold);
   color: var(--pp-text);
   line-height: 1.25;
   margin: 0 0 .35rem;
@@ -153,11 +153,11 @@
   align-items: center;
   gap: .4rem;
   padding: .4rem .85rem;
-  border-radius: 999px;
+  border-radius: var(--radius-full);
   border: 1px solid var(--pp-border);
   background: var(--pp-white);
   font-size: .8rem;
-  font-weight: 500;
+  font-weight: var(--weight-medium);
   color: var(--pp-text);
   cursor: pointer;
   transition: border-color .18s, background .18s;
@@ -199,12 +199,12 @@
   align-items: center;
   gap: .3rem;
   font-size: .73rem;
-  font-weight: 500;
+  font-weight: var(--weight-medium);
   color: var(--pp-sub);
   background: var(--color-surface-subtle);
   border: 1px solid var(--pp-border);
   padding: .25rem .65rem;
-  border-radius: 999px;
+  border-radius: var(--radius-full);
 }
 
 .pp-trust-badge svg        { color: var(--color-success); }
@@ -232,7 +232,7 @@
   width: 36px;
   height: 36px;
   min-width: 36px;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   border: 1px solid var(--pp-border);
   background: var(--pp-white);
   display: flex;
@@ -261,7 +261,7 @@
 
 .pp-config-label {
   font-size: .78rem;
-  font-weight: 700;
+  font-weight: var(--weight-bold);
   color: var(--pp-sub);
   margin-bottom: .6rem;
 }
@@ -289,7 +289,7 @@
   text-decoration: none;
   scroll-snap-align: start;
   flex-shrink: 0;
-  transition: border-color .15s ease, background .15s ease;
+  transition: border-color var(--dur-fast) ease, background var(--dur-fast) ease;
 }
 
 .pp-config-tile:hover,
@@ -306,7 +306,7 @@
 
 .pp-config-tile__top {
   font-size: .78rem;
-  font-weight: 700;
+  font-weight: var(--weight-bold);
   color: var(--pp-text);
   white-space: nowrap;
 }
@@ -360,7 +360,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: color .15s;
+  transition: color var(--dur-fast);
 }
 
 .pp-tab-chevron:hover { color: var(--pp-text); }
@@ -381,12 +381,12 @@
   border: none;
   background: transparent;
   font-size: .83rem;
-  font-weight: 500;
+  font-weight: var(--weight-medium);
   color: var(--pp-sub);
   cursor: pointer;
   white-space: nowrap;
   position: relative;
-  transition: color .15s;
+  transition: color var(--dur-fast);
 }
 
 .pp-tab-btn::after {
@@ -400,7 +400,7 @@
 }
 
 .pp-tab-btn:hover           { color: var(--pp-text); }
-.pp-tab-btn--active         { color: var(--pp-text); font-weight: 600; }
+.pp-tab-btn--active         { color: var(--pp-text); font-weight: var(--weight-semibold); }
 .pp-tab-btn--active::after  { transform: scaleX(1); }
 
 /* ── Sections ──────────────────────────────────────────────── */
@@ -422,7 +422,7 @@
 
 .pp-card__title {
   font-size: .95rem;
-  font-weight: 700;
+  font-weight: var(--weight-bold);
   color: var(--pp-text);
   margin: 0 0 1rem;
   padding-bottom: .75rem;
@@ -450,7 +450,7 @@
 
 .pp-key-item__lbl {
   font-size: .68rem;
-  font-weight: 500;
+  font-weight: var(--weight-medium);
   color: var(--pp-sub);
   text-transform: uppercase;
   letter-spacing: .05em;
@@ -459,7 +459,7 @@
 
 .pp-key-item__val {
   font-size: .9rem;
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
   color: var(--pp-text);
 }
 
@@ -476,7 +476,7 @@
   border: none;
   color: var(--pp-purple);
   font-size: .82rem;
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
   cursor: pointer;
   padding: .5rem 0 0;
   display: inline-block;
@@ -502,7 +502,7 @@
 
 .pp-info-row__val {
   font-size: .83rem;
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
   color: var(--pp-text);
   text-align: right;
 }
@@ -531,7 +531,7 @@
   background: var(--color-highlight);
   color: var(--color-ink);
   font-size: .88rem;
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
   cursor: pointer;
   transition: opacity .18s;
 }
@@ -556,7 +556,7 @@
 .pp-price-summary__label {
   display: block;
   font-size: .7rem;
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
   text-transform: uppercase;
   letter-spacing: .07em;
   color: var(--pp-sub);
@@ -581,7 +581,7 @@
 }
 
 .pp-price-summary__row:last-child           { border-bottom: none; }
-.pp-price-summary__row span:last-child      { font-weight: 600; color: var(--pp-text); }
+.pp-price-summary__row span:last-child      { font-weight: var(--weight-semibold); color: var(--pp-text); }
 
 /* Download button */
 .pp-dl-btn {
@@ -596,7 +596,7 @@
   border: none;
   border-radius: var(--pp-radius-sm);
   font-size: .88rem;
-  font-weight: 700;
+  font-weight: var(--weight-bold);
   cursor: pointer;
   transition: opacity .18s;
 }

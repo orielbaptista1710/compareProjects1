@@ -2,15 +2,15 @@
    COMPARE TRAY - COMPACT SLIDER
    ===================================================== */
 .compare-tray {
-  margin: 24px 0;
-  padding: 16px 20px;
+  margin: var(--space-5) 0;
+  padding: var(--space-4) 20px;
   background: var(--color-surface);
   border-radius: 14px;
   border: 1px solid var(--color-line);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: var(--space-4);
   position: relative;
   overflow: visible;
 
@@ -26,7 +26,7 @@
   overflow-x: auto;
   overflow-y: visible;
   scroll-behavior: smooth;
-  padding: 4px 0;
+  padding: var(--space-1) 0;
   margin: -4px 0;
 }
 
@@ -58,10 +58,10 @@
   flex-shrink: 0;
   background: var(--color-surface-subtle);
   border: 1px solid var(--color-line);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   overflow: hidden;
   position: relative;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: all var(--dur-medium) cubic-bezier(0.4, 0, 0.2, 1);
   cursor: pointer;
 }
 
@@ -102,7 +102,7 @@
   top: 10px;
   width: 28px;
   height: 28px;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   border: none;
   background: rgba(255, 255, 255, 0.95);
   display: flex;
@@ -141,7 +141,7 @@
     transparent
   );
 
-  padding: 90px 16px 16px;
+  padding: 90px var(--space-4) var(--space-4);
   z-index: 1;
 
   backdrop-filter: blur(2px);
@@ -154,9 +154,9 @@
    TEXT CONTENT - WHITE ON DARK OVERLAY
    ===================================================== */
 .compare-title {
-  margin: 0 0 8px 0;
+  margin: 0 0 var(--space-2) 0;
   font-size: 0.95rem;
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
   color: var(--color-on-dark);
   line-height: 1.3;
   display: -webkit-box;
@@ -166,7 +166,7 @@
 }
 
 .compare-location {
-  margin: 0 0 12px 0;
+  margin: 0 0 var(--space-3) 0;
   font-size: 0.82rem;
   color: var(--color-line);
   line-height: 1.4;
@@ -177,15 +177,15 @@
 }
 
 .compare-price {
-  font-size: 1rem;
-  font-weight: 700;
+  font-size: var(--text-md);
+  font-weight: var(--weight-bold);
   color: var(--color-primary);
   margin: 0;
 }
 
 .compare-price small {
   font-size: 0.76rem;
-  font-weight: 400;
+  font-weight: var(--weight-regular);
   color: var(--color-line-strong);
 }
 
@@ -201,10 +201,10 @@
 .compare-preview-btn,
 .compare-page-btn {
   display: flex;
-  gap: 8px;
+  gap: var(--space-2);
   align-items: center;
   cursor: pointer;
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
   padding: 10px 18px;
   border-radius: 10px;
   font-size: 0.9rem;
@@ -261,13 +261,13 @@
 /* Tablet Portrait */
 @media (max-width: 768px) {
   .compare-tray {
-    padding: 12px 16px;
-    gap: 12px;
+    padding: var(--space-3) var(--space-4);
+    gap: var(--space-3);
     margin: 20px 0;
   }
 
   .compare-tray-items {
-    gap: 12px;
+    gap: var(--space-3);
   }
 
   .compare-card {
@@ -285,14 +285,14 @@
 
   .compare-preview-btn,
   .compare-page-btn {
-    padding: 8px 14px;
-    font-size: 0.875rem;
+    padding: var(--space-2) 14px;
+    font-size: var(--text-sm);
   }
 
   /* Make overlay always visible on mobile */
   .compare-body {
     transform: translateY(0);
-    padding: 50px 12px 12px;
+    padding: 50px var(--space-3) var(--space-3);
   }
 
   .compare-remove {
@@ -303,8 +303,8 @@
 /* Mobile */
 @media (max-width: 480px) {
   .compare-tray {
-    padding: 12px;
-    margin: 16px 0;
+    padding: var(--space-3);
+    margin: var(--space-4) 0;
     border-radius: 10px;
   }
 
@@ -326,17 +326,17 @@
   }
 
   .compare-title {
-    font-size: 0.8125rem;
+    font-size: var(--text-help);
     margin-bottom: 6px;
   }
 
   .compare-location {
     font-size: 0.6875rem;
-    margin-bottom: 8px;
+    margin-bottom: var(--space-2);
   }
 
   .compare-price {
-    font-size: 0.875rem;
+    font-size: var(--text-sm);
   }
 
   .compare-price small {
@@ -345,14 +345,14 @@
 
   .compare-tray-actions {
     flex-direction: row;
-    gap: 8px;
+    gap: var(--space-2);
   }
 
   .compare-preview-btn,
   .compare-page-btn {
     flex: 1;
-    padding: 8px 12px;
-    font-size: 0.8125rem;
+    padding: var(--space-2) var(--space-3);
+    font-size: var(--text-help);
     justify-content: center;
   }
 }

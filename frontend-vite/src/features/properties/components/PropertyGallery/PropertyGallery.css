@@ -7,9 +7,9 @@
   padding: 60px 20px;
   text-align: center;
   color: var(--color-placeholder);
-  font-size: 1rem;
+  font-size: var(--text-md);
   background: var(--color-surface-subtle);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   margin-bottom: 20px;
 }
 
@@ -19,8 +19,8 @@
 .gallery-section {
   display: grid;
   grid-template-columns: 2fr 1fr;
-  gap: 8px;
-  margin-bottom: 32px;
+  gap: var(--space-2);
+  margin-bottom: var(--space-6);
   position: relative;
 }
 
@@ -41,11 +41,11 @@
 .main-image {
   position: relative;
   overflow: hidden;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   cursor: pointer;
   background: linear-gradient(135deg, var(--color-ink-fill) 0%, var(--color-ink-fill) 100%);
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: all var(--dur-medium) cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .main-image:hover {
@@ -66,7 +66,7 @@
     rgba(0, 0, 0, 0.1) 100%
   );
   opacity: 0;
-  transition: opacity 0.3s ease;
+  transition: opacity var(--dur-medium) ease;
   pointer-events: none;
   z-index: 1;
 }
@@ -97,12 +97,12 @@
   background: rgba(0, 0, 0, 0.75);
   backdrop-filter: blur(8px);
   color: var(--color-on-dark);
-  padding: 8px 16px;
+  padding: var(--space-2) var(--space-4);
   border-radius: 6px;
-  font-size: 0.875rem;
-  font-weight: 600;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
   opacity: 0;
-  transition: opacity 0.3s ease;
+  transition: opacity var(--dur-medium) ease;
   pointer-events: none;
   z-index: 2;
   white-space: nowrap;
@@ -118,17 +118,17 @@
 .thumbnail-grid {
   display: grid;
   grid-template-rows: repeat(2, 1fr);
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .thumbnail {
   position: relative;
   overflow: hidden;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   cursor: pointer;
   background: linear-gradient(135deg, var(--color-ink-fill) 0%, var(--color-ink-fill) 100%);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: all var(--dur-medium) cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .thumbnail:hover {
@@ -145,7 +145,7 @@
   bottom: 0;
   background: rgba(0, 0, 0, 0.15);
   opacity: 0;
-  transition: opacity 0.3s ease;
+  transition: opacity var(--dur-medium) ease;
   pointer-events: none;
   z-index: 1;
 }
@@ -177,7 +177,7 @@
   justify-content: center;
   align-items: center;
   z-index: 9999;
-  animation: fadeIn 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  animation: fadeIn var(--dur-medium) cubic-bezier(0.4, 0, 0.2, 1);
   backdrop-filter: blur(4px);
   user-select: none;
   -webkit-user-select: none;
@@ -203,7 +203,7 @@
   background: transparent;
   border: none;
   border-radius: 50%;
-  padding: 8px;
+  padding: var(--space-2);
   cursor: pointer;
   color: var(--color-on-dark);
   z-index: 10000;
@@ -246,7 +246,7 @@
   width: auto;
   height: auto;
   margin: 0 auto;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   object-fit: contain;
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
   animation: slideZoomIn 0.4s cubic-bezier(0.4, 0, 0.2, 1);
@@ -277,7 +277,7 @@
   border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 50%;
   z-index: 2;
-  transition: all 0.3s ease;
+  transition: all var(--dur-medium) ease;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
 }
 
@@ -311,7 +311,7 @@
   position: absolute;
   display: flex !important;
   justify-content: center;
-  gap: 8px;
+  gap: var(--space-2);
   padding: 0;
   margin: 0;
   list-style: none;
@@ -331,7 +331,7 @@
   border: 1px solid rgba(255, 255, 255, 0.3);
   border-radius: 50%;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: all var(--dur-medium) ease;
 }
 
 .lightbox-slider-container .slick-dots li button::before {
@@ -415,8 +415,8 @@
 @media (max-width: 768px) {
   .gallery-section {
     grid-template-columns: 1fr;
-    gap: 8px;
-    margin-bottom: 24px;
+    gap: var(--space-2);
+    margin-bottom: var(--space-5);
   }
 
   .main-image img {
@@ -457,8 +457,8 @@
   }
 
   .main-image::after {
-    font-size: 0.8125rem;
-    padding: 6px 12px;
+    font-size: var(--text-help);
+    padding: 6px var(--space-3);
   }
 }
 
@@ -477,7 +477,7 @@
   }
 
   .thumbnail {
-    border-radius: 8px;
+    border-radius: var(--radius-sm);
   }
 
   .thumbnail img {

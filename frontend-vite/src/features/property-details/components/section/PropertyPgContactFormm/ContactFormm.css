@@ -4,7 +4,7 @@
 
 .cf-root {
   background: var(--color-surface);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   border: 1px solid var(--color-line);
   overflow: hidden;
   width: 100%;
@@ -18,7 +18,7 @@
 
 .cf-header__label {
   font-size: .7rem;
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
   text-transform: uppercase;
   letter-spacing: .08em;
   color: var(--color-ink-muted);
@@ -38,7 +38,7 @@
   background: var(--color-primary);
   color: var(--color-on-dark);
   font-size: .85rem;
-  font-weight: 700;
+  font-weight: var(--weight-bold);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -54,7 +54,7 @@
 
 .cf-developer__name {
   font-size: .9rem;
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
   color: var(--color-ink);
   white-space: nowrap;
   overflow: hidden;
@@ -92,7 +92,7 @@
   align-items: center;
   gap: .3rem;
   font-size: .72rem;
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
   color: var(--color-ink-muted);
   text-transform: uppercase;
   letter-spacing: .05em;
@@ -105,13 +105,13 @@
   width: 100%;
   padding: .6rem .8rem;
   border: 1px solid var(--color-line);
-  border-radius: 8px;
-  font-size: .875rem;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
   color: var(--color-ink);
   background: var(--color-surface-subtle);
   outline: none;
   font-family: inherit;
-  transition: border-color .15s;
+  transition: border-color var(--dur-fast);
 }
 
 .cf-input::placeholder,
@@ -131,18 +131,18 @@
 .cf-phone-row {
   display: flex;
   border: 1px solid var(--color-line);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   overflow: hidden;
   background: var(--color-surface-subtle);
-  transition: border-color .15s;
+  transition: border-color var(--dur-fast);
 }
 
 .cf-phone-row:focus-within { border-color: var(--color-primary); background: var(--color-surface); }
 
 .cf-phone-prefix {
   padding: 0 .7rem;
-  font-size: .875rem;
-  font-weight: 600;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
   color: var(--color-ink);
   border-right: 1px solid var(--color-line);
   background: var(--color-surface-active);
@@ -169,7 +169,7 @@
 .cf-error {
   font-size: .72rem;
   color: var(--color-error-text);
-  font-weight: 500;
+  font-weight: var(--weight-medium);
 }
 
 /* ── Checkboxes ──────────────────────────────────────────────── */
@@ -201,7 +201,7 @@
 
 .cf-loan-link {
   color: var(--color-primary);
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
   text-decoration: none;
 }
 
@@ -214,9 +214,9 @@
   background: var(--color-ink);
   color: var(--color-on-dark);
   border: none;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   font-size: .9rem;
-  font-weight: 700;
+  font-weight: var(--weight-bold);
   cursor: pointer;
   display: flex;
   align-items: center;

@@ -4,7 +4,7 @@
 
 .pd-root {
   background: var(--color-surface);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   border: 1px solid var(--color-border);
   box-shadow: 0 1px 3px rgba(0,0,0,.06), 0 4px 12px rgba(0,0,0,.04);
   margin-bottom: 1.1rem;
@@ -60,7 +60,7 @@
 
 .pd-stat__label {
   font-size: .68rem;
-  font-weight: 700;
+  font-weight: var(--weight-bold);
   text-transform: uppercase;
   letter-spacing: .07em;
   color: var(--color-text-placeholder);
@@ -69,7 +69,7 @@
 
 .pd-stat__value {
   font-size: .92rem;
-  font-weight: 700;
+  font-weight: var(--weight-bold);
   color: var(--color-text-primary);
   white-space: nowrap;
   overflow: hidden;
