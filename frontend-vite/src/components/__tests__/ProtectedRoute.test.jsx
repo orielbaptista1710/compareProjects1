@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { render, screen, cleanup, waitFor } from "@testing-library/react";
+import { render, screen, cleanup, waitFor, act } from "@testing-library/react";
 import { MemoryRouter, useLocation } from "react-router-dom";
 import ProtectedRoute from "../ProtectedRoute";
 import API from "../../api/api";
@@ -105,6 +105,24 @@ describe("ProtectedRoute", () => {
       expect(screen.getByText(/server unreachable/i)).toBeInTheDocument()
     );
     expect(screen.getByTestId("location")).toHaveTextContent("/dashboard");
+  });
+
+  // TODO(fix #F4): a Render cold start holds /api/auth/me for up to ~50s and
+  // the page shows only "Loading...". After a few seconds it should say why.
+  it.fails("explains the wait when the auth check takes longer than a few seconds (cold start)", async () => {
+    vi.useFakeTimers();
+    try {
+      API.get.mockReturnValue(new Promise(() => {}));
+      renderProtectedRoute();
+
+      await act(async () => {
+        vi.advanceTimersByTime(9000);
+      });
+
+      expect(screen.getByText(/waking up/i)).toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("shows a server-unreachable state on a network error with no response at all", async () => {

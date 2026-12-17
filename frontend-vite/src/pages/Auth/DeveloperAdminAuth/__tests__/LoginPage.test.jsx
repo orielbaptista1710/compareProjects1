@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, waitFor, fireEvent } from "@testing-library/react";
+import { render, screen, waitFor, fireEvent, act } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import LoginPage from "../LoginPage";
 import API from "../../../../api/api";
@@ -151,6 +151,50 @@ describe("LoginPage", () => {
     await user.click(toggle);
     expect(password).toHaveAttribute("type", "password");
     expect(API.post).not.toHaveBeenCalled();
+  });
+
+  // TODO(fix #F2): every 403 is shown as "deactivated", but originCheck also
+  // answers 403 {code:'FORBIDDEN'} when REACT_APP_FRONTEND_URL is misconfigured.
+  it.fails("doesn't tell the user their account is deactivated when the 403 is an origin block", async () => {
+    API.post.mockRejectedValue({
+      response: { status: 403, data: { success: false, code: "FORBIDDEN", message: "Request blocked: unknown origin." } },
+    });
+
+    await fillAndSubmit();
+
+    await waitFor(() => expect(screen.getByRole("alert")).toBeInTheDocument());
+    expect(screen.getByRole("alert")).not.toHaveTextContent(/deactivated/i);
+  });
+
+  // TODO(fix #F3): Render answers 502/503 while the service restarts or deploys;
+  // today that shows the generic "Login failed".
+  it.fails.each([502, 503])("a %s (Render restarting) says the server is waking up", async (status) => {
+    API.post.mockRejectedValue({ response: { status, data: {} } });
+
+    await fillAndSubmit();
+
+    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent(/waking up/i));
+  });
+
+  // TODO(fix #F4): cold start can take ~50s; after a few seconds of
+  // "Signing in…" the page should say why.
+  it.fails("explains the wait when sign-in takes longer than a few seconds (cold start)", async () => {
+    vi.useFakeTimers();
+    try {
+      API.post.mockReturnValue(new Promise(() => {}));
+      const { container } = render(<LoginPage />);
+      fireEvent.change(screen.getByPlaceholderText("Enter username"), { target: { name: "username", value: "dev" } });
+      fireEvent.change(screen.getByPlaceholderText("Enter password"), { target: { name: "password", value: "pw" } });
+      fireEvent.submit(container.querySelector("form"));
+
+      await act(async () => {
+        vi.advanceTimersByTime(9000);
+      });
+
+      expect(screen.getByText(/waking up/i)).toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("shows a server-unreachable message when there is no response at all (network error)", async () => {
