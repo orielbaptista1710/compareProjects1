@@ -35,11 +35,6 @@ test("developer signs in, sees their listings, signs out, and the session is gon
 });
 
 test("the developer login page has no WCAG 2.1 A/AA violations", async ({ page }) => {
-  // TODO(fix #F6): known-broken. axe reports label-content-name-mismatch
-  // (serious) on the site-wide disclaimer banner's "OK, Got it" button
-  // (shared/Documents/Disclaimer.jsx:48, aria-label="Dismiss disclaimer").
-  // Remove this line once that's fixed.
-  test.fail();
   await page.goto("/login");
   await expect(page.getByRole("heading", { name: "Developer sign in" })).toBeVisible();
 

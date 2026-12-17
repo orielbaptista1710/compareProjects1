@@ -1,10 +1,14 @@
 name: Tests
 
-# Fast layers only (unit + integration) on every push to any branch.
+# Fast feedback (lint + unit + integration, plus the frontend build) on every
+# branch push, before a PR exists. master and pull requests are covered by
+# ci-cd.yml, so master is skipped here to avoid running everything twice there.
 # E2E (Playwright) is deliberately not here: too slow for every commit.
 # Run it locally with `npm run test:e2e` in frontend-vite/.
 on:
   push:
+    branches-ignore:
+      - master
 
 permissions:
   contents: read
@@ -39,18 +43,29 @@ jobs:
           key: mongod-${{ runner.os }}-${{ hashFiles('backend/package-lock.json') }}
           restore-keys: |
             mongod-${{ runner.os }}-
+      - name: Lint
+        run: npm run lint
       - name: Unit tests
         run: npm run test:unit
       - name: Integration tests
         run: npm run test:integration
 
   frontend:
-    name: Frontend unit
+    name: Frontend lint, unit, build
     runs-on: ubuntu-latest
     timeout-minutes: 20
     defaults:
       run:
         working-directory: frontend-vite
+    # Dummy values: tests and the build only need these to be set.
+    env:
+      VITE_FIREBASE_API_KEY: dummy-api-key-for-ci
+      VITE_FIREBASE_AUTH_DOMAIN: dummy.firebaseapp.com
+      VITE_FIREBASE_PROJECT_ID: dummy-project
+      VITE_FIREBASE_STORAGE_BUCKET: dummy.appspot.com
+      VITE_FIREBASE_MESSAGING_SENDER_ID: "000000000000"
+      VITE_FIREBASE_APP_ID: 1:000000000000:web:dummy
+      VITE_FIREBASE_MEASUREMENT_ID: G-0000000000
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -59,13 +74,9 @@ jobs:
           cache: npm
           cache-dependency-path: frontend-vite/package-lock.json
       - run: npm ci
+      - name: Lint
+        run: npm run lint
       - name: Unit tests
         run: npm run test:unit
-        env:
-          VITE_FIREBASE_API_KEY: dummy-api-key-for-ci
-          VITE_FIREBASE_AUTH_DOMAIN: dummy.firebaseapp.com
-          VITE_FIREBASE_PROJECT_ID: dummy-project
-          VITE_FIREBASE_STORAGE_BUCKET: dummy.appspot.com
-          VITE_FIREBASE_MESSAGING_SENDER_ID: "000000000000"
-          VITE_FIREBASE_APP_ID: 1:000000000000:web:dummy
-          VITE_FIREBASE_MEASUREMENT_ID: G-0000000000
+      - name: Build
+        run: npm run build
