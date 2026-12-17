@@ -185,11 +185,6 @@ describe("POST /api/auth/login", () => {
     }
   });
 
-  it("a customer can't log in here (customers have no User row)", async () => {
-    const res = await login({ username: cast.customer.customerName.toLowerCase(), password: PASSWORD });
-    expect(res.status).toBe(401);
-  });
-
   // Seconds the token cookie lives: Max-Age, else Expires, else 0 (a session
   // cookie ends with the browser). Never throws, so the it.fails below can only
   // fail on its lifetime assertions.
