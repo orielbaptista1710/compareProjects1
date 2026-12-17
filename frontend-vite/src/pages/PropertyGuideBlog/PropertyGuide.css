@@ -50,7 +50,7 @@
   left: 0;
   right: 0;
   padding: var(--space-7);
-  background: linear-gradient(to top, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.6) 50%, transparent 100%);
+  background: linear-gradient(to top, color-mix(in srgb, var(--color-ink) 90%, transparent) 0%, color-mix(in srgb, var(--color-ink) 60%, transparent) 50%, transparent 100%);
   color: white;
 }
 

@@ -10,12 +10,12 @@
   --pp-border:    var(--color-line);
   --pp-bg:        var(--color-bg-page);
   --pp-white:     var(--color-surface);
-  --pp-radius:    12px;
-  --pp-radius-sm: 8px;
-  --pp-navbar-h:  70px;
+  --pp-radius:    var(--radius-md);
+  --pp-radius-sm: var(--radius-sm);
+  --pp-navbar-h:  var(--site-header-height);
   --pp-tab-h:     48px;
   --pp-sidebar-w: 360px;
-  --pp-gap:       1rem;
+  --pp-gap:       var(--space-4);
   --pp-ease:      cubic-bezier(.4,0,.2,1);
 }
 

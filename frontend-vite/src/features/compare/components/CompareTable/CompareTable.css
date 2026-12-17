@@ -158,7 +158,7 @@
   gap: 0.3rem;
   padding: 0.15rem 0.5rem;
   border-radius: var(--radius-full);
-  background: rgba(17, 24, 39, 0.65);
+  background: color-mix(in srgb, var(--color-ink) 65%, transparent);
   color: var(--color-on-dark);
   font-size: var(--text-xs);
 }
@@ -171,7 +171,7 @@
   padding: 0.3rem;
   border: none;
   border-radius: 50%;
-  background: rgba(17, 24, 39, 0.7);
+  background: color-mix(in srgb, var(--color-ink) 70%, transparent);
   color: var(--color-on-dark);
   cursor: pointer;
 }

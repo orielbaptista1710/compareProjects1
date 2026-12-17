@@ -336,7 +336,7 @@
   height: 36px;
   border-radius: 50%;
   background: var(--color-on-dark-line);
-  border: 1.5px solid rgba(255,255,255,.3);
+  border: 1.5px solid color-mix(in srgb, var(--color-on-dark) 30%, transparent);
   color: var(--color-on-dark);
   cursor: pointer;
   display: flex;
@@ -346,7 +346,7 @@
   z-index: 1;
 }
 
-.fp-lightbox__close:hover { background: rgba(255,255,255,.28); }
+.fp-lightbox__close:hover { background: color-mix(in srgb, var(--color-on-dark) 28%, transparent); }
 
 .fp-lightbox__img {
   max-width: 90vw;

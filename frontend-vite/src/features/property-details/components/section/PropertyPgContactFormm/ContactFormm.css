@@ -233,7 +233,7 @@
 .cf-submit__spinner {
   width: 15px;
   height: 15px;
-  border: 2px solid rgba(255,255,255,.3);
+  border: 2px solid color-mix(in srgb, var(--color-on-dark) 30%, transparent);
   border-top-color: var(--color-surface);
   border-radius: 50%;
   animation: cf-spin .7s linear infinite;

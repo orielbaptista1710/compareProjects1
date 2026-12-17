@@ -136,8 +136,8 @@
 
   background: linear-gradient(
     to top,
-    rgba(0, 0, 0, 0.9),
-    rgba(0, 0, 0, 0.4),
+    color-mix(in srgb, var(--color-ink) 90%, transparent),
+    color-mix(in srgb, var(--color-ink) 40%, transparent),
     transparent
   );
 

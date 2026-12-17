@@ -18,8 +18,8 @@
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(ellipse at 20% 50%, rgba(157, 78, 221, 0.25) 0%, transparent 60%),
-    radial-gradient(ellipse at 80% 50%, rgba(110, 47, 213, 0.2) 0%, transparent 60%);
+    radial-gradient(ellipse at 20% 50%, color-mix(in srgb, var(--color-primary) 25%, transparent) 0%, transparent 60%),
+    radial-gradient(ellipse at 80% 50%, color-mix(in srgb, var(--color-primary) 20%, transparent) 0%, transparent 60%);
   pointer-events: none;
 }
 
@@ -31,7 +31,7 @@
 }
 
 .legal-hero-content h1 {
-  font-size: clamp(28px, 5vw, 44px);
+  font-size: clamp(1.75rem, 5vw, 2.75rem);
   font-weight: var(--weight-bold);
   margin: 0 0 var(--space-3);
   letter-spacing: -0.5px;

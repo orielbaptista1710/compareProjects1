@@ -6,12 +6,12 @@
 
 /* shared/Header is fixed and has no spacer, so the page starts below it. */
 .devlogin-page {
-  --devlogin-gutter: 24px;
+  --devlogin-gutter: var(--space-5);
   /* Text, lines and fills on the violet panel and the purple button. */
   --devlogin-on-dark: var(--color-on-dark);
-  --devlogin-on-dark-muted: rgba(255, 255, 255, 0.8);
-  --devlogin-on-dark-line: rgba(255, 255, 255, 0.2);
-  --devlogin-on-dark-fill: rgba(255, 255, 255, 0.1);
+  --devlogin-on-dark-muted: var(--color-on-dark-muted);
+  --devlogin-on-dark-line: var(--color-on-dark-line);
+  --devlogin-on-dark-fill: var(--color-on-dark-fill);
   padding-top: var(--site-header-height);
   background: var(--color-surface);
   color: var(--color-ink);

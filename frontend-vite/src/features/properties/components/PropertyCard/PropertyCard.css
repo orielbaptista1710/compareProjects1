@@ -75,7 +75,7 @@
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  background: rgba(20, 20, 20, 0.5);
+  background: color-mix(in srgb, var(--color-ink) 50%, transparent);
   border: none;
   display: flex;
   align-items: center;
@@ -86,7 +86,7 @@
 
 .pc-icon-btn:hover,
 .pc-icon-btn:focus {
-  background: rgba(20, 20, 20, 0.75);
+  background: color-mix(in srgb, var(--color-ink) 75%, transparent);
   transform: scale(1.08);
   outline: none;
 }
@@ -328,7 +328,7 @@
   height: 30px;
   border-radius: 50%;
   border: none;
-  background: rgba(30, 30, 30, 0.75);
+  background: color-mix(in srgb, var(--color-ink) 75%, transparent);
   color: var(--color-on-dark);
   display: flex;
   align-items: center;
@@ -339,7 +339,7 @@
 
 .pc-config-nav:hover,
 .pc-config-nav:focus-visible {
-  background: rgba(20, 20, 20, 0.9);
+  background: color-mix(in srgb, var(--color-ink) 90%, transparent);
   outline: none;
 }
 

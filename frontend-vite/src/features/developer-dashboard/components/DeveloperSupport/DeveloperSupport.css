@@ -23,12 +23,12 @@
   --ds-border:     var(--color-border);
   --ds-surface:    var(--color-surface-muted);
   --ds-white:      var(--color-surface);
-  --ds-shadow-sm:  0 1px 3px rgba(0,0,0,.07), 0 1px 2px rgba(0,0,0,.04);
-  --ds-shadow-md:  0 4px 16px rgba(0,0,0,.08);
-  --ds-shadow-lg:  0 8px 32px rgba(91,33,182,.12);
-  --ds-radius:     8px;
-  --ds-radius-lg:  14px;
-  --ds-t:          160ms ease;
+  --ds-shadow-sm:  var(--shadow-sm);
+  --ds-shadow-md:  var(--shadow-md);
+  --ds-shadow-lg:  var(--shadow-lg);
+  --ds-radius:     var(--radius-sm);
+  --ds-radius-lg:  var(--radius-md);
+  --ds-t:          var(--dur-fast) ease;
 
   font-family: var(--font-body);
   background: var(--ds-white);
@@ -57,14 +57,14 @@
   content: '';
   position: absolute;
   inset: 0;
-  background-image: radial-gradient(circle, rgba(255,255,255,.08) 1px, transparent 1px);
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--color-on-dark) 8%, transparent) 1px, transparent 1px);
   background-size: 28px 28px;
   pointer-events: none;
 }
 
 
 .ds-hero__title {
-  font-size: clamp(24px, 4vw, 36px);
+  font-size: clamp(1.5rem, 4vw, 2.25rem);
   font-weight: var(--weight-bold);
   color: var(--ds-white);
   line-height: 1.2;
@@ -152,7 +152,7 @@
 }
 
 .ds-section-title {
-  font-size: clamp(20px, 3vw, 26px);
+  font-size: clamp(1.25rem, 3vw, 1.625rem);
   font-weight: var(--weight-bold);
   color: var(--ds-ink);
   letter-spacing: -0.02em;
@@ -323,7 +323,7 @@
 }
 
 .ds-contact-info__heading {
-  font-size: clamp(22px, 3.5vw, 30px);
+  font-size: clamp(1.375rem, 3.5vw, 1.875rem);
   font-weight: 800;
   color: var(--ds-ink);
   line-height: 1.2;
@@ -432,7 +432,7 @@
 }
 
 .ds-input--error:focus {
-  box-shadow: 0 0 0 3px rgba(217,4,41,.08);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent-red) 8%, transparent);
 }
 
 textarea.ds-input {
@@ -482,7 +482,7 @@ textarea.ds-input {
 
 .ds-btn--primary:hover:not(:disabled) {
   background: var(--ds-purple-800);
-  box-shadow: 0 4px 14px rgba(91,33,182,.30);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--color-primary) 30%, transparent);
 }
 
 .ds-btn--ghost {
