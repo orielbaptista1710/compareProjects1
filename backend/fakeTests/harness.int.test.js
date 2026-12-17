@@ -15,6 +15,7 @@ const { default: propertyApp } = await import("./helpers/testApp.js");
 const { default: customerApp } = await import("./helpers/customerRoutesApp.js");
 const { startTestDb, stopTestDb, clearTestDb } = await import("./helpers/db.js");
 const { seedBasics } = await import("./helpers/seed.js");
+const { createCustomer } = await import("./helpers/fixtures.js");
 const { loginAsCustomer, loginAsDeveloper } = await import("./helpers/auth.js");
 
 let cast;
@@ -42,5 +43,18 @@ describe("integration harness", () => {
       .set(loginAsCustomer(cast.customer, verifyIdToken));
 
     expect(res.status).toBe(200);
+  });
+
+  it("two customers can be logged in at once (needed for cross-user ownership tests)", async () => {
+    const other = await createCustomer();
+    const asFirst = loginAsCustomer(cast.customer, verifyIdToken);
+    const asOther = loginAsCustomer(other, verifyIdToken);
+
+    const first = await request(customerApp).get("/api/customers/me").set(asFirst);
+    const second = await request(customerApp).get("/api/customers/me").set(asOther);
+
+    expect(first.status).toBe(200);
+    expect(second.status).toBe(200);
+    expect(first.body._id ?? first.body.customer?._id).not.toBe(second.body._id ?? second.body.customer?._id);
   });
 });

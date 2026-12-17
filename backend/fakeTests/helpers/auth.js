@@ -19,12 +19,24 @@ export const loginAsAdmin = loginAsDeveloper;
 
 // `verifyIdToken` is the vi.fn() the test used in
 //   vi.mock("../config/firebaseAdmin.js", () => ({ default: { auth: () => ({ verifyIdToken }) } }))
-// We make it accept the fake token and report this customer's uid.
+// We make it accept the fake token and report this customer's uid. Each call
+// ADDS a customer: logging in customer A then customer B keeps both tokens
+// valid, which cross-user (ownership) tests need.
+const knownTokens = new WeakMap(); // verifyIdToken mock -> Map(token -> decoded)
+
 export function loginAsCustomer(customer, verifyIdToken, { emailVerified = true } = {}) {
   const token = `test-firebase-token-${customer.firebaseUid}`;
+  let tokens = knownTokens.get(verifyIdToken);
+  if (!tokens) {
+    tokens = new Map();
+    knownTokens.set(verifyIdToken, tokens);
+  }
+  // Re-attached every call so a mockReset() between tests can't unhook the list.
   verifyIdToken.mockImplementation(async (t) => {
-    if (t !== token) throw Object.assign(new Error("bad token"), { code: "auth/argument-error" });
-    return { uid: customer.firebaseUid, email_verified: emailVerified };
+    const decoded = tokens.get(t);
+    if (!decoded) throw Object.assign(new Error("bad token"), { code: "auth/argument-error" });
+    return decoded;
   });
+  tokens.set(token, { uid: customer.firebaseUid, email_verified: emailVerified });
   return { Authorization: `Bearer ${token}` };
 }
