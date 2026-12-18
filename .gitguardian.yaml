@@ -1,0 +1,13 @@
+# GitGuardian secret scanning config.
+# Test files use fake passwords and tokens (e.g. a wrong password to check that
+# login fails), which the scanner reports as leaks. Skip test folders only;
+# app code, config and env files are still scanned.
+# Never put a real key in a test file: these paths are not checked.
+version: 2
+secret:
+  ignored_paths:
+    - "**/__tests__/**"
+    - "**/*.test.js"
+    - "**/*.test.jsx"
+    - "frontend-vite/e2e/**"
+    - "backend/fakeTests/**"
