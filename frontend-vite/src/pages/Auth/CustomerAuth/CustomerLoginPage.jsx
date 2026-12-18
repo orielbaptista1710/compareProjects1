@@ -1,6 +1,6 @@
 //frontend/src/pages/Auth/CustomerAuth/CustomerLoginPage.js
 import { useState, useContext } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { Eye, EyeOff } from "lucide-react";
 import API from "../../../api/api";
 import { AuthContext } from "../../../contexts/AuthContext";
@@ -25,6 +25,9 @@ const FIREBASE_ERRORS = {
   "auth/network-request-failed":  "Network error. Check your connection and try again.",
 };
 
+// firebase-login's 404 code (API_CONTRACT.md): Firebase account, no profile.
+const PROFILE_NOT_FOUND = "PROFILE_NOT_FOUND";
+
 // isAgent: the /agent-login variant — same Firebase login (agents are customer
 // accounts with an approved agent application); only the wording and the
 // signup link differ.
@@ -40,6 +43,8 @@ const CustomerLoginPage = ({ isAgent = false }) => {
   const [resetLoading, setResetLoading] = useState(false);
 
   const navigate = useNavigate();
+  // Finish signup sends people here when their Firebase session is gone.
+  const finishSignup = useLocation().state?.finishSignup === true;
   // Optional: the page is also rendered without the provider in tests.
   const auth = useContext(AuthContext);
 
@@ -79,6 +84,14 @@ const CustomerLoginPage = ({ isAgent = false }) => {
   } catch (err) {
     // Code/status only: the axios error's config holds the Firebase ID token.
     console.error("Login error:", err.code || err.response?.status || err.message);
+
+    // The Firebase account exists but signup never created the profile: stay
+    // signed in and finish it. Signing out here looped them back to signup,
+    // which fails with "email already in use".
+    if (err.response?.status === 404 && err.response.data?.code === PROFILE_NOT_FOUND) {
+      navigate(`${isAgent ? "/agent-signup" : "/customer-signup"}?finish=1`);
+      return;
+    }
 
     // Firebase accepted the password but our backend refused (e.g. account
     // suspended): show its reason and don't leave them half signed in.
@@ -146,6 +159,10 @@ const CustomerLoginPage = ({ isAgent = false }) => {
               Log in
             </button>
           </nav>
+
+          {finishSignup && (
+            <p className="cauth-hint" role="status">Log in to finish signing up.</p>
+          )}
 
           <form onSubmit={handleSubmit} className="cauth-form" noValidate>
 

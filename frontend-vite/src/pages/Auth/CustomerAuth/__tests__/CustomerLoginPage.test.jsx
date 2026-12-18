@@ -1,6 +1,7 @@
 // Customer/agent login (/customer-login, /agent-login). The flow is:
-// Firebase sign-in → backend firebase-login (creates the Mongo record if
-// missing, refuses suspended accounts) → refreshUser() → /customer-profile.
+// Firebase sign-in → backend firebase-login (never creates a profile: 404
+// PROFILE_NOT_FOUND sends the user to finish signup; refuses suspended
+// accounts) → refreshUser() → /customer-profile.
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, waitFor, fireEvent } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -11,9 +12,11 @@ import API from "../../../../api/api";
 import { signInWithEmailAndPassword, sendPasswordResetEmail, signOut } from "firebase/auth";
 
 const mockNavigate = vi.fn();
+let mockLocationState = null;
 
 vi.mock("react-router-dom", () => ({
   useNavigate: () => mockNavigate,
+  useLocation: () => ({ state: mockLocationState }),
 }));
 
 vi.mock("../../../../api/api", () => ({
@@ -60,6 +63,7 @@ async function fillAndSubmit({ email = "asha@example.com", password = "Passw0rd!
 
 beforeEach(() => {
   vi.clearAllMocks();
+  mockLocationState = null;
   refreshUser = vi.fn().mockResolvedValue(undefined);
   signInWithEmailAndPassword.mockResolvedValue(credential);
   API.post.mockResolvedValue({ data: { customer: {} } });
@@ -120,6 +124,47 @@ describe("CustomerLoginPage", () => {
     expect(signOut).toHaveBeenCalled();
     expect(refreshUser).not.toHaveBeenCalled();
     expect(mockNavigate).not.toHaveBeenCalled();
+  });
+
+  describe("Firebase account with no profile (404 PROFILE_NOT_FOUND)", () => {
+    const profileNotFound = {
+      response: {
+        status: 404,
+        data: { code: "PROFILE_NOT_FOUND", message: "We could not find your profile. Please finish signing up." },
+      },
+    };
+
+    it.each([
+      [{}, "/customer-signup?finish=1"],
+      [{ isAgent: true }, "/agent-signup?finish=1"],
+    ])("with props %o: stays signed in and opens finish signup (%s)", async (props, path) => {
+      // Signing out here caused a loop: signup then said "email already in use".
+      API.post.mockRejectedValue(profileNotFound);
+      vi.spyOn(console, "error").mockImplementation(() => {});
+
+      await fillAndSubmit({ props });
+
+      await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith(path));
+      expect(signOut).not.toHaveBeenCalled();
+      expect(refreshUser).not.toHaveBeenCalled();
+    });
+
+    it("a 404 without that code is still a refusal: signs out and shows the message", async () => {
+      API.post.mockRejectedValue({ response: { status: 404, data: { message: "Not found" } } });
+      vi.spyOn(console, "error").mockImplementation(() => {});
+
+      await fillAndSubmit();
+
+      await waitFor(() => expect(screen.getByText("Not found")).toBeInTheDocument());
+      expect(signOut).toHaveBeenCalled();
+      expect(mockNavigate).not.toHaveBeenCalled();
+    });
+
+    it("says why when finish signup sent them back here (Firebase session gone)", () => {
+      mockLocationState = { finishSignup: true };
+      renderPage();
+      expect(screen.getByRole("status")).toHaveTextContent("Log in to finish signing up.");
+    });
   });
 
   it("shows a generic message (not server internals) when the backend errors", async () => {

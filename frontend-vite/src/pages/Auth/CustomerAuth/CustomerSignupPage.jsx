@@ -1,5 +1,5 @@
 import { useState, useMemo, useContext } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams, Navigate } from "react-router-dom";
 import API from "../../../api/api";
 import { AuthContext } from "../../../contexts/AuthContext";
 import "./authStyles/auth-form.css";
@@ -8,7 +8,7 @@ import "./authStyles/auth-responsive.css";
 
 import AuthMarketingPanel from "./AuthMarketingPanel";
 
-import { createUserWithEmailAndPassword, sendEmailVerification } from "firebase/auth";
+import { createUserWithEmailAndPassword, sendEmailVerification, signOut } from "firebase/auth";
 import { CustomerAuth } from "../../../config/firebase";
 import toast from "react-hot-toast";
 
@@ -26,6 +26,11 @@ const FIREBASE_ERRORS = {
 // isAgent: the /agent-signup variant. Same Firebase account as a customer
 // (agents browse with it too), plus an agent application that an admin
 // approves before the agent can post as 'agent'.
+//
+// ?finish=1 (finish mode): login answered PROFILE_NOT_FOUND — the Firebase
+// account exists but signup was cut off before the profile was created. Only
+// the profile is created, with the signed-in user's token: no new Firebase
+// account, no password. Owner or agent can still be chosen here.
 const CustomerSignupPage = ({ isAgent = false }) => {
   const [form, setForm] = useState({
     customerName:     "",
@@ -50,6 +55,13 @@ const CustomerSignupPage = ({ isAgent = false }) => {
   const navigate = useNavigate();
   // Optional: the page is also rendered without the provider in tests.
   const auth = useContext(AuthContext);
+  const [searchParams] = useSearchParams();
+  const finishing = searchParams.get("finish") === "1";
+  // AuthProvider renders pages only after Firebase restored the session, so
+  // this is already set after a refresh.
+  const firebaseUser = finishing ? CustomerAuth.currentUser : null;
+  const loginPath = isAgent ? "/agent-login" : "/customer-login";
+  const finishSuffix = finishing ? "?finish=1" : "";
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -81,13 +93,13 @@ const CustomerSignupPage = ({ isAgent = false }) => {
     const errs = {};
     if (form.customerName.trim().length < 2)
       errs.customerName = "At least 2 characters";
-    if (!/\S+@\S+\.\S+/.test(form.customerEmail))
+    if (!finishing && !/\S+@\S+\.\S+/.test(form.customerEmail))
       errs.customerEmail = "Enter a valid email";
     if (!/^\d{10}$/.test(form.customerPhone))
       errs.customerPhone = "Enter 10-digit number";
-    if (strength.score < 3)
+    if (!finishing && strength.score < 3)
       errs.customerPassword = "Password too weak";
-    if (form.customerPassword !== form.confirmPassword)
+    if (!finishing && form.customerPassword !== form.confirmPassword)
       errs.confirmPassword = "Passwords don't match";
     if (isAgent && form.agencyName.trim().length < 2)
       errs.agencyName = "Enter your agency name";
@@ -108,13 +120,26 @@ const CustomerSignupPage = ({ isAgent = false }) => {
     setSubmitting(true);
     setError({});
 
+    // Only an account made here is ever deleted; finish mode reuses the
+    // signed-in one and never deletes it.
     let createdUser = null;
     try {
-      const userCredential = await createUserWithEmailAndPassword(
-        CustomerAuth, form.customerEmail, form.customerPassword
-      );
-      createdUser = userCredential.user;
-      const idToken = await userCredential.user.getIdToken();
+      let accountUser;
+      if (finishing) {
+        accountUser = CustomerAuth.currentUser;
+        if (!accountUser) {
+          // Signed out (e.g. in another tab) while filling the form.
+          navigate(loginPath, { replace: true, state: { finishSignup: true } });
+          return;
+        }
+      } else {
+        const userCredential = await createUserWithEmailAndPassword(
+          CustomerAuth, form.customerEmail, form.customerPassword
+        );
+        createdUser = userCredential.user;
+        accountUser = createdUser;
+      }
+      const idToken = await accountUser.getIdToken();
       // Agent status can only be set here, as the account is created — the
       // backend never turns an existing customer account into an agent.
       await API.post("/api/customers/firebase-signup", {
@@ -139,12 +164,15 @@ const CustomerSignupPage = ({ isAgent = false }) => {
       // emailed a verification link for an account that no longer exists.
       // Deliberately non-blocking: a failure here (network blip, Firebase
       // rate limit) shouldn't stop the user from reaching their new account —
-      // they can resend it later from the Profile tab.
-      try {
-        await sendEmailVerification(userCredential.user);
-        toast.success("Verification email sent — check your inbox!");
-      } catch (verificationErr) {
-        console.error("Failed to send verification email:", verificationErr);
+      // they can resend it later from the Profile tab. Skipped when finishing
+      // an account whose email is already verified.
+      if (!accountUser.emailVerified) {
+        try {
+          await sendEmailVerification(accountUser);
+          toast.success("Verification email sent — check your inbox!");
+        } catch (verificationErr) {
+          console.error("Failed to send verification email:", verificationErr?.code);
+        }
       }
 
       // Load the just-created profile (and agent status) before the profile
@@ -152,9 +180,10 @@ const CustomerSignupPage = ({ isAgent = false }) => {
       await auth?.refreshUser?.();
       navigate("/customer-profile");
     } catch (err) {
+      // A 5xx message is never meant for users (API_CONTRACT.md).
       const message =
         FIREBASE_ERRORS[err.code] ||
-        err.response?.data?.message ||
+        (err.response?.status < 500 && err.response.data?.message) ||
         "Signup failed. Please try again.";
       setError({ global: message });
 
@@ -163,12 +192,26 @@ const CustomerSignupPage = ({ isAgent = false }) => {
       // would block a retry ("email already in use") and a later login would
       // make it a plain customer that can never become an agent.
       if (err.response && createdUser) {
-        try { await createdUser.delete(); } catch (e) { console.error(e); }
+        try { await createdUser.delete(); } catch (e) { console.error(e?.code); }
       }
     } finally {
       setSubmitting(false);
     }
   };
+
+  const handleSignOut = async () => {
+    try { await signOut(CustomerAuth); } catch { /* already signed out */ }
+    navigate(isAgent ? "/agent-signup" : "/customer-signup");
+  };
+
+  if (finishing && !firebaseUser) {
+    // Refresh after the Firebase session ended: logging in again leads back here.
+    return <Navigate to={loginPath} replace state={{ finishSignup: true }} />;
+  }
+  if (finishing && auth?.currentUser) {
+    // Profile already exists: don't overwrite it (or 409 an agent).
+    return <Navigate to="/customer-profile" replace />;
+  }
 
   return (
     <div className="cauth-page">
@@ -177,9 +220,12 @@ const CustomerSignupPage = ({ isAgent = false }) => {
       <main className="cauth-main">
         <div className="cauth-card">
           <h1 className="cauth-title">
-            {isAgent ? "Sign up as an agent" : "Sign up as an owner"}
+            {finishing
+              ? "Finish signing up"
+              : isAgent ? "Sign up as an agent" : "Sign up as an owner"}
           </h1>
           <p className="cauth-subtitle">
+            {finishing && "Your login works, but your profile wasn't set up. Add your details to finish. "}
             {isAgent
               ? "Sign up as a real estate agent. Our team verifies your RERA registration before you can post listings as an agent."
               : "Browse, compare and save properties, and list your own whenever you're ready."}
@@ -204,7 +250,7 @@ const CustomerSignupPage = ({ isAgent = false }) => {
               type="button"
               className={`cauth-toggle-btn ${!isAgent ? "is-active" : ""}`}
               aria-pressed={!isAgent}
-              onClick={() => navigate("/customer-signup")}
+              onClick={() => navigate(`/customer-signup${finishSuffix}`)}
             >
               Owner
             </button>
@@ -212,7 +258,7 @@ const CustomerSignupPage = ({ isAgent = false }) => {
               type="button"
               className={`cauth-toggle-btn ${isAgent ? "is-active" : ""}`}
               aria-pressed={isAgent}
-              onClick={() => navigate("/agent-signup")}
+              onClick={() => navigate(`/agent-signup${finishSuffix}`)}
             >
               Agent
             </button>
@@ -239,8 +285,9 @@ const CustomerSignupPage = ({ isAgent = false }) => {
                 className="cauth-input"
                 name="customerEmail" id="customerEmail" type="email"
                 placeholder="Your email"
-                value={form.customerEmail}
+                value={finishing ? (firebaseUser.email ?? "") : form.customerEmail}
                 onChange={handleChange}
+                readOnly={finishing}
                 autoComplete="email"
               />
               {error.customerEmail && <p className="cauth-error">{error.customerEmail}</p>}
@@ -296,6 +343,8 @@ const CustomerSignupPage = ({ isAgent = false }) => {
               </>
             )}
 
+            {/* Finish mode: the Firebase login (and its password) already exists. */}
+            {!finishing && (<>
             <div className="cauth-field">
               <label htmlFor="customerPassword">Password</label>
               <div className="cauth-password">
@@ -373,6 +422,7 @@ const CustomerSignupPage = ({ isAgent = false }) => {
                 </p>
               )}
             </div>
+            </>)}
 
             <div className="cauth-confirm">
               <input
@@ -408,13 +458,22 @@ const CustomerSignupPage = ({ isAgent = false }) => {
             {error.global && <p className="cauth-error cauth-error--global" role="alert">{error.global}</p>}
 
             <button type="submit" className="cauth-submit" disabled={submitting}>
-              {submitting ? "Creating account..." : "Sign up"}
+              {submitting
+                ? (finishing ? "Saving..." : "Creating account...")
+                : (finishing ? "Finish signup" : "Sign up")}
             </button>
 
-            <p className="cauth-switch">
-              Already have an account?{" "}
-              <button type="button" onClick={() => navigate(isAgent ? "/agent-login" : "/customer-login")}>Login</button>
-            </p>
+            {finishing ? (
+              <p className="cauth-switch">
+                Not you?{" "}
+                <button type="button" onClick={handleSignOut}>Sign out</button>
+              </p>
+            ) : (
+              <p className="cauth-switch">
+                Already have an account?{" "}
+                <button type="button" onClick={() => navigate(loginPath)}>Login</button>
+              </p>
+            )}
 
           </form>
         </div>
