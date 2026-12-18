@@ -164,10 +164,12 @@ role: {
 **Backend** (`backend/`)
 - Runner: Vitest. `backend/package.json:7` `"test": "vitest run"`. No vitest config file; default include picks up `*.test.js`.
 - Lint: ESLint (`backend/eslint.config.js`, `npm run lint`).
-- Files: `backend/fakeTests/*.test.js` (42 files). The folder name is `fakeTests` but the tests use real modules with an in-memory Mongo (`fakeTests/helpers/db.js:3, 8`, `mongodb-memory-server`).
+- Files: `backend/fakeTests/*.test.js` (48 files, incl. `*.int.test.js`). The folder name is `fakeTests` but the tests use real modules with an in-memory Mongo (`fakeTests/helpers/db.js:3, 8`, `mongodb-memory-server`).
 - Helper Express apps: `fakeTests/helpers/testApp.js`, `roleSystemApp.js`, `customerRoutesApp.js`, `customerActivityApp.js`.
 - Coverage by area:
-  - Developer/admin auth: `auth.test.js`, `adminAuth.test.js`, `loginHardening.test.js`, `authRateLimit.test.js`, `propertyDeveloperAuth.test.js`
+  - Developer/admin auth: `auth.test.js`, `adminAuth.test.js`, `loginHardening.test.js`, `authRateLimit.test.js`, `propertyDeveloperAuth.test.js`, `developerAuth.int.test.js`, `ownerFilter.test.js`
+  - Customer auth: `customerAuth.int.test.js`, `customerAuthRateLimit.int.test.js`, `customerSignupValidator.test.js`
+  - Harness self-check: `harness.int.test.js`
   - Listings: `listingRules.test.js`, `listingSubmission.test.js`, `listingEditGuards.test.js`, `listingType.test.js`, `listingMedia.test.js`, `customerListings.test.js`, `propertyInputRules.test.js`, `propertyPublicFields.test.js`, `reviewVersion.test.js`
   - Admin: `adminApproval.test.js`, `adminReviewQueue.test.js`
   - Customers: `customerEnquiries.test.js`, `customerProfileFields.test.js`, `customerRateLimit.test.js`, `customerActivityHeart.test.js`, `customerActivityCompare.test.js`, `agentApplication.test.js`
@@ -177,7 +179,7 @@ role: {
 
 **Frontend** (`frontend-vite/`)
 - Runner: Vitest with jsdom (`frontend-vite/vite.config.js:35–38`), setup at `src/test/setup.js`.
-- 108 test files under `src/` (`*.test.*` and `__tests__/`).
+- 114 test files under `src/` (`*.test.*` and `__tests__/`).
 - Auth and guards: `src/contexts/__tests__/AuthContext.test.jsx`, `src/components/__tests__/ProtectedRoute.test.jsx`, `src/components/__tests__/ProtectedCustomerRoute.test.jsx`, `src/api/api.test.js`, `src/constants/__tests__/roles.test.js`.
 - Admin: `src/features/admin/**/__tests__/*` (AdminListings, RejectListingDialog, AgentApplications, etc.).
 - Customer dashboard: `src/features/customer-dashboard/**/__tests__/*`.
@@ -186,7 +188,9 @@ role: {
 
 **CI:** `.github/workflows/ci-cd.yml` (per CLAUDE.md, lint → test → build for both apps).
 
-**E2E:** MISSING. No Playwright or Cypress config or `*.e2e.*` files found.
+**E2E:** Playwright, `frontend-vite/playwright.config.js`, specs in `frontend-vite/e2e/*.e2e.js`; run with `npm run test:e2e`. Projects by file name: `*.setup.e2e.js` (developer login setup), `*.public.e2e.js` (no login), `*.developer.e2e.js` (logged-in developer). Target is `E2E_BASE_URL`, or a local dev server started by the config. `@axe-core/playwright` is installed for accessibility checks.
+- Specs: `home.public`, `customerAuth.public`, `developerAuth.public`, `developer.setup`, `dashboard.developer`.
+- **Not run in CI**: `ci-cd.yml` has no E2E step. Run them locally before a release.
 
 ---
 
@@ -201,4 +205,4 @@ role: {
 7. **Locations and news.** `routes/locationRoutes.js:10` and `routes/newsRoutes.js:8` call services I did not read in full (external calls, caching). Do you want them traced?
 8. **Admin list endpoints.** The "tables touched" for the admin GET routes are from the route names and service file names. I did not read every admin controller line by line.
 9. **Test folder name.** Backend tests live in `backend/fakeTests/` but use real code and an in-memory Mongo. Rename, or leave as is?
-10. **E2E.** No e2e runner exists. Do you want one planned, and against which environment?
+10. **E2E.** Answered: Playwright is set up (see Existing tests). Open: it is not in CI.
