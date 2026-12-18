@@ -214,4 +214,39 @@ describe("CustomerLoginPage", () => {
       expect(mockNavigate).toHaveBeenCalledWith("/customer-signup");
     });
   });
+
+  // KNOWN-BROKEN (risk #7, decision 2): "no account" and "wrong password" must
+  // look the same, or the page tells anyone which emails are registered (if
+  // Firebase email-enumeration protection is off). Remove `.fails` once fixed.
+  describe("login errors don't reveal whether an email is registered", () => {
+    it.fails("KNOWN-BROKEN: auth/user-not-found shows the generic message", async () => {
+      signInWithEmailAndPassword.mockRejectedValue({ code: "auth/user-not-found" });
+      vi.spyOn(console, "error").mockImplementation(() => {});
+      await fillAndSubmit({ email: "nobody@example.com" });
+      await waitFor(() => expect(screen.getByText("Invalid email or password.")).toBeInTheDocument());
+    });
+
+    it.fails("KNOWN-BROKEN: auth/wrong-password shows the generic message", async () => {
+      signInWithEmailAndPassword.mockRejectedValue({ code: "auth/wrong-password" });
+      vi.spyOn(console, "error").mockImplementation(() => {});
+      await fillAndSubmit({ password: "wrong-password" });
+      await waitFor(() => expect(screen.getByText("Invalid email or password.")).toBeInTheDocument());
+    });
+  });
+
+  // Uses the agreed contract shape { message }. The server does NOT send it yet:
+  // rateLimiters.js sends { error }, so today the user sees the generic message.
+  // That server bug is the KNOWN-BROKEN test in
+  // backend/fakeTests/customerAuthRateLimit.int.test.js. This test passing does
+  // not mean 429 works end to end.
+  it("shows the server's rate-limit message on 429 (contract: every 4xx carries `message`)", async () => {
+    API.post.mockRejectedValue({
+      response: { status: 429, data: { message: "Too many auth attempts — please wait before trying again." } },
+    });
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    await fillAndSubmit();
+    await waitFor(() =>
+      expect(screen.getByText("Too many auth attempts — please wait before trying again.")).toBeInTheDocument()
+    );
+  });
 });
