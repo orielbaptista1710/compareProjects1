@@ -86,7 +86,8 @@ export function AuthProvider({ children }) {
             return;
           }
 
-          console.error("AuthContext /me error:", error);
+          // Status/code only: the axios error's config holds the Firebase ID token.
+          console.error("AuthContext /me error:", error.response?.status || error.code || error.message);
 
           setCurrentUser(null);
           setProfileError(true);
@@ -186,7 +187,7 @@ export function AuthProvider({ children }) {
         return;
       }
 
-      console.error("refreshUser error:", error);
+      console.error("refreshUser error:", error.response?.status || error.code || error.message);
       // The profile we already had is kept. profileError only matters to the
       // page when there is no profile (currentUser is null).
       setProfileError(true);
