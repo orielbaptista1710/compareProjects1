@@ -217,7 +217,9 @@ export const customerAuthLimiter = rateLimit({
   ...sharedOptions,
   windowMs: 15 * 60_000,
   max: 30,
-  message: { error: 'Too many auth attempts — please wait before trying again.' },
+  // `message`, not `error`: the customer login/signup pages show data.message
+  // (API_CONTRACT.md: every error carries `message`).
+  message: { message: 'Too many auth attempts — please wait before trying again.' },
 });
 
 // ---------------------------------------------------------------------------

@@ -7,10 +7,6 @@
 //
 // Firebase is the only fake. The mock behaves like firebase-admin's verifyIdToken:
 // unknown or non-string tokens throw an `auth/...` error, and checkRevoked is honoured.
-//
-// Tests marked `it.fails` are KNOWN-BROKEN: they describe the agreed behaviour
-// (memory: customer-auth-decisions, 2026-12-17) and pass once the fix lands.
-// When a fix lands, vitest reports that `.fails` test as failing: remove `.fails` then.
 import { describe, it, expect, beforeAll, afterAll, afterEach, vi } from "vitest";
 import request from "supertest";
 import crypto from "node:crypto";
@@ -225,10 +221,9 @@ describe("POST /api/customers/firebase-signup", () => {
     });
   });
 
-  // KNOWN-BROKEN (risk #3, decision 1): phone is unverified, so it must not be
-  // unique yet. Today the second signup gets 400 "Phone number is already
-  // registered." — that blocks the real owner and confirms the number exists.
-  it.fails("KNOWN-BROKEN: a second customer can sign up with a phone another account already used", async () => {
+  // Phone is unverified, so it must not be unique yet (decision 1): a unique
+  // phone would block the real owner and confirm the number exists.
+  it("a second customer can sign up with a phone another account already used", async () => {
     await createCustomer({ customerPhone: "+919800000099" });
     const u = firebaseUser();
     const res = await signup({ token: u.token, customerName: "Real Owner", customerPhone: "+919800000099" });
@@ -236,13 +231,29 @@ describe("POST /api/customers/firebase-signup", () => {
     expect(JSON.stringify(res.body)).not.toMatch(/already registered/i);
   });
 
-  // KNOWN-BROKEN (risk #6, decision 4): returns the raw document today
-  // (firebaseUid, heartProperties, agent.reviewedBy, __v …).
-  it.fails("KNOWN-BROKEN: returns the same customer shape as GET /me", async () => {
+  it("returns the same customer shape as GET /me, empty agent fields as null", async () => {
     const u = firebaseUser();
     const res = await signup({ token: u.token, customerName: "Asha" });
     expect(res.status).toBe(200);
     expectMeShape(res.body.customer);
+    expect(res.body.customer.agent).toEqual({
+      status: "none", agencyName: null, reraAgentId: null, rejectionReason: null,
+    });
+  });
+
+  it("a duplicate-key clash says 'That account already exists.' and never names the field", async () => {
+    await createCustomer({ customerEmail: "taken@example.com" });
+    const u = firebaseUser({ email: "taken@example.com" });
+    const res = await signup({ token: u.token, customerName: "Asha" });
+    expect(res.status).toBe(400);
+    expect(res.body).toEqual({ message: "That account already exists." });
+  });
+
+  it("indexes: firebaseUid unique (declared once), no index on customerPhone", async () => {
+    expect(Customer.schema.path("firebaseUid").options.index).toBeUndefined();
+    const indexes = await Customer.listIndexes();
+    expect(indexes.find((i) => i.key.firebaseUid)?.unique).toBe(true);
+    expect(indexes.some((i) => i.key.customerPhone)).toBe(false);
   });
 });
 
@@ -289,11 +300,9 @@ describe("POST /api/customers/firebase-login", () => {
     expect(res.body).toEqual({ message: "Your account has been suspended. Contact support." });
   });
 
-  // KNOWN-BROKEN (risk #2, decision 5): login silently creates a plain customer
-  // for a Firebase account with no profile, so a dropped agent signup can never
-  // become an agent. Agreed: don't create; send them back to finish signup.
-  // Proposed contract: 404 { code: 'PROFILE_NOT_FOUND', message }.
-  it.fails("KNOWN-BROKEN: does not create a profile for a Firebase account that never finished signup", async () => {
+  // Login never creates a profile (decision 5): a dropped agent signup must
+  // still be able to finish as an agent. 404 { code: 'PROFILE_NOT_FOUND', message }.
+  it("does not create a profile for a Firebase account that never finished signup", async () => {
     const u = firebaseUser();
     const res = await login({ token: u.token });
     expect(res.status).toBe(404);
@@ -302,17 +311,26 @@ describe("POST /api/customers/firebase-login", () => {
     expect(await Customer.countDocuments()).toBe(0);
   });
 
-  // KNOWN-BROKEN (risk #4): today a Firebase account whose email gives a
-  // one-letter fallback name ('a@x.com' -> 'a', model minlength 2) gets a 500
-  // on every login. Covered by the same fix: login never creates a record.
-  it.fails("KNOWN-BROKEN: a short-email Firebase account without a profile gets a 4xx, never a 500", async () => {
+  it("an agent whose signup was cut off can still finish /agent-signup after login says 404", async () => {
+    const u = firebaseUser();
+    expect((await login({ token: u.token })).status).toBe(404);
+    const res = await signup({
+      token: u.token, customerName: "Ravi Agent",
+      agentApplication: { agencyName: "Prime Realty", reraAgentId: "A51800012345" },
+    });
+    expect(res.status).toBe(200);
+    expect(res.body.customer.agent.status).toBe("pending");
+  });
+
+  // A one-letter email ('a@x.com') used to give a fallback name shorter than
+  // the model's minlength, so login 500'd. Login no longer creates a record.
+  it("a short-email Firebase account without a profile gets a 4xx, never a 500", async () => {
     const u = firebaseUser({ email: "a@x.com" });
     const res = await login({ token: u.token });
     expect(res.status).toBeLessThan(500);
   });
 
-  // KNOWN-BROKEN (risk #6, decision 4)
-  it.fails("KNOWN-BROKEN: returns the same customer shape as GET /me", async () => {
+  it("returns the same customer shape as GET /me", async () => {
     const existing = await createCustomer();
     firebaseUser({ uid: existing.firebaseUid });
     const res = await login({ token: `fb-token-${existing.firebaseUid}` });
@@ -346,6 +364,18 @@ describe("GET /api/customers/me", () => {
 
   it("no Authorization header -> 401 { message: 'No token' }", async () => {
     const res = await me();
+    expect(res.status).toBe(401);
+    expect(res.body).toEqual({ message: "No token" });
+  });
+
+  it.each([
+    ["a non-Bearer scheme", (t) => `Token ${t}`],
+    ["a bare token", (t) => t],
+    ["lowercase bearer", (t) => `bearer ${t}`],
+  ])("only 'Bearer <token>' is accepted: %s -> 401 'No token'", async (_label, header) => {
+    const c = await createCustomer();
+    const { token } = firebaseUser({ uid: c.firebaseUid });
+    const res = await me({ Authorization: header(token) });
     expect(res.status).toBe(401);
     expect(res.body).toEqual({ message: "No token" });
   });

@@ -37,15 +37,16 @@ afterEach(async () => {
   await clearTestDb();
 });
 
-function tokenFor(uid) {
+function tokenFor(uid, claims = {}) {
   verifyIdToken.mockImplementation(async (t) => {
     if (t !== `token-for-${uid}`) throw new Error("bad token");
-    return { uid };
+    return { uid, ...claims };
   });
   return `token-for-${uid}`;
 }
 
 const PHONE = "+919876543210";
+const EMAIL = "asha.taken@example.com";
 
 describe("safeErrorMeta", () => {
   it("keeps only field names for a duplicate-key error", () => {
@@ -77,9 +78,10 @@ describe("safeErrorMeta", () => {
 });
 
 describe("customer routes logging", () => {
-  it("a duplicate phone at signup is logged by field name, never the number", async () => {
-    await createCustomer({ customerPhone: PHONE });
-    const token = tokenFor("new-uid");
+  // Email is the customer field that can still clash (phone isn't unique).
+  it("a duplicate email at signup is logged by field name, never the address", async () => {
+    await createCustomer({ customerEmail: EMAIL });
+    const token = tokenFor("new-uid", { email: EMAIL });
     const logged = vi.spyOn(logger, "error").mockImplementation(() => {});
 
     const res = await request(customerApp)
@@ -87,9 +89,10 @@ describe("customer routes logging", () => {
       .send({ token, customerName: "Asha", customerPhone: PHONE });
 
     expect(res.status).toBe(400);
-    expect(res.body.message).toBe("Phone number is already registered.");
+    expect(res.body.message).toBe("That account already exists.");
     const logLine = JSON.stringify(logged.mock.calls);
-    expect(logLine).toContain("customerPhone");
+    expect(logLine).toContain("customerEmail");
+    expect(logLine).not.toContain(EMAIL);
     expect(logLine).not.toContain("9876543210");
   });
 

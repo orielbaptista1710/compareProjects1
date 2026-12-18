@@ -8,7 +8,6 @@ const customerSchema = new mongoose.Schema({
     type: String,
     required: true,
     unique: true,
-    index: true,
   },
   customerName: {
     type: String,
@@ -26,10 +25,10 @@ const customerSchema = new mongoose.Schema({
       message: 'Invalid email address',
     },
   },
-  customerPhone: { 
+  // Not unique: the number is never verified, so a unique index would let
+  // anyone block the real owner's signup. Revisit when phone OTP lands.
+  customerPhone: {
     type: String,
-    unique: true,
-    sparse: true,          // ← allows multiple null values
     validate: {
       validator: (v) => !v || validator.isMobilePhone(v, 'any'),
       message: 'Invalid phone number',
