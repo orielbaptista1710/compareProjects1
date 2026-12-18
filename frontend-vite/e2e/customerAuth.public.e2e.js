@@ -13,6 +13,7 @@
 //    when E2E_BASE_URL points at staging or production.
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import { randomUUID } from "node:crypto";
 
 // Real Firebase Auth hosts. The emulator serves the same paths from localhost,
 // so matching on the hostname blocks only the real service.
@@ -58,7 +59,8 @@ test.describe("critical path (Firebase emulator)", () => {
   test("a new customer signs up, lands on their profile, and can log in again", async ({ page, browser }) => {
     const id = Date.now();
     const email = `e2e-customer-${id}@example.com`;
-    const password = "E2e-Passw0rd!";
+    // Random per run: a throwaway emulator account, so nothing fixed lives in the code.
+    const password = `E2e-${randomUUID()}`;
     const name = `E2E Customer ${id}`;
     const blocked = await blockRealFirebase(page.context());
 
