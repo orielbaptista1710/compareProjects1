@@ -61,6 +61,10 @@ const CustomerSignupPage = ({ isAgent = false }) => {
   // this is already set after a refresh.
   const firebaseUser = finishing ? CustomerAuth.currentUser : null;
   const loginPath = isAgent ? "/agent-login" : "/customer-login";
+  const signupPath = isAgent ? "/agent-signup" : "/customer-signup";
+  // "Not you? Sign out" was used: no session now means "start a normal signup",
+  // not "log in to finish".
+  const [signedOut, setSignedOut] = useState(false);
   const finishSuffix = finishing ? "?finish=1" : "";
 
   const handleChange = (e) => {
@@ -200,11 +204,15 @@ const CustomerSignupPage = ({ isAgent = false }) => {
   };
 
   const handleSignOut = async () => {
+    // Set first: signing out re-renders this page with no session while the
+    // URL still says ?finish=1.
+    setSignedOut(true);
     try { await signOut(CustomerAuth); } catch { /* already signed out */ }
-    navigate(isAgent ? "/agent-signup" : "/customer-signup");
+    navigate(signupPath);
   };
 
   if (finishing && !firebaseUser) {
+    if (signedOut) return <Navigate to={signupPath} replace />;
     // Refresh after the Firebase session ended: logging in again leads back here.
     return <Navigate to={loginPath} replace state={{ finishSignup: true }} />;
   }

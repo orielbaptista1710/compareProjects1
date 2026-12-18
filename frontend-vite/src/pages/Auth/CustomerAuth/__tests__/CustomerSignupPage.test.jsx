@@ -414,10 +414,24 @@ describe("CustomerSignupPage — finish signup (?finish=1)", () => {
   });
 
   it("'Not you? Sign out' signs out and goes back to a normal signup", async () => {
+    // Like the real signOut: the session is gone and the page re-renders
+    // (AuthProvider does that) while the URL still says ?finish=1.
+    signOut.mockImplementation(async () => { mockFirebase.CustomerAuth.currentUser = null; });
     const user = userEvent.setup({ delay: null });
-    renderFinish({ isAgent: true });
+    const { rerender } = renderFinish({ isAgent: true });
     await user.click(screen.getByRole("button", { name: /sign out/i }));
-    await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith("/agent-signup"));
-    expect(signOut).toHaveBeenCalled();
+    await waitFor(() => expect(signOut).toHaveBeenCalled());
+    rerender(
+      <AuthContext.Provider value={{ refreshUser, currentUser: null }}>
+        <CustomerSignupPage isAgent />
+      </AuthContext.Provider>
+    );
+
+    const destinations = [
+      ...mockRedirect.mock.calls.map(([props]) => props.to),
+      ...mockNavigate.mock.calls.map(([to]) => to),
+    ];
+    expect(destinations).toContain("/agent-signup");
+    expect(destinations).not.toContain("/agent-login");
   });
 });
