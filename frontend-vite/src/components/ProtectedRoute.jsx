@@ -9,7 +9,14 @@ const ProtectedRoute = ({ children, roles }) => {
   const [loading, setLoading] = useState(true);
   const [user, setUser] = useState(null);
   const [serverUnreachable, setServerUnreachable] = useState(false);
+  // A Render cold start can hold /api/auth/me for ~50s: after 8s, say why.
+  const [slowServer, setSlowServer] = useState(false);
 
+  useEffect(() => {
+    if (!loading) return;
+    const timer = setTimeout(() => setSlowServer(true), 8000);
+    return () => clearTimeout(timer);
+  }, [loading]);
 
   useEffect(() => {
     const fetchUser = async () => {
@@ -35,7 +42,16 @@ const ProtectedRoute = ({ children, roles }) => {
   }, []);
 
 
-  if (loading) return <div>Loading...</div>;
+  if (loading) {
+    return (
+      <div>
+        Loading...
+        <div role="status">
+          {slowServer && <p>The server is waking up. This can take up to a minute.</p>}
+        </div>
+      </div>
+    );
+  }
   // Don't redirect to /login on a server outage — re-entering credentials won't fix it,
   // and it would misleadingly imply the problem is the user's session.
   if (serverUnreachable) return <div>Server unreachable — please try again later.</div>;

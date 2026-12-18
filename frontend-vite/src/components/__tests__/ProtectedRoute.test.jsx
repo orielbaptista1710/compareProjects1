@@ -107,9 +107,9 @@ describe("ProtectedRoute", () => {
     expect(screen.getByTestId("location")).toHaveTextContent("/dashboard");
   });
 
-  // TODO(fix #F4): a Render cold start holds /api/auth/me for up to ~50s and
-  // the page shows only "Loading...". After a few seconds it should say why.
-  it.fails("explains the wait when the auth check takes longer than a few seconds (cold start)", async () => {
+  // F4 (fixed): a Render cold start holds /api/auth/me for up to ~50s; after
+  // 8s the "Loading..." screen says why.
+  it("explains the wait when the auth check takes longer than a few seconds (cold start)", async () => {
     vi.useFakeTimers();
     try {
       API.get.mockReturnValue(new Promise(() => {}));

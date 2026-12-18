@@ -93,11 +93,10 @@ describe("response interceptor — 401 handling", () => {
     expect(vi.getTimerCount()).toBe(1);
   });
 
-  // TODO(fix #F1): ProtectedRoute and the dashboards already send a 401 on
-  // /api/auth/me to /login. The interceptor adds a "Session expired" toast
-  // (wrong for a visitor who never logged in) and a hard reload 1.5s later
-  // that wipes what they've started typing on the login page.
-  it.fails("a 401 from the /api/auth/me session check neither toasts nor schedules a hard reload", async () => {
+  // F1 (fixed): ProtectedRoute and the dashboards already send a 401 on
+  // /api/auth/me to /login, so the interceptor stays out of it: no "Session
+  // expired" toast and no hard reload that would wipe the login form.
+  it("a 401 from the /api/auth/me session check neither toasts nor schedules a hard reload", async () => {
     const error = unauthorized("/api/auth/me");
 
     await expect(getErrorInterceptor()(error)).rejects.toBe(error);
