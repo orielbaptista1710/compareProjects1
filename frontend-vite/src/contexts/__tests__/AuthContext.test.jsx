@@ -632,6 +632,29 @@ describe("AuthProvider", () => {
     consoleSpy.mockRestore();
   });
 
+  it("never logs the ID token when the profile call fails (on load or on retry)", async () => {
+    const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    const firebaseUser = { getIdToken: vi.fn().mockResolvedValue("token") };
+    CustomerAuth.currentUser = firebaseUser;
+    // Axios errors carry the request config, Authorization header included.
+    const axiosError = {
+      message: "Request failed with status code 401",
+      config: { headers: { Authorization: "Bearer secret-id-token" } },
+      response: { status: 401, data: { message: "Customer not found" } },
+    };
+    API.get.mockRejectedValue(axiosError);
+
+    render(<AuthProvider><AuthConsumer /></AuthProvider>);
+    await authenticateWithUser(firebaseUser);
+    fireEvent.click(screen.getByRole("button", { name: "Refresh" }));
+    await waitFor(() => expect(API.get).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(consoleSpy.mock.calls.length).toBeGreaterThanOrEqual(2));
+
+    expect(JSON.stringify(consoleSpy.mock.calls)).not.toContain("secret-id-token");
+
+    consoleSpy.mockRestore();
+  });
+
 
   it("clears cached server data when Firebase signs the user out on its own (expired, other tab)", async () => {
     API.get.mockResolvedValue({ data: { customer: { name: "Momotaro" } } });

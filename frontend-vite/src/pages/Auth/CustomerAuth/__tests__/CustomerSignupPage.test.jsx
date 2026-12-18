@@ -6,15 +6,24 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import CustomerSignupPage from "../CustomerSignupPage";
+import { AuthContext } from "../../../../contexts/AuthContext";
 import API from "../../../../api/api";
 import toast from "react-hot-toast";
-import { createUserWithEmailAndPassword, sendEmailVerification } from "firebase/auth";
+import { createUserWithEmailAndPassword, sendEmailVerification, signOut } from "firebase/auth";
 
 const mockNavigate = vi.fn();
+// <Navigate> redirects, recorded instead of rendered.
+const mockRedirect = vi.fn();
+let mockSearch = "";
 
 vi.mock("react-router-dom", () => ({
   useNavigate: () => mockNavigate,
+  useSearchParams: () => [new URLSearchParams(mockSearch)],
+  Navigate: (props) => { mockRedirect(props); return null; },
 }));
+
+// The signed-in Firebase user (finish mode reads CustomerAuth.currentUser).
+const mockFirebase = vi.hoisted(() => ({ CustomerAuth: {} }));
 
 vi.mock("../../../../api/api", () => ({
   default: { post: vi.fn() },
@@ -27,11 +36,15 @@ vi.mock("react-hot-toast", () => ({
 vi.mock("firebase/auth", () => ({
   createUserWithEmailAndPassword: vi.fn(),
   sendEmailVerification: vi.fn(),
+  signOut: vi.fn(),
 }));
 
-vi.mock("../../../../config/firebase", () => ({
-  CustomerAuth: {},
-}));
+vi.mock("../../../../config/firebase", () => mockFirebase);
+
+beforeEach(() => {
+  mockSearch = "";
+  mockFirebase.CustomerAuth.currentUser = null;
+});
 
 function makeUserCredential(overrides = {}) {
   return {
@@ -258,5 +271,153 @@ describe("CustomerSignupPage — confirm owner/agent before signup", () => {
     rerender(<CustomerSignupPage isAgent />);
 
     expect(screen.getByRole("checkbox")).not.toBeChecked();
+  });
+});
+
+describe("CustomerSignupPage — backend error messages", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    createUserWithEmailAndPassword.mockResolvedValue(makeUserCredential());
+  });
+
+  it("shows the server's message for a 4xx (rate limit)", async () => {
+    API.post.mockRejectedValue({ response: { status: 429, data: { message: "Too many attempts. Try again later." } } });
+    await fillAndSubmit();
+    await waitFor(() => expect(screen.getByText("Too many attempts. Try again later.")).toBeInTheDocument());
+  });
+
+  it("shows a generic message, not the 5xx text", async () => {
+    API.post.mockRejectedValue({ response: { status: 500, data: { message: "Server error" } } });
+    await fillAndSubmit();
+    await waitFor(() => expect(screen.getByText("Signup failed. Please try again.")).toBeInTheDocument());
+    expect(screen.queryByText("Server error")).not.toBeInTheDocument();
+  });
+});
+
+// Login answered 404 PROFILE_NOT_FOUND: the Firebase account exists, the profile
+// doesn't. Finish mode (?finish=1) creates only the profile, with the signed-in
+// user's token: no new Firebase account, no password.
+describe("CustomerSignupPage — finish signup (?finish=1)", () => {
+  let refreshUser;
+  let firebaseUser;
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockSearch = "finish=1";
+    refreshUser = vi.fn().mockResolvedValue(undefined);
+    firebaseUser = {
+      email: "ravi@example.com",
+      emailVerified: true,
+      getIdToken: vi.fn().mockResolvedValue("current-token"),
+      delete: vi.fn(),
+    };
+    mockFirebase.CustomerAuth.currentUser = firebaseUser;
+    API.post.mockResolvedValue({ data: { customer: {} } });
+    sendEmailVerification.mockResolvedValue(undefined);
+    signOut.mockResolvedValue(undefined);
+  });
+
+  function renderFinish(props = {}, currentUser = null) {
+    return render(
+      <AuthContext.Provider value={{ refreshUser, currentUser }}>
+        <CustomerSignupPage {...props} />
+      </AuthContext.Provider>
+    );
+  }
+
+  async function fillFinishAndSubmit(props = {}) {
+    const user = userEvent.setup({ delay: null });
+    renderFinish(props);
+    await user.type(screen.getByLabelText("Full Name"), "Ravi");
+    await user.type(screen.getByLabelText("WhatsApp Number"), "9876543210");
+    if (props.isAgent) {
+      await user.type(screen.getByLabelText("Agency Name"), "Prime Realty");
+      await user.type(screen.getByLabelText("RERA Agent Registration No."), "A51800012345");
+    }
+    await user.click(screen.getByRole("checkbox"));
+    await user.click(screen.getByRole("button", { name: /finish signup/i }));
+    return user;
+  }
+
+  it("asks only for the profile: no password fields, email shown read-only", () => {
+    renderFinish();
+    expect(screen.queryByLabelText("Password")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Confirm Password")).not.toBeInTheDocument();
+    expect(screen.getByLabelText("Email Address")).toHaveValue("ravi@example.com");
+    expect(screen.getByLabelText("Email Address")).toHaveAttribute("readonly");
+  });
+
+  it("as a customer: calls firebase-signup with the current token, then opens the profile", async () => {
+    await fillFinishAndSubmit();
+
+    await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith("/customer-profile"));
+    expect(createUserWithEmailAndPassword).not.toHaveBeenCalled();
+    expect(API.post).toHaveBeenCalledWith("/api/customers/firebase-signup", {
+      token: "current-token",
+      customerName: "Ravi",
+      customerPhone: "+919876543210",
+    });
+    expect(refreshUser).toHaveBeenCalled();
+    expect(API.post.mock.invocationCallOrder[0]).toBeLessThan(refreshUser.mock.invocationCallOrder[0]);
+    // Already verified: no second verification email.
+    expect(sendEmailVerification).not.toHaveBeenCalled();
+  });
+
+  it("as an agent: sends the agent application and a verification email if unverified", async () => {
+    firebaseUser.emailVerified = false;
+
+    await fillFinishAndSubmit({ isAgent: true });
+
+    await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith("/customer-profile"));
+    expect(createUserWithEmailAndPassword).not.toHaveBeenCalled();
+    expect(API.post).toHaveBeenCalledWith("/api/customers/firebase-signup", {
+      token: "current-token",
+      customerName: "Ravi",
+      customerPhone: "+919876543210",
+      agentApplication: { agencyName: "Prime Realty", reraAgentId: "A51800012345" },
+    });
+    expect(sendEmailVerification).toHaveBeenCalledWith(firebaseUser);
+  });
+
+  it("on a backend refusal: shows its message and keeps the Firebase account", async () => {
+    API.post.mockRejectedValue({ response: { status: 400, data: { message: "That account already exists." } } });
+
+    await fillFinishAndSubmit();
+
+    await waitFor(() => expect(screen.getByText("That account already exists.")).toBeInTheDocument());
+    expect(firebaseUser.delete).not.toHaveBeenCalled();
+    expect(signOut).not.toHaveBeenCalled();
+    expect(mockNavigate).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    [{}, "/customer-login"],
+    [{ isAgent: true }, "/agent-login"],
+  ])("with props %o and no Firebase session (refresh after sign-out): sends to %s", (props, path) => {
+    mockFirebase.CustomerAuth.currentUser = null;
+    renderFinish(props);
+    expect(mockRedirect).toHaveBeenCalledWith(
+      expect.objectContaining({ to: path, replace: true, state: { finishSignup: true } })
+    );
+  });
+
+  it("already has a profile: opens it instead of overwriting it", () => {
+    renderFinish({}, { _id: "c1" });
+    expect(mockRedirect).toHaveBeenCalledWith(expect.objectContaining({ to: "/customer-profile", replace: true }));
+  });
+
+  it("the Owner/Agent switch stays in finish mode", async () => {
+    const user = userEvent.setup({ delay: null });
+    renderFinish();
+    await user.click(screen.getByRole("button", { name: "Agent" }));
+    expect(mockNavigate).toHaveBeenCalledWith("/agent-signup?finish=1");
+  });
+
+  it("'Not you? Sign out' signs out and goes back to a normal signup", async () => {
+    const user = userEvent.setup({ delay: null });
+    renderFinish({ isAgent: true });
+    await user.click(screen.getByRole("button", { name: /sign out/i }));
+    await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith("/agent-signup"));
+    expect(signOut).toHaveBeenCalled();
   });
 });
