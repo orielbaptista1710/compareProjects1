@@ -51,7 +51,8 @@ describe("POST /api/customers/firebase-signup with agentApplication (/agent-sign
 
     expect(res.status).toBe(200);
     expect(res.body.customer.agent).toMatchObject({ status: "pending", ...APPLICATION });
-    expect(res.body.customer.agent.appliedAt).toBeTruthy();
+    // appliedAt is stored, but not part of the public customer shape.
+    expect((await Customer.findById(res.body.customer._id).lean()).agent.appliedAt).toBeTruthy();
     expect(me.body.customer.agent.status).toBe("pending");
     expect(me.body.customer.isActive).toBe(true);
   });

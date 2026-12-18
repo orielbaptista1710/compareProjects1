@@ -48,13 +48,12 @@ describe("customerAuthLimiter on signup and login", () => {
     expect(res.status).toBe(429);
   });
 
-  // KNOWN-BROKEN (risk #5): API_CONTRACT.md says every error, 429 included,
-  // carries `message`, and the login/signup pages show `data.message`. The
-  // limiter sends { error: '...' }, so users see "Login failed. Please try
-  // again." and keep retrying.
-  it.fails("KNOWN-BROKEN: the 429 body carries a `message` the page can show", async () => {
+  // API_CONTRACT.md: every error, 429 included, carries `message`, and the
+  // login/signup pages show `data.message`.
+  it("the 429 body carries a `message` the page can show", async () => {
     const res = await request(app).post("/api/customers/firebase-login").send({});
     expect(res.status).toBe(429);
     expect(res.body.message).toEqual(expect.any(String));
+    expect(res.body).not.toHaveProperty("error");
   });
 });

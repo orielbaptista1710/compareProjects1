@@ -21,6 +21,25 @@ import { CONSENT_VERSION_BUYER } from '../services/leadIngestService.js';
 const isFirebaseAuthError = (err) =>
   typeof err.code === 'string' && err.code.startsWith('auth/');
 
+// The one customer shape signup, login and GET /me return (API_CONTRACT.md).
+// Whitelisted so internal fields (firebaseUid, shortlists, agent.reviewedBy)
+// never reach the client.
+const customerResponse = (c) => ({
+  _id: c._id,
+  customerName: c.customerName,
+  customerEmail: c.customerEmail,
+  customerPhone: c.customerPhone,
+  emailVerified: c.emailVerified,
+  createdAt: c.createdAt,
+  isActive: c.isActive !== false,
+  agent: {
+    status: c.agent?.status ?? AGENT_STATUS.NONE,
+    agencyName: c.agent?.agencyName ?? null,
+    reraAgentId: c.agent?.reraAgentId ?? null,
+    rejectionReason: c.agent?.rejectionReason ?? null,
+  },
+});
+
 // ─── SIGNUP ──────────────────────────────────────────────────
 // /agent-signup sends agentApplication too. Agent status can only be set here,
 // on a brand-new account — an existing customer can never turn into an agent.
@@ -99,7 +118,7 @@ router.post('/firebase-signup', customerAuthLimiter, async (req, res) => {
       });
     }
 
-    res.status(200).json({ customer });
+    res.status(200).json({ customer: customerResponse(customer) });
 
   } catch (err) {
     logger.error('firebase-signup error', safeErrorMeta(err));
@@ -111,12 +130,9 @@ router.post('/firebase-signup', customerAuthLimiter, async (req, res) => {
       const messages = Object.values(err.errors).map(e => e.message);
       return res.status(400).json({ message: messages.join(', ') });
     }
+    // Don't name the field: that would confirm which email/phone is registered.
     if (err.code === 11000) {
-      const field = Object.keys(err.keyPattern)[0];
-      const friendlyField = field === 'customerEmail' ? 'Email'
-                          : field === 'customerPhone' ? 'Phone number'
-                          : field;
-      return res.status(400).json({ message: `${friendlyField} is already registered.` });
+      return res.status(400).json({ message: 'That account already exists.' });
     }
 
     res.status(500).json({ message: 'Server error' });
@@ -135,23 +151,16 @@ router.post('/firebase-login', customerAuthLimiter, async (req, res) => {
     // checkRevoked: see firebase-signup above.
     const decoded = await customerAdminFire.auth().verifyIdToken(token, true);
 
-    //  Upsert — if customer doesn't exist, create a minimal record
-    // This handles: manual Firebase users, signup-cleanup edge cases
-    const customer = await Customer.findOneAndUpdate(
-      { firebaseUid: decoded.uid },
-      {
-        // Refreshed on every login, not just creation — verification status
-        // can change after signup (user clicks the email link later).
-        $set: { emailVerified: decoded.email_verified === true },
-        $setOnInsert: {                          // only set these on creation
-          firebaseUid: decoded.uid,
-          customerName: decoded.name || decoded.email?.split('@')[0] || 'Customer',
-          ...(decoded.email        && { customerEmail: decoded.email }),
-          ...(decoded.phone_number && { customerPhone: decoded.phone_number }),
-        }
-      },
-      { upsert: true, new: true, runValidators: true }
-    );
+    // Login never creates a profile: only signup does. A Firebase account whose
+    // signup was cut off (e.g. an agent signup) is sent back to finish it, so
+    // /agent-signup still works for it.
+    const customer = await Customer.findOne({ firebaseUid: decoded.uid });
+    if (!customer) {
+      return res.status(404).json({
+        code: 'PROFILE_NOT_FOUND',
+        message: 'We could not find your profile. Please finish signing up.',
+      });
+    }
 
     // Same rule as protectCustomer — refuse here too, so the login page can
     // tell a suspended customer why instead of bouncing them back to login.
@@ -159,7 +168,15 @@ router.post('/firebase-login', customerAuthLimiter, async (req, res) => {
       return res.status(403).json({ message: 'Your account has been suspended. Contact support.' });
     }
 
-    res.json({ customer });
+    // Refreshed on every login: the user may click the email link after signup.
+    // updateOne, not save(), for the same reason as in protectCustomer.
+    const emailVerified = decoded.email_verified === true;
+    if (customer.emailVerified !== emailVerified) {
+      await Customer.updateOne({ _id: customer._id }, { $set: { emailVerified } });
+      customer.emailVerified = emailVerified;
+    }
+
+    res.json({ customer: customerResponse(customer) });
 
   } catch (err) {
     logger.error('firebase-login error', safeErrorMeta(err));
@@ -173,25 +190,7 @@ router.post('/firebase-login', customerAuthLimiter, async (req, res) => {
 // ─── ME (protected) ──────────────────────────────────────────
 router.get('/me', customerActionLimiter, protectCustomer, async (req, res) => {
   try {
-    const c = req.customer;
-    res.json({
-      success: true,
-      customer: {
-        _id: c._id,
-        customerName: c.customerName,
-        customerEmail: c.customerEmail,
-        customerPhone: c.customerPhone,
-        emailVerified: c.emailVerified,
-        createdAt: c.createdAt,
-        isActive: c.isActive !== false,
-        agent: {
-          status: c.agent?.status ?? AGENT_STATUS.NONE,
-          agencyName: c.agent?.agencyName,
-          reraAgentId: c.agent?.reraAgentId,
-          rejectionReason: c.agent?.rejectionReason,
-        },
-      },
-    });
+    res.json({ success: true, customer: customerResponse(req.customer) });
   } catch (err) {
     logger.error('Customer /me error', safeErrorMeta(err));
     res.status(500).json({ message: 'Server error' });

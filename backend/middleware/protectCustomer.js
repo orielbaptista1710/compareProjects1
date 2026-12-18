@@ -6,7 +6,10 @@ import { safeErrorMeta } from '../utils/safeError.js';
 
 const protectCustomer = async (req, res, next) => {
   try {
-    const token = req.headers.authorization?.split(" ")[1];
+    // Only "Bearer <token>", the same rule as middleware/protect.js.
+    const token = req.headers.authorization?.startsWith("Bearer ")
+      ? req.headers.authorization.split(" ")[1]
+      : null;
 
     if (!token) {
       return res.status(401).json({ message: "No token" });
