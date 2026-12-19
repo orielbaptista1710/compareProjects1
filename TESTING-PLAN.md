@@ -6,12 +6,8 @@ Use: paste the **Prompt template** below into a fresh session, replacing `[FLOW]
 
 ## Order
 
-1. Properties first (adds any shared MSW handlers/fixtures). Merge to master.
-   - An earlier run already produced Properties tests and fixes on local branch `feat/properties-tests` (unpushed, kept as backup). It is split into three PRs, one session and worktree each, each copying its piece from that branch:
-     - `feat/properties-privacy`: owner/agent location privacy (`withoutExactSpotForIndividuals`, list/detail/related/compare) + its tests.
-     - `feat/properties-page-states`: Properties page error, retry and slow-load states, Playwright spec, SmartContactForm a11y fix. Can run in parallel with privacy.
-     - `feat/properties-perf`: default-view cache, `status + listingType` index, readLimiter 120 -> 300 (confirm with user). Start after privacy merges: both edit `propertyController.js`.
-   - Delete `feat/properties-tests` once all three merge.
+1. Properties first. **Done (2026-12-19):** privacy #93, location opt-in #94/#95, page states #96, perf #97 (default-view cache, `status + listingType` index, readLimiter 300), single list request on load #98. Checked live on staging (API smoke, real-browser flow, Atlas index present).
+   - Left over: non-perf backend tests in `backend/fakeTests/propertiesPage.int.test.js` on local branch `feat/properties-tests` (happy path, invalid input, injection, error leaks, `/filters`) were not brought over. Bring them in a small tests PR or drop them, then delete that branch.
 2. MainSearchBar and Compare next. Independent of each other once Properties is merged; can run in parallel in separate worktrees (user creates them: sibling `<name>-wt`, `feat/` branch from origin/master).
 3. Each flow ships as three separate PRs, each within ~400 lines of diff: (a) risk list (doc only), (b) tests, (c) fixes.
 
