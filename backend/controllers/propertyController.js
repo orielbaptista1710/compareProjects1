@@ -632,6 +632,8 @@ const getAllApprovedProperties = asyncHandler(async (req, res) => {
           landmarks:        { $first: '$landmarks' },
           mapLink:          { $first: '$mapLink' },
           coordinates:      { $first: '$coordinates' },
+          // Exact: owner/agent listings have no projectKey, so their group is one doc
+          showExactLocation: { $first: '$showExactLocation' },
           coverImage:       { $first: '$coverImage' },
           galleryImages:    { $first: '$galleryImages' },
           possessionStatus: { $first: '$possessionStatus' },
@@ -925,6 +927,12 @@ const dropFieldsNotForRent = (body, listingType) => {
   if (listingType === LISTING_TYPES.RENT) delete body.emiStarts;
 };
 
+// Developer listings always show their exact location, so the opt-in only
+// means something for owners and agents.
+const dropShowExactLocationForDevelopers = (body, listedBy) => {
+  if (listedBy === LISTED_BY.DEVELOPER) delete body.showExactLocation;
+};
+
 // ── Retry protection on create (FORM-11) ──
 // The form sends a random UUID with a new listing and reuses it if it has to
 // send again (double click, timeout). Anything that isn't a UUID string is
@@ -981,6 +989,7 @@ const addProperty = asyncHandler(async (req, res) => {
   if (!listingType) return listingTypeRefused(res, owner.listedBy);
   safeBody.listingType = listingType;
   dropFieldsNotForRent(safeBody, listingType);
+  dropShowExactLocationForDevelopers(safeBody, owner.listedBy);
   if (!meetsListingRules(res, safeBody, owner.listedBy)) return;
 
   await refuseIfPendingCapReached(res, owner);
@@ -1048,6 +1057,8 @@ const getMyProperties = asyncHandler(async (req, res) => {
  * What an edit does:
  *   - changes nothing (same values)  → nothing is saved and nothing goes back to
  *     review; the response carries `unchanged: true`.
+ *   - changes only showExactLocation → saved at once; status and review
+ *     fields stay as they were.
  *   - the listing hasn't been reviewed yet → stays pending and keeps its place in
  *     the queue.
  *   - the listing was already reviewed → goes back to 'pending' as a resubmission:
@@ -1061,6 +1072,28 @@ const STALE_EDIT_MESSAGE =
 
 // Most field names recorded per edit (there are ~45 editable fields)
 const MAX_CHANGED_FIELDS = 50;
+
+// Bumps the version and makes the save apply only if nobody changed the
+// listing since it was read: no review (status) and no other edit (version),
+// e.g. from a second tab.
+const saveOnlyIfUnchangedSinceRead = (property, saved) => {
+  const version = currentVersion(saved);
+  property.contentVersion = version + 1;
+  property.$where = { status: saved.status, contentVersion: versionMatch(version) };
+};
+
+// Saves; 409 when the guard above found the listing changed.
+const saveOr409 = async (res, property) => {
+  try {
+    await property.save();
+  } catch (err) {
+    if (err instanceof mongoose.Error.DocumentNotFoundError) {
+      res.status(409);
+      throw new Error(STALE_EDIT_MESSAGE, { cause: err });
+    }
+    throw err;
+  }
+};
 
 const updateProperty = asyncHandler(async (req, res) => {
   if (!isValidObjectId(req.params.id)) {
@@ -1102,6 +1135,7 @@ const updateProperty = asyncHandler(async (req, res) => {
   const listingType = resolveListingType(listedBy, safeBody.listingType, saved.listingType);
   if (!listingType) return listingTypeRefused(res, listedBy);
   dropFieldsNotForRent(safeBody, listingType);
+  dropShowExactLocationForDevelopers(safeBody, listedBy);
   const changed = changedFields(saved, safeBody);
   dropBlankAreaType(safeBody);
 
@@ -1109,6 +1143,20 @@ const updateProperty = asyncHandler(async (req, res) => {
   // back in the review queue.
   if (!changed.length) {
     res.json({ ...property.toJSON(), unchanged: true });
+    return;
+  }
+
+  // Only the public-location choice changed. It is the poster's privacy
+  // setting, not listing content (address and pin are locked after approval),
+  // so it applies at once: no ticks, no review, status and queue untouched.
+  // The version still goes up, so a tab opened before the change can't save
+  // the old choice back.
+  if (changed.length === 1 && changed[0] === 'showExactLocation') {
+    property.showExactLocation = safeBody.showExactLocation;
+    saveOnlyIfUnchangedSinceRead(property, saved);
+    await saveOr409(res, property);
+    invalidatePropertyCaches();
+    res.json(property);
     return;
   }
 
@@ -1165,11 +1213,7 @@ const updateProperty = asyncHandler(async (req, res) => {
   // Written even when it was already pending: if a review lands between the
   // read above and this save, the edited content must not end up approved.
   property.markModified('status');
-  const version = currentVersion(saved);
-  property.contentVersion = version + 1;
-  // Save only if nobody changed the listing since it was read: no review
-  // (status) and no other edit (version), e.g. from a second tab.
-  property.$where = { status: saved.status, contentVersion: versionMatch(version) };
+  saveOnlyIfUnchangedSinceRead(property, saved);
 
   if (wasReviewed) {
     const now = new Date();
@@ -1183,15 +1227,7 @@ const updateProperty = asyncHandler(async (req, res) => {
     property.reviewedBy = undefined;
   }
 
-  try {
-    await property.save();
-  } catch (err) {
-    if (err instanceof mongoose.Error.DocumentNotFoundError) {
-      res.status(409);
-      throw new Error(STALE_EDIT_MESSAGE, { cause: err });
-    }
-    throw err;
-  }
+  await saveOr409(res, property);
   invalidatePropertyCaches();
 
   res.json(property);

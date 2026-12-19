@@ -167,6 +167,8 @@ export const propertyInputSchema = z.object({
       z.string().trim().regex(PINCODE_PATTERN, "Pincode must be exactly 6 digits")
     )
   ),
+  // Owner/agent consent to show the exact spot publicly (dropped for developers)
+  showExactLocation: z.boolean(),
   // No mapLink: posters set the location with the map pin (coordinates).
   // Scraped listings keep their stored mapLink; a sent one is dropped.
   // Blank lat/lng are rejected rather than coerced: Number("") is 0, which
