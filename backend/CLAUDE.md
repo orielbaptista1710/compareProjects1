@@ -1,6 +1,6 @@
 # backend/CLAUDE.md
 
-Rules for writing backend code. These are durable rules. Current open findings live in `../PRODUCTION_READINESS_AUDIT.md`; don't copy them here. Auth/data-store architecture is in `../docs/ARCHITECTURE.md`; the hard rules are in the root `CLAUDE.md`.
+Rules for writing backend code. These are durable rules. Don't copy open audit findings here. Auth/data-store architecture is in `../docs/ARCHITECTURE.md`; the hard rules are in the root `CLAUDE.md`.
 
 ## Security
 
