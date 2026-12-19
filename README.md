@@ -102,6 +102,8 @@ frontend-vite/src/
 
 ## Documentation
 
+The repo is public, so several of these files are gitignored and not in your clone (root `CLAUDE.md`, most of `docs/`, `PRODUCTION_READINESS_AUDIT.md`, `backend/API_CONTRACT.md`). Ask the project owner for them.
+
 | File | What it covers |
 |:---|:---|
 | `CLAUDE.md`, `backend/CLAUDE.md`, `frontend-vite/CLAUDE.md` | Hard rules for working in the repo |
@@ -110,6 +112,7 @@ frontend-vite/src/
 | `docs/RUNBOOK.md` | What to do when production breaks (health checks, rollback, migrations, leaked secrets) |
 | `docs/SYSTEM_DESIGN.md`, `docs/HOSTING_OPTIONS.md`, `docs/cost-model/` | Scale phases, hosting and cost |
 | `docs/SECURITY_PLAN.md`, `PRODUCTION_READINESS_AUDIT.md`, `docs/review/` | Security plan and dated audits (open items are ticked off as they are fixed) |
+| `TEST-MAP.md`, `TESTING-PLAN.md`, `.env.test.example` | Endpoint/auth/test map, per-flow test plan, and the env vars tests need (no real secrets) |
 | `docs/MANUAL_QA.md` | Manual test checklist |
 | `docs/MOBILE_READINESS_PLAN.md` | Plan for a mobile app sharing this backend |
 
@@ -173,7 +176,7 @@ npm run lint && npm test && npm run build
 npm run lint && npm test
 ```
 
-CI (`.github/workflows/ci-cd.yml`) runs on push/PR to `master`: secret scan; frontend install → audit → lint → test → build; backend install → audit → `prisma generate` / `validate` → replay migrations on a throwaway Postgres and check for schema drift → lint → test.
+CI (`.github/workflows/ci-cd.yml`) runs on push/PR to `master`: secret scan; frontend install → audit → lint → test → build; backend install → audit → `prisma generate` / `validate` → replay migrations on a throwaway Postgres and check for schema drift → lint → test. `.github/workflows/tests.yml` runs lint, unit, integration tests and the frontend build on every push to other branches. Playwright E2E (`frontend-vite/e2e/`, `npm run test:e2e`) is not in CI; run it locally, and against a live URL only with `--project=public`.
 
 ### Pull request rules
 
