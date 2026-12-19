@@ -9,6 +9,7 @@ import Property from '../models/Property.js';
 import { customerActionLimiter } from '../middleware/rateLimiters.js';
 import logger from '../utils/logger.js';
 import { safeErrorMeta } from '../utils/safeError.js';
+import { withoutExactSpotForIndividuals } from '../constants/propertyProjections.js';
 
 router.use(customerActionLimiter);
 
@@ -86,7 +87,7 @@ router.get('/my-activity', protectCustomer, async (req, res) => {
         total: liveHeartIds.length,
         hasMore: start + limit < liveHeartIds.length,
       },
-      compareProperties: reorderByIds(customer.compareProperties, compareDocs),
+      compareProperties: reorderByIds(customer.compareProperties, compareDocs).map(withoutExactSpotForIndividuals),
     });
   } catch (err) {
     logger.error('My activity error', safeErrorMeta(err));
@@ -181,8 +182,11 @@ router.put('/compare', protectCustomer, async (req, res) => {
 
     res.json({
       success: true,
-      // populate leaves null where match didn't pass
-      compareProperties: updated.compareProperties.filter(Boolean),
+      // populate leaves null where match didn't pass. toJSON() is what
+      // res.json would call anyway; the redaction needs a plain object.
+      compareProperties: updated.compareProperties
+        .filter(Boolean)
+        .map((doc) => withoutExactSpotForIndividuals(doc.toJSON())),
     });
   } catch (err) {
     logger.error('Compare sync error', safeErrorMeta(err));

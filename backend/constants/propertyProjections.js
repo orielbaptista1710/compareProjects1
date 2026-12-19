@@ -4,6 +4,31 @@
 // Anything not listed here stays on the server: customer/agent contact details,
 // userId, sourceUrl, dataSource, moderation/marketing metadata, review fields.
 // A new field added to models/Property.js is private until it's added here.
+//
+// RULE: every public or customer-facing response that includes address,
+// landmarks, mapLink or coordinates must go through
+// withoutExactSpotForIndividuals (below). Today:
+//   - GET /api/properties, /related/:id, /:id (controllers/propertyController.js)
+//   - GET /api/customerActivity/my-activity and PUT /compare
+//     (routes/customerActivityRoutes.js, its own COMPARE_PROPERTY_FIELDS)
+
+import { LISTED_BY } from './roles.js';
+
+// An owner's or agent's listing is often someone's home, so public endpoints
+// show only its city, locality and pincode, never the exact spot. Developer
+// projects (and old listings with no listedBy) are public places and keep it.
+const EXACT_SPOT_FIELDS = ['address', 'landmarks', 'mapLink', 'coordinates'];
+const INDIVIDUAL_POSTERS = new Set([LISTED_BY.OWNER, LISTED_BY.AGENT]);
+
+export const withoutExactSpotForIndividuals = (property) => {
+  const listedBy = String(property.listedBy ?? '').trim().toLowerCase();
+  if (!INDIVIDUAL_POSTERS.has(listedBy)) return property;
+  // A Mongoose document keeps its fields in internals a spread doesn't remove,
+  // so work on its plain JSON form.
+  const safe = typeof property.toJSON === 'function' ? property.toJSON() : { ...property };
+  for (const field of EXACT_SPOT_FIELDS) delete safe[field];
+  return safe;
+};
 
 // GET /api/properties — listing cards. Also feeds the guest compare tray, which
 // stores these list objects, so it must cover what the /compare tabs and
