@@ -130,9 +130,9 @@
 .intr-pill {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-2);
   min-height: 36px;
-  padding: 0 14px;
+  padding: 0 var(--space-4);
   border-radius: var(--radius-full);
   border: 1px solid var(--color-line-strong);
   background: var(--color-surface);
@@ -161,7 +161,7 @@
 }
 
 .intr-pill.is-active .intr-pill__count {
-  color: rgba(255, 255, 255, 0.75);
+  color: var(--color-on-dark-muted);
 }
 
 /* ---------- Hero ---------- */
@@ -287,7 +287,7 @@
   position: absolute;
   left: var(--space-3);
   bottom: var(--space-3);
-  padding: 2px 8px;
+  padding: 2px var(--space-2);
   border-radius: 4px;
   background: var(--color-surface);
   font-size: var(--text-xs);
@@ -393,7 +393,7 @@
 .intr-form {
   padding: var(--space-5);
   border: 1px solid var(--color-line);
-  border-radius: 16px;
+  border-radius: var(--radius-md);
   background: var(--color-surface);
 }
 
@@ -406,7 +406,7 @@
 .intr-field {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--space-2);
   min-width: 0;
 }
 
@@ -430,7 +430,7 @@
 .intr-field textarea {
   width: 100%;
   min-height: var(--control-height);
-  padding: 10px 12px;
+  padding: var(--space-3) var(--space-3);
   border: 1px solid var(--color-line-strong);
   border-radius: var(--radius-sm);
   background: var(--color-surface);
