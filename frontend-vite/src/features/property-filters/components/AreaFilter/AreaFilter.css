@@ -5,7 +5,7 @@
 .af-root {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: var(--space-3);
 }
 
 /* ── Readout: "Min 500 sqft — Max 2k sqft" ── */
@@ -13,7 +13,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .af-readout-item {
@@ -28,7 +28,7 @@
 
 .af-readout-label {
   font-size: var(--text-xs);
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
   color: var(--color-text-placeholder);
   text-transform: uppercase;
   letter-spacing: 0.3px;
@@ -36,7 +36,7 @@
 
 .af-readout-value {
   font-size: var(--text-help);
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
   color: var(--color-ink);
 }
 
@@ -99,7 +99,7 @@
   box-shadow: 0 0 0 1.5px var(--color-primary);
   cursor: pointer;
   pointer-events: all;
-  transition: box-shadow 0.15s;
+  transition: box-shadow var(--dur-fast);
 }
 
 .af-range::-webkit-slider-thumb:hover {
@@ -133,20 +133,20 @@
 .af-presets {
   display: flex;
   flex-wrap: wrap;
-  gap: 5px;
+  gap: var(--space-1);
 }
 
 .af-preset {
-  padding: 4px 9px;
+  padding: var(--space-1) var(--space-2);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-full);
   font-size: var(--text-xs);
-  font-weight: 500;
+  font-weight: var(--weight-medium);
   color: var(--color-text-muted);
   background: var(--color-surface);
   cursor: pointer;
   line-height: 1;
-  transition: border-color 0.15s, background 0.15s, color 0.15s;
+  transition: border-color var(--dur-fast), background var(--dur-fast), color var(--dur-fast);
 }
 
 .af-preset:hover {
@@ -159,20 +159,20 @@
   border-color: var(--color-primary);
   background: var(--color-primary-tint);
   color: var(--color-primary-dark);
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
 }
 
 /* ── Unit selector ── */
 .af-unit-row {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
   flex-wrap: wrap;
 }
 
 .af-unit-label {
   font-size: var(--text-xs);
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
   color: var(--color-text-placeholder);
   text-transform: uppercase;
   letter-spacing: 0.3px;
@@ -182,20 +182,20 @@
 .af-unit-btns {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: var(--space-1);
 }
 
 .af-unit-btn {
-  padding: 3px 8px;
+  padding: 3px var(--space-2);
   border: 1px solid var(--color-border);
   border-radius: var(--space-1);
   font-size: var(--text-xs);
-  font-weight: 500;
+  font-weight: var(--weight-medium);
   color: var(--color-text-muted);
   background: var(--color-surface);
   cursor: pointer;
   line-height: 1;
-  transition: border-color 0.15s, background 0.15s, color 0.15s;
+  transition: border-color var(--dur-fast), background var(--dur-fast), color var(--dur-fast);
 }
 
 .af-unit-btn:hover {
@@ -208,7 +208,7 @@
   border-color: var(--color-primary);
   background: var(--color-primary-tint);
   color: var(--color-primary);
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
 }
 
 /* ── Clear link ── */
@@ -216,12 +216,12 @@
   background: none;
   border: none;
   font-size: var(--text-xs);
-  font-weight: 500;
+  font-weight: var(--weight-medium);
   color: var(--color-error-text);
   cursor: pointer;
   padding: 0;
   text-align: left;
-  transition: color 0.15s;
+  transition: color var(--dur-fast);
   width: fit-content;
 }
 
