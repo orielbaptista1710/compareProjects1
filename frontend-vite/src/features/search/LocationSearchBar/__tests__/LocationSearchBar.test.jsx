@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, act } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import LocationSearchBar from "../LocationSearchBar";
@@ -340,5 +340,53 @@ describe("LocationSearchBar accessibility", () => {
     await user.keyboard("{Enter}");
 
     expect(onSelect).not.toHaveBeenCalled();
+  });
+});
+
+// it.fails = known bug, flip to it() with the fix.
+describe("LocationSearchBar failures and Enter", () => {
+  it.fails("says the lookup failed instead of 'No matches'", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    API.get.mockRejectedValue({ name: "AxiosError", response: { status: 429 } });
+    const user = userEvent.setup();
+    const { input } = renderBar();
+
+    await user.type(input, "pune");
+
+    expect(await screen.findByRole("alert")).toBeInTheDocument();
+    expect(screen.queryByText(/No matches/)).not.toBeInTheDocument();
+  });
+
+  it.fails("keeps loading, not 'No matches', while a newer lookup is still running", async () => {
+    // Each request stays open until it is aborted, then rejects like axios does.
+    API.get.mockImplementation(
+      (url, { signal }) =>
+        new Promise((_, reject) => {
+          signal.addEventListener("abort", () => reject({ name: "CanceledError" }));
+        })
+    );
+    const user = userEvent.setup();
+    const { input } = renderBar();
+
+    await user.type(input, "pu");
+    await waitFor(() => expect(API.get).toHaveBeenCalledTimes(1));
+    await user.type(input, "n"); // aborts the "pu" lookup
+    await waitFor(() => expect(API.get).toHaveBeenCalledTimes(2));
+    await act(async () => {}); // let the aborted lookup settle
+
+    expect(screen.queryByText(/No matches/)).not.toBeInTheDocument();
+  });
+
+  it.fails("asks the parent to search on Enter when nothing is highlighted", async () => {
+    API.get.mockResolvedValue({ data: { results: [pune] } });
+    const onSubmit = vi.fn();
+    const user = userEvent.setup();
+    render(<LocationSearchBar onSelect={vi.fn()} onSubmit={onSubmit} />);
+
+    await user.type(screen.getByRole("combobox"), "pune");
+    await screen.findByRole("option");
+    await user.keyboard("{Enter}");
+
+    expect(onSubmit).toHaveBeenCalledTimes(1);
   });
 });
