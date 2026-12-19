@@ -27,12 +27,12 @@
 .dashboard-tab-content {
   max-width: 1200px;
   margin: 0 auto;
-  padding: 28px 40px;
+  padding: var(--space-6) var(--space-7);
   box-sizing: border-box;
 }
 
 .dashboard-tab-title {
-  margin: 0 0 20px;
+  margin: 0 0 var(--space-5);
   font-family: var(--font-heading, "Poppins", system-ui, sans-serif);
   font-size: var(--text-2xl, 1.75rem);
   font-weight: var(--weight-semibold);
@@ -90,6 +90,6 @@
   }
 
   .dashboard-tab-content {
-    padding: 16px;
+    padding: var(--space-4);
   }
 }

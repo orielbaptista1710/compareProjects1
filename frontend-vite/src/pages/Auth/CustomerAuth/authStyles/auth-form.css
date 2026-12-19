@@ -155,7 +155,7 @@
   flex-shrink: 0;
   width: 4px;
   height: 4px;
-  margin: 0 5px;
+  margin: 0 var(--space-1);
   border-radius: var(--radius-full);
   background: var(--color-ink-muted);
 }

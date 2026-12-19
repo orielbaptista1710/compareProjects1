@@ -410,7 +410,7 @@
 .sell-property-form .lms-eg__roof   { fill: var(--color-primary); }
 .sell-property-form .lms-eg__door   { fill: var(--color-primary-dark); }
 .sell-property-form .lms-eg__window { fill: var(--color-surface-tint-strong); stroke: var(--color-ink-muted); stroke-width: 1; }
-.sell-property-form .lms-eg__mark   { fill: var(--color-ink); font-size: 9px; font-weight: var(--weight-bold); }
+.sell-property-form .lms-eg__mark   { fill: var(--color-ink); font-size: var(--text-xs); font-weight: var(--weight-bold); }
 
 .sell-property-form .lms-eg__caption {
   padding: var(--space-2);
