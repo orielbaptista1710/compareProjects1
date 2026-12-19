@@ -18,7 +18,7 @@
 /* Width and side padding mirror shared/Breadcrumbs .breadcrumbs-list (same
    breakpoints), so "Home > Post property" and the title share a left edge. */
 .pp-container {
-  --pp-gutter: 24px;
+  --pp-gutter: var(--space-5);
   max-width: 1400px;
   margin: 0 auto;
   /* The header is fixed and no breadcrumbs show on this page, so clear the header

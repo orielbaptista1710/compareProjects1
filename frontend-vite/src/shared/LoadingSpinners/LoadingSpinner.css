@@ -11,8 +11,8 @@
 }
 
 .spinner-text {
-  font-size: 0.92rem;
-  font-weight: 600;
+  font-size: var(--text-body);
+  font-weight: var(--weight-semibold);
   color: var(--color-primary);
   letter-spacing: 0.04em;
   margin: 0;

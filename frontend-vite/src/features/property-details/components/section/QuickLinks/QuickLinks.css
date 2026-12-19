@@ -12,15 +12,15 @@
   padding: 1rem 0.6rem;
   border-top-right-radius: 20px;
   border-bottom-right-radius: 20px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  box-shadow: var(--shadow-md);
   z-index: 999;
 }
 
 .quick-action-btn {
   border: none;
   background: none;
-  font-size: 0.8rem;
-  font-weight: 600;
+  font-size: var(--text-help);
+  font-weight: var(--weight-semibold);
   color: var(--color-ink);
   display: flex;
   flex-direction: column;
@@ -54,7 +54,7 @@
 .quick-modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.45);
+  background: color-mix(in srgb, var(--color-ink) 45%, transparent);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -64,11 +64,11 @@
 
 .quick-modal-content {
   background: var(--color-surface);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   padding: 1.8rem 1.5rem 1.6rem;
   width: 350px;
   max-width: 100%;
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.18);
+  box-shadow: var(--shadow-lg);
   position: relative;
   animation: quickModalFade 0.2s ease-out;
 }
@@ -80,8 +80,8 @@
 
 .quick-modal-title {
   margin: 0 0 1.2rem;
-  font-size: 1.2rem;
-  font-weight: 600;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
   color: var(--color-ink);
   text-align: center;
 }
@@ -96,8 +96,8 @@
   width: 100%;
   padding: 0.7rem 0.75rem;
   border: 1px solid var(--color-line);
-  border-radius: 8px;
-  font-size: 0.9rem;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
   transition: border 0.2s ease, box-shadow 0.2s ease;
 }
 
@@ -110,7 +110,7 @@
   display: flex;
   align-items: flex-start;
   gap: 0.5rem;
-  font-size: 0.8rem;
+  font-size: var(--text-help);
   color: var(--color-ink-muted);
   cursor: pointer;
 }
@@ -125,9 +125,9 @@
   display: flex;
   align-items: center;
   gap: 0.4rem;
-  font-size: 0.85rem;
+  font-size: var(--text-sm);
   padding: 0.5rem 0.6rem;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
 }
 
 .quick-form-status--success {
@@ -145,9 +145,9 @@
   color: var(--color-on-dark);
   border: none;
   padding: 0.75rem;
-  border-radius: 8px;
-  font-size: 0.95rem;
-  font-weight: 500;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-body);
+  font-weight: var(--weight-medium);
   cursor: pointer;
   transition: background 0.2s ease, transform 0.1s ease;
 }
@@ -171,7 +171,7 @@
   right: 12px;
   background: none;
   border: none;
-  font-size: 1.3rem;
+  font-size: var(--text-xl);
   color: var(--color-ink-muted);
   cursor: pointer;
   transition: color 0.2s ease;
