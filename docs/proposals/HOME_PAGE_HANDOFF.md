@@ -71,11 +71,9 @@ your area (see section 3). Undo that change, or ask Oriel if you really need it.
 ## 3. Your area and the rules
 
 **You can change (merge on your own once CI is green):**
-- The UI: `frontend-vite/src/pages/`, `components/`, `features/`, `layouts/`, `shared/`,
-  `styles/` (including `tokens.css`), `assests/` and the top-level `*.css` files.
-- Still reviewed by Oriel: `api/`, `contexts/`, `config/`, `hooks/`, `App.jsx`,
-  `constants/roles.js`, the `Protected*Route.jsx` guards, `package.json`, `backend/`.
-  `.github/CODEOWNERS` is the source of truth.
+- Everything except the security files listed in `.github/CODEOWNERS` (auth and
+  sessions, admin, listing ownership, databases, packages, CI config, the API client
+  and route guards). Those need an approval from Oriel or `avodahkhen-oorg`.
 
 **You can import and use, but not edit:**
 
@@ -260,5 +258,5 @@ mention your choice in the PR description.
   - Require status checks to pass: add the frontend and backend jobs from the CI
     workflow (they appear in the search box after CI has run once).
 
-Result: PRs that touch only the open UI paths merge once CI is green;
-anything else needs your approval (see `.github/CODEOWNERS`).
+Result: PRs merge once CI is green, unless they touch a security file listed in
+`.github/CODEOWNERS`; those need an approval from either owner.
