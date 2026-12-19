@@ -162,11 +162,13 @@ const Properties = ({ addToCompare, removeFromCompare, compareList }) => {
   // previously-selected city after a shared link, browser back/forward, or
   // clearing the location search. Free-text searches without a city stay
   // all-India (see the hook).
-  useCityUrlSync(filters);
+  // It also returns the filters to fetch with, including the city it is about
+  // to put in the URL, so the first request isn't a wasted no-city one.
+  const fetchFilters = useCityUrlSync(filters);
 
   // ── Data fetching ──────────────────────────
   const { data, isLoading, isFetching, isError, refetch } = useQuery({
-    queryKey:         ['properties', { filters, page, sortBy }],
+    queryKey:         ['properties', { filters: fetchFilters, page, sortBy }],
     queryFn:          fetchProperties,
     // v5: keep the current page's cards visible while the next page loads
     placeholderData:  keepPreviousData,
