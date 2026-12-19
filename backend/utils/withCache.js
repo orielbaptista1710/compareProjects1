@@ -22,6 +22,11 @@ const makeStore = (maxKeys) => {
 // At most one "cache full" warning per minute per cache, so a flood doesn't flood the logs.
 const FULL_WARN_INTERVAL_MS = 60_000;
 
+// Goes up on every clear. A result whose fetch started before a clear may hold
+// data the clear was meant to remove (e.g. a listing deleted mid-query), so it
+// is returned to that caller but not cached.
+let generation = 0;
+
 const makeWithCache = (store, name) => {
   let lastFullWarn = 0;
 
@@ -29,7 +34,9 @@ const makeWithCache = (store, name) => {
     const cached = store.get(key);
     if (cached !== undefined) return cached;
 
+    const startedAt = generation;
     const result = await fn();
+    if (startedAt !== generation) return result;
     try {
       store.set(key, result, ttl ?? undefined);
     } catch (err) {
@@ -62,10 +69,14 @@ export const createCache = ({ name, maxKeys }) => makeWithCache(makeStore(maxKey
 
 /** Clears every cached key that starts with a given prefix, in every cache. */
 export const invalidateCache = (prefix) => {
+  generation += 1;
   for (const store of allCaches) {
     const keys = store.keys().filter((k) => k.startsWith(prefix));
     if (keys.length) store.del(keys);
   }
 };
 
-export const clearCache = () => allCaches.forEach((store) => store.flushAll());
+export const clearCache = () => {
+  generation += 1;
+  allCaches.forEach((store) => store.flushAll());
+};

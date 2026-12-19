@@ -555,6 +555,13 @@ propertySchema.index({
   projectKey: 1,
 });
 
+// /properties page: every list query filters status + listingType
+// (sale lists exclude rent; intent=rent selects only rent).
+propertySchema.index({
+  status: 1,
+  listingType: 1,
+});
+
 // "Projects" page scope: approved listings by poster (listedBy=developer)
 propertySchema.index({
   status: 1,
