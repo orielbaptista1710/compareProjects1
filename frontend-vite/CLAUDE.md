@@ -18,7 +18,8 @@ Rules for writing frontend code. Structure and test setup are in `../docs/ARCHIT
 - **Missing a value?** Add it to `tokens.css`. Never declare one-off variables in a component's CSS or inline `style={{}}`.
 - **Fonts:** `--font-heading` (Poppins) for headings, prices, buttons; `--font-body` (Inter) for everything else. Sizes `--text-*`, weights `--weight-*`, spacing `--space-1…7`, corners `--radius-sm|md|full`, controls `--control-height`.
 - When you edit an older CSS file, convert the values you touch to tokens. Don't read from legacy `:root` blocks in component CSS (e.g. `NavigationBar.css`); they're being retired.
-- **Stylelint** (`.stylelintrc.json`) is a warning everywhere and an error in migrated files (the `overrides` list). `npm run lint` shows errors only (what CI fails on); `npm run lint:css` shows all warnings. When you finish converting a file/folder, add it to `overrides`.
+- **Stylelint** (`.stylelintrc.json`) is an error (no hex, no `rgb()`/`rgba()`, no `px` font-size) in every CSS file except the `pages/Home/` components, which stay warnings until their owner converts them. `npm run lint` shows errors only (what CI fails on); `npm run lint:css` shows all warnings. When you finish converting a Home file, add it to `overrides`.
+- **Converting a value to a token:** exact matches map straight over (`14px` → `--text-sm`, `8px` → `--space-2`). A value between two tokens snaps to the nearest one, ties round up. Leave spacing and radius under 5px, spacing over 48px and radius over 16px as they are. Scrims and tints use `color-mix(in srgb, var(--color-ink) 50%, transparent)` (or `--color-on-dark`, `--color-primary`), not `rgba()`. The `--ds-*`, `--spf-*`, `--pp-*`, `--brand-*` blocks are old aliases of tokens; their colours already follow `tokens.css`, so don't add new ones.
 
 ## Security
 
