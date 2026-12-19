@@ -104,6 +104,21 @@ describe("GET /api/locations/search", () => {
     expect(labels(res)).toEqual(["Pune"]);
   });
 
+  // Owner/agent listings hide their exact spot; a suggestion must only ever
+  // carry place names, never the address or pincode of the listing behind it.
+  it("returns only place names, never a listing's address or pincode", async () => {
+    const developer = await createUser();
+    await approved(developer, { city: "Pune", locality: "Baner", address: "12 Secret Lane", pincode: "411045" });
+
+    const res = await suggest("?q=ba");
+
+    expect(res.body.results.length).toBeGreaterThan(0);
+    for (const result of res.body.results) {
+      expect(Object.keys(result).every((k) => ["type", "label", "city", "localities", "areaCount"].includes(k))).toBe(true);
+    }
+    expect(JSON.stringify(res.body)).not.toMatch(/Secret Lane|411045/);
+  });
+
   it("matches regex characters literally", async () => {
     const developer = await createUser();
     await approved(developer, { city: "Pune", locality: "Baner" });

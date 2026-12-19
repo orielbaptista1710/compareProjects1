@@ -26,12 +26,12 @@ vi.mock("../../../../contexts/CityContext", () => ({
 const PropertyPage = () => <div>Property page {useParams().id}</div>;
 
 // Fresh client per test so cached search results never leak between tests.
-const renderSearch = () =>
+const renderSearch = (props = {}) =>
   render(
     <QueryClientProvider client={new QueryClient()}>
       <MemoryRouter initialEntries={["/"]}>
         <Routes>
-          <Route path="/" element={<ExpandableSearch />} />
+          <Route path="/" element={<ExpandableSearch {...props} />} />
           <Route path="/property/:id" element={<PropertyPage />} />
         </Routes>
       </MemoryRouter>
@@ -346,6 +346,66 @@ describe("ExpandableSearch", () => {
     await user.keyboard("{ArrowDown}{ArrowDown}{Enter}");
 
     expect(await screen.findByText("Property page f2")).toBeInTheDocument();
+  });
+
+  // MainSearchBar passes the active Projects / Buy / Rent params down.
+  // it.fails = not built yet; flip to it() with the fix.
+  describe("Projects / Buy / Rent tab", () => {
+    it.fails("sends the tab with the search and keeps it on 'See all results'", async () => {
+      API.get.mockResolvedValue(respond([property("p1", "Lodha Park")]));
+      const user = userEvent.setup();
+      renderSearch({ scopeParams: { intent: "rent" } });
+
+      await user.type(screen.getByRole("combobox"), "lodha park");
+
+      const link = await screen.findByRole("link", { name: /see all results/i });
+      expect(API.get.mock.calls[0][0]).toBe("/api/properties/search?query=lodha%20park&limit=3&intent=rent");
+      expect(link).toHaveAttribute("href", "/properties?search=lodha%20park&intent=rent");
+    });
+
+    it.fails("labels a rental's price per month", async () => {
+      API.get.mockResolvedValue(respond([{ ...property("p1", "Hill Rental"), price: 30000, listingType: "rent" }]));
+      const user = userEvent.setup();
+      renderSearch({ scopeParams: { intent: "rent" } });
+
+      await user.type(screen.getByRole("combobox"), "hill");
+
+      await screen.findByText("Hill Rental");
+      expect(screen.getByText(/month/i)).toBeInTheDocument();
+    });
+
+    // /featured and /recent never return rentals, so their suggestions would
+    // be sale listings shown to someone looking to rent.
+    it.fails("under Rent, says no rentals were found instead of suggesting sale listings", async () => {
+      mockNoMatches({ featured: [property("f1", "Featured Heights")] });
+      const user = userEvent.setup();
+      renderSearch({ scopeParams: { intent: "rent" } });
+
+      await user.type(screen.getByRole("combobox"), "zzzz");
+
+      expect(await screen.findByText(/No rentals found/i)).toBeInTheDocument();
+      expect(screen.queryByText("Featured Heights")).not.toBeInTheDocument();
+    });
+  });
+
+  // The backend can take ~50 s to wake from a cold start; same wording as the
+  // Properties page.
+  it.fails("says the server is waking up when a search takes long", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      API.get.mockReturnValue(new Promise(() => {}));
+      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+      renderSearch();
+
+      await user.type(screen.getByRole("combobox"), "lodha");
+      await act(async () => {
+        vi.advanceTimersByTime(9_000);
+      });
+
+      expect(screen.getByText(/waking up the server/i)).toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("shows a generic error when the request fails", async () => {

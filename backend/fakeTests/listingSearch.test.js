@@ -66,6 +66,27 @@ describe("GET /api/properties?search=", () => {
     expect(await search("pune under 50 lakh", "&priceMax=99000000")).toEqual(["Three", "Two"]);
   });
 
+  // The exact query string the home page MainSearchBar builds (Projects tab,
+  // two type pills, 2 BHK and 5+ BHK, a city and two localities).
+  it("understands the URL the home search bar builds", async () => {
+    await listing({ title: "Match", listedBy: "developer", city: "Pune", locality: "Baner", propertyType: "Villa", bhk: 2 });
+    await listing({ title: "Big Match", listedBy: "developer", city: "Pune", locality: "Baner East", propertyType: "Plot", bhk: 6 });
+    await listing({ title: "Owner", listedBy: "owner", city: "Pune", locality: "Baner", propertyType: "Villa", bhk: 2 });
+    await listing({ title: "Wrong area", listedBy: "developer", city: "Pune", locality: "Wakad", propertyType: "Villa", bhk: 2 });
+    await listing({ title: "Three", listedBy: "developer", city: "Pune", locality: "Baner", propertyType: "Villa", bhk: 3 });
+
+    const qs = "propertyType=Villa&propertyType=Plot&bhk=2&bhk=5%2B&listedBy=developer&city=Pune&locality=Baner&locality=Baner+East";
+    expect(await titlesFor(qs)).toEqual(["Big Match", "Match"]);
+  });
+
+  it("Rent tab with typed text returns only rentals", async () => {
+    await listing({ title: "Hill Sale", city: "Pune" });
+    await listing({ title: "Hill Rental", city: "Pune", listingType: "rent", price: 30_000 });
+
+    expect(await search("hill", "&intent=rent")).toEqual(["Hill Rental"]);
+    expect(await search("hill", "&intent=buy")).toEqual(["Hill Sale"]);
+  });
+
   it("keeps a chosen city alongside the search", async () => {
     await listing({ title: "Baner Pune", city: "Pune", locality: "Baner" });
     await listing({ title: "Baner Mumbai", city: "Mumbai", locality: "Baner Road" });

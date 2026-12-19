@@ -9,6 +9,8 @@ import Property from "../models/Property.js";
 import { searchProperties } from "../controllers/searchController.js";
 import { buildSearchIntent, sanitiseQuery, searchCache } from "../services/searchService.js";
 import errorHandler from "../middleware/errorMiddleware.js";
+import propertyRoutes from "../routes/propertyRoutes.js";
+import { searchLimiter } from "../middleware/rateLimiters.js";
 
 // Only the search handler is mounted — this endpoint is public, so the test
 // app doesn't need (and doesn't load) any auth routes.
@@ -168,6 +170,75 @@ describe("GET /api/properties/search", () => {
 
     searchCache.flushAll();
     expect((await search("oberoi")).body.properties).toHaveLength(2);
+  });
+});
+
+// The dropdown sits under the home page's Projects / Buy / Rent tabs and sends
+// the same params the tab sends to /properties (listedBy=developer, intent=buy,
+// intent=rent). A rental's price is per month, so it must never show up as a
+// sale. it.fails = known bug, flip to it() once the fix lands.
+describe("search follows the Projects / Buy / Rent tab", () => {
+  const seed = async () => {
+    await listing({ title: "Skyline Sale Flat", listedBy: "owner" });
+    await listing({ title: "Skyline Rental Flat", listedBy: "owner", listingType: "rent", price: 30_000 });
+    await listing({ title: "Skyline Developer Project", listedBy: "developer" });
+  };
+  const titles = (res) => res.body.properties.map((p) => p.title).sort();
+
+  it.fails("leaves rentals out when no tab is sent", async () => {
+    await seed();
+    expect(titles(await search("skyline"))).toEqual(["Skyline Developer Project", "Skyline Sale Flat"]);
+  });
+
+  it.fails("Buy leaves rentals out", async () => {
+    await seed();
+    expect(titles(await search("skyline", "&intent=buy"))).toEqual([
+      "Skyline Developer Project",
+      "Skyline Sale Flat",
+    ]);
+  });
+
+  it.fails("Rent returns only rentals, marked so the card can say per month", async () => {
+    await seed();
+    const res = await search("skyline", "&intent=rent");
+    expect(titles(res)).toEqual(["Skyline Rental Flat"]);
+    expect(res.body.properties[0].listingType).toBe("rent");
+  });
+
+  it.fails("Projects returns only developer listings", async () => {
+    await seed();
+    expect(titles(await search("skyline", "&listedBy=developer"))).toEqual(["Skyline Developer Project"]);
+  });
+
+  it.fails("caches each tab separately", async () => {
+    await seed();
+    await search("skyline", "&intent=rent");
+    expect(titles(await search("skyline", "&intent=buy"))).not.toContain("Skyline Rental Flat");
+  });
+
+  it("treats unknown or object-shaped tab values as no tab", async () => {
+    await seed();
+    const noTab = titles(await search("skyline"));
+    for (const extra of ["&intent=lease", "&intent[$ne]=x", "&listedBy=admin", "&listedBy[$ne]=x"]) {
+      searchCache.flushAll();
+      const res = await search("skyline", extra);
+      expect(res.status, extra).toBe(200);
+      expect(titles(res), extra).toEqual(noTab);
+    }
+  });
+});
+
+describe("search routes", () => {
+  const routePaths = () => propertyRoutes.stack.map((l) => l.route?.path).filter(Boolean);
+
+  it("rate-limits the dropdown search", () => {
+    const layer = propertyRoutes.stack.find((l) => l.route?.path === "/search");
+    expect(layer.route.stack.map((l) => l.handle)).toContain(searchLimiter);
+  });
+
+  // Unused by the frontend, and it returned owner/agent pincodes.
+  it.fails("no longer serves /location-options", () => {
+    expect(routePaths()).not.toContain("/location-options");
   });
 });
 
