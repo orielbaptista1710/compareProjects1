@@ -1,6 +1,6 @@
 # backend/CLAUDE.md
 
-Rules for writing backend code. These are durable rules. Current open findings live in `../PRODUCTION_READINESS_AUDIT.md`; don't copy them here. Auth/data-store architecture is in `../docs/ARCHITECTURE.md`; the hard rules are in the root `CLAUDE.md`.
+Rules for writing backend code. These are durable rules. Don't copy open audit findings here. Auth/data-store architecture is in `../docs/ARCHITECTURE.md`; the hard rules are in the root `CLAUDE.md`.
 
 ## Security
 
@@ -40,4 +40,5 @@ Rules for writing backend code. These are durable rules. Current open findings l
 ## Tests
 
 - Every new or changed endpoint gets a test in `fakeTests/` (use `fakeTests/helpers/testApp.js`). Cover the unauthorized (401/403) case as well as the happy path.
+- Tests use an in-memory Mongo (`fakeTests/helpers/db.js`); Prisma and Firebase are mocked. Name full-stack route tests `*.int.test.js` so `npm run test:integration` (and CI) picks them up.
 - `npm run lint && npm test` must pass before committing.
