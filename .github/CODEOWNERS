@@ -90,7 +90,20 @@
 # When a render.yaml blueprint is committed, add "/render.yaml @orielbaptista1710" here.
 
 # ---------------------------------------------------------------------------------
-# OPEN PATHS: no owner, so no owner review needed. Keep these LAST.
-# Home page sections only: each new section sits inside a SectionErrorBoundary, so a
-# bug hides that one section instead of crashing the page.
-/frontend-vite/src/pages/Home/
+# OPEN PATHS: no owner, so no owner review needed; a PR touching only these merges
+# once CI is green. UI only (pages, components, styles), so the team can restyle
+# without waiting on the owner. Home sections sit inside a SectionErrorBoundary, so a
+# bug there hides that one section instead of crashing the page.
+/frontend-vite/src/pages/
+/frontend-vite/src/components/
+/frontend-vite/src/features/
+/frontend-vite/src/layouts/
+/frontend-vite/src/shared/
+/frontend-vite/src/styles/
+/frontend-vite/src/assests/
+/frontend-vite/src/*.css
+
+# Re-protected: route guards live inside components/, which is open above. These
+# lines must stay AFTER the open paths, because GitHub uses the last matching line.
+/frontend-vite/src/components/ProtectedRoute.jsx @orielbaptista1710
+/frontend-vite/src/components/ProtectedCustomerRoute.jsx @orielbaptista1710
