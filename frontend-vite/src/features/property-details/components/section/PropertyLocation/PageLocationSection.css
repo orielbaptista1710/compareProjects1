@@ -7,7 +7,7 @@
   display: flex;
   align-items: flex-start;
   gap: .35rem;
-  font-size: .85rem;
+  font-size: var(--text-sm);
   color: var(--color-placeholder);
   margin: 0 0 .9rem;
   line-height: 1.5;
@@ -21,7 +21,7 @@
 
 /* Map frame */
 .ls-map-frame {
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   overflow: hidden;
   border: 1px solid var(--color-line);
   margin-bottom: .6rem;
@@ -40,15 +40,15 @@
   gap: .5rem;
   background: var(--color-surface-subtle);
   border: 1px solid var(--color-line);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   color: var(--color-placeholder);
-  font-size: .83rem;
+  font-size: var(--text-help);
   margin-bottom: .6rem;
 }
 
 .ls-map-ext-link {
   color: var(--color-primary);
-  font-size: .8rem;
+  font-size: var(--text-help);
   text-decoration: none;
 }
 
@@ -57,7 +57,7 @@
 /* Open maps link */
 .ls-open-maps {
   display: inline-block;
-  font-size: .78rem;
+  font-size: var(--text-xs);
   color: var(--color-primary);
   text-decoration: none;
   margin-bottom: 1rem;
@@ -69,8 +69,8 @@
 .ls-landmarks { margin-top: .25rem; }
 
 .ls-landmarks__heading {
-  font-size: .78rem;
-  font-weight: 600;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
   color: var(--color-ink);
   margin: 0 0 .6rem;
 }
@@ -88,9 +88,9 @@
   padding: .6rem .8rem;
   background: var(--color-surface-subtle);
   border: 1px solid var(--color-line);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   text-decoration: none;
-  transition: border-color .15s;
+  transition: border-color var(--dur-fast);
 }
 
 .ls-landmark:hover { border-color: var(--color-placeholder); }
@@ -98,8 +98,8 @@
 .ls-landmark__ico { color: var(--color-line-strong); flex-shrink: 0; }
 
 .ls-landmark__name {
-  font-size: .8rem;
-  font-weight: 500;
+  font-size: var(--text-help);
+  font-weight: var(--weight-medium);
   color: var(--color-ink);
   flex: 1;
   white-space: nowrap;
@@ -108,7 +108,7 @@
 }
 
 .ls-landmark__arrow {
-  font-size: .72rem;
+  font-size: var(--text-xs);
   color: var(--color-placeholder);
   flex-shrink: 0;
 }

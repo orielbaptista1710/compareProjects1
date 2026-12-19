@@ -10,12 +10,12 @@
   --pp-border:    var(--color-line);
   --pp-bg:        var(--color-bg-page);
   --pp-white:     var(--color-surface);
-  --pp-radius:    12px;
-  --pp-radius-sm: 8px;
-  --pp-navbar-h:  70px;
+  --pp-radius:    var(--radius-md);
+  --pp-radius-sm: var(--radius-sm);
+  --pp-navbar-h:  var(--site-header-height);
   --pp-tab-h:     48px;
   --pp-sidebar-w: 360px;
-  --pp-gap:       1rem;
+  --pp-gap:       var(--space-4);
   --pp-ease:      cubic-bezier(.4,0,.2,1);
 }
 
@@ -49,7 +49,7 @@
   min-height: 50vh;
   gap: .8rem;
   color: var(--pp-sub);
-  font-size: .9rem;
+  font-size: var(--text-sm);
 }
 
 .pp-loading__ring {
@@ -69,7 +69,7 @@
   justify-content: center;
   min-height: 40vh;
   color: var(--pp-sub);
-  font-size: .95rem;
+  font-size: var(--text-body);
 }
 
 .pp-state--error { color: var(--color-error-text); }
@@ -93,8 +93,8 @@
 
 .pp-hero__chip {
   display: inline-block;
-  font-size: .7rem;
-  font-weight: 600;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
   text-transform: uppercase;
   letter-spacing: .08em;
   color: var(--pp-sub);
@@ -103,7 +103,7 @@
 
 .pp-hero__title {
   font-size: clamp(1.25rem, 2.2vw, 1.6rem);
-  font-weight: 700;
+  font-weight: var(--weight-bold);
   color: var(--pp-text);
   line-height: 1.25;
   margin: 0 0 .35rem;
@@ -114,7 +114,7 @@
   display: flex;
   align-items: center;
   gap: .3rem;
-  font-size: .85rem;
+  font-size: var(--text-sm);
   color: var(--pp-sub);
   margin: 0;
 }
@@ -140,7 +140,7 @@
 
 .pp-price-block__sub {
   display: block;
-  font-size: .78rem;
+  font-size: var(--text-xs);
   color: var(--pp-sub);
   margin-top: .1rem;
   text-align: right;
@@ -153,11 +153,11 @@
   align-items: center;
   gap: .4rem;
   padding: .4rem .85rem;
-  border-radius: 999px;
+  border-radius: var(--radius-full);
   border: 1px solid var(--pp-border);
   background: var(--pp-white);
-  font-size: .8rem;
-  font-weight: 500;
+  font-size: var(--text-help);
+  font-weight: var(--weight-medium);
   color: var(--pp-text);
   cursor: pointer;
   transition: border-color .18s, background .18s;
@@ -198,13 +198,13 @@
   display: inline-flex;
   align-items: center;
   gap: .3rem;
-  font-size: .73rem;
-  font-weight: 500;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
   color: var(--pp-sub);
   background: var(--color-surface-subtle);
   border: 1px solid var(--pp-border);
   padding: .25rem .65rem;
-  border-radius: 999px;
+  border-radius: var(--radius-full);
 }
 
 .pp-trust-badge svg        { color: var(--color-success); }
@@ -214,7 +214,7 @@
    furnishing — a quick-glance summary in the hero; the fuller breakdown
    lives in the Key Details / Project Information cards below. */
 .pp-hero__meta-line {
-  font-size: .8rem;
+  font-size: var(--text-help);
   color: var(--pp-sub);
   margin-top: .85rem;
   padding-top: .85rem;
@@ -232,7 +232,7 @@
   width: 36px;
   height: 36px;
   min-width: 36px;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   border: 1px solid var(--pp-border);
   background: var(--pp-white);
   display: flex;
@@ -260,8 +260,8 @@
 }
 
 .pp-config-label {
-  font-size: .78rem;
-  font-weight: 700;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
   color: var(--pp-sub);
   margin-bottom: .6rem;
 }
@@ -289,7 +289,7 @@
   text-decoration: none;
   scroll-snap-align: start;
   flex-shrink: 0;
-  transition: border-color .15s ease, background .15s ease;
+  transition: border-color var(--dur-fast) ease, background var(--dur-fast) ease;
 }
 
 .pp-config-tile:hover,
@@ -305,8 +305,8 @@
 }
 
 .pp-config-tile__top {
-  font-size: .78rem;
-  font-weight: 700;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
   color: var(--pp-text);
   white-space: nowrap;
 }
@@ -317,7 +317,7 @@
   display: flex;
   align-items: center;
   gap: .15rem;
-  font-size: .72rem;
+  font-size: var(--text-xs);
   color: var(--pp-sub);
   white-space: nowrap;
 }
@@ -341,7 +341,7 @@
   border-radius: 0;
   border-left: none;
   border-right: none;
-  box-shadow: 0 2px 8px rgba(0,0,0,.07);
+  box-shadow: var(--shadow-sm);
 }
 
 .pp-tab-wrapper {
@@ -360,7 +360,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: color .15s;
+  transition: color var(--dur-fast);
 }
 
 .pp-tab-chevron:hover { color: var(--pp-text); }
@@ -380,13 +380,13 @@
   padding: 0 1rem;
   border: none;
   background: transparent;
-  font-size: .83rem;
-  font-weight: 500;
+  font-size: var(--text-help);
+  font-weight: var(--weight-medium);
   color: var(--pp-sub);
   cursor: pointer;
   white-space: nowrap;
   position: relative;
-  transition: color .15s;
+  transition: color var(--dur-fast);
 }
 
 .pp-tab-btn::after {
@@ -400,7 +400,7 @@
 }
 
 .pp-tab-btn:hover           { color: var(--pp-text); }
-.pp-tab-btn--active         { color: var(--pp-text); font-weight: 600; }
+.pp-tab-btn--active         { color: var(--pp-text); font-weight: var(--weight-semibold); }
 .pp-tab-btn--active::after  { transform: scaleX(1); }
 
 /* ── Sections ──────────────────────────────────────────────── */
@@ -421,8 +421,8 @@
 }
 
 .pp-card__title {
-  font-size: .95rem;
-  font-weight: 700;
+  font-size: var(--text-body);
+  font-weight: var(--weight-bold);
   color: var(--pp-text);
   margin: 0 0 1rem;
   padding-bottom: .75rem;
@@ -449,8 +449,8 @@
 .pp-key-item:last-child { border-right: none; }
 
 .pp-key-item__lbl {
-  font-size: .68rem;
-  font-weight: 500;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
   color: var(--pp-sub);
   text-transform: uppercase;
   letter-spacing: .05em;
@@ -458,14 +458,14 @@
 }
 
 .pp-key-item__val {
-  font-size: .9rem;
-  font-weight: 600;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
   color: var(--pp-text);
 }
 
 /* ── Description ───────────────────────────────────────────── */
 .pp-desc-text {
-  font-size: .9rem;
+  font-size: var(--text-sm);
   line-height: 1.75;
   color: var(--color-ink);
   margin: 0;
@@ -475,8 +475,8 @@
   background: none;
   border: none;
   color: var(--pp-purple);
-  font-size: .82rem;
-  font-weight: 600;
+  font-size: var(--text-help);
+  font-weight: var(--weight-semibold);
   cursor: pointer;
   padding: .5rem 0 0;
   display: inline-block;
@@ -498,11 +498,11 @@
 
 .pp-info-row:last-child { border-bottom: none; }
 
-.pp-info-row__lbl { font-size: .83rem; color: var(--pp-sub); }
+.pp-info-row__lbl { font-size: var(--text-help); color: var(--pp-sub); }
 
 .pp-info-row__val {
-  font-size: .83rem;
-  font-weight: 600;
+  font-size: var(--text-help);
+  font-weight: var(--weight-semibold);
   color: var(--pp-text);
   text-align: right;
 }
@@ -530,8 +530,8 @@
   border: 1px solid var(--color-highlight);
   background: var(--color-highlight);
   color: var(--color-ink);
-  font-size: .88rem;
-  font-weight: 600;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
   cursor: pointer;
   transition: opacity .18s;
 }
@@ -555,8 +555,8 @@
 
 .pp-price-summary__label {
   display: block;
-  font-size: .7rem;
-  font-weight: 600;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
   text-transform: uppercase;
   letter-spacing: .07em;
   color: var(--pp-sub);
@@ -565,7 +565,7 @@
 
 .pp-price-summary__amount {
   display: block;
-  font-size: 1.5rem;
+  font-size: var(--text-xl);
   font-weight: 800;
   color: var(--pp-text);
   letter-spacing: -.02em;
@@ -574,14 +574,14 @@
 .pp-price-summary__row {
   display: flex;
   justify-content: space-between;
-  font-size: .82rem;
+  font-size: var(--text-help);
   color: var(--pp-sub);
   padding: .3rem 0;
   border-bottom: 1px solid var(--color-bg-page);
 }
 
 .pp-price-summary__row:last-child           { border-bottom: none; }
-.pp-price-summary__row span:last-child      { font-weight: 600; color: var(--pp-text); }
+.pp-price-summary__row span:last-child      { font-weight: var(--weight-semibold); color: var(--pp-text); }
 
 /* Download button */
 .pp-dl-btn {
@@ -595,8 +595,8 @@
   color: var(--color-on-dark);
   border: none;
   border-radius: var(--pp-radius-sm);
-  font-size: .88rem;
-  font-weight: 700;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
   cursor: pointer;
   transition: opacity .18s;
 }
@@ -631,9 +631,9 @@
 @media (max-width: 480px) {
   .pp-key-grid            { grid-template-columns: 1fr; }
   .pp-hero                { padding: 1rem; }
-  .pp-hero__title         { font-size: 1.2rem; }
-  .pp-price-block__main   { font-size: 1.35rem; }
-  .pp-tab-btn             { padding: 0 .75rem; font-size: .78rem; }
+  .pp-hero__title         { font-size: var(--text-lg); }
+  .pp-price-block__main   { font-size: var(--text-xl); }
+  .pp-tab-btn             { padding: 0 .75rem; font-size: var(--text-xs); }
 }
 
 /* ── Accessibility ─────────────────────────────────────────── */
