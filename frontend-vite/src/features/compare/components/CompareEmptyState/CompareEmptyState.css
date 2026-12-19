@@ -50,24 +50,24 @@
 .empty-compare__icon--ghost rect { stroke: var(--color-text-disabled); }
 
 .empty-compare__plus {
-  font-size: 1.5rem;
+  font-size: var(--text-xl);
   font-weight: 300;
   color: var(--color-text-disabled);
   line-height: 1;
-  margin-bottom: 4px;
+  margin-bottom: var(--space-1);
 }
 
 /* ── Text ── */
 .empty-compare__title {
   font-family: var(--font-heading);
-  font-size: 1.5rem;
+  font-size: var(--text-xl);
   font-weight: var(--weight-semibold);
   color: var(--color-text-primary);
   margin: 0 0 0.6rem;
 }
 
 .empty-compare__desc {
-  font-size: 0.9rem;
+  font-size: var(--text-sm);
   color: var(--color-text-muted);
   line-height: 1.65;
   margin: 0 0 2rem;
@@ -87,7 +87,7 @@
   font-size: var(--text-sm);
   font-weight: var(--weight-semibold);
   cursor: pointer;
-  transition: background 0.15s ease, transform 0.15s ease;
+  transition: background var(--dur-fast) ease, transform var(--dur-fast) ease;
 }
 
 .empty-compare__btn:hover {

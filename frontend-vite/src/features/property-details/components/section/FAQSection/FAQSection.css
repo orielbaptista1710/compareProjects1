@@ -5,7 +5,7 @@
 .faq-root { width: 100%; }
 
 .faq-empty {
-  font-size: .85rem;
+  font-size: var(--text-sm);
   color: var(--color-placeholder);
   text-align: center;
   padding: 1.25rem 0;
@@ -42,16 +42,16 @@
 
 .faq-q__index {
   flex-shrink: 0;
-  font-size: .7rem;
-  font-weight: 700;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
   color: var(--color-primary);
   min-width: 22px;
 }
 
 .faq-q__text {
   flex: 1;
-  font-size: .875rem;
-  font-weight: 500;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
   color: var(--color-ink);
   line-height: 1.45;
 }
@@ -80,7 +80,7 @@
 
 .faq-a__text {
   overflow: hidden;
-  font-size: .845rem;
+  font-size: var(--text-sm);
   color: var(--color-ink-muted);
   line-height: 1.7;
   padding: 0 0 0 1.6rem;
@@ -100,13 +100,13 @@
   margin: .85rem 0 0;
   background: none;
   border: 1px solid var(--color-line);
-  border-radius: 999px;
+  border-radius: var(--radius-full);
   padding: .45rem 1.2rem;
-  font-size: .78rem;
-  font-weight: 600;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
   color: var(--color-ink);
   cursor: pointer;
-  transition: border-color .15s;
+  transition: border-color var(--dur-fast);
 }
 
 .faq-toggle-all:hover { border-color: var(--color-placeholder); }
@@ -121,6 +121,6 @@
 
 @media (max-width: 480px) {
   .faq-q { padding: .8rem 0; }
-  .faq-q__text { font-size: .83rem; }
-  .faq-a__text { font-size: .8rem; padding-left: 1.4rem; }
+  .faq-q__text { font-size: var(--text-help); }
+  .faq-a__text { font-size: var(--text-help); padding-left: 1.4rem; }
 }

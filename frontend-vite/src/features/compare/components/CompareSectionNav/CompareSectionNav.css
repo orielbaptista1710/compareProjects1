@@ -34,9 +34,9 @@
   height: 40px;
   padding: 0 0.9rem;
   border: 1px solid var(--color-line);
-  border-radius: 999px;
+  border-radius: var(--radius-full);
   color: var(--color-ink);
-  font-size: 0.8rem;
+  font-size: var(--text-help);
   white-space: nowrap;
   text-decoration: none;
   transition: background var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
@@ -48,7 +48,7 @@
   background: var(--color-primary-tint);
   border-color: var(--color-surface-tint-strong);
   color: var(--color-primary);
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
 }
 
 .csn__diff {
@@ -57,7 +57,7 @@
   align-items: center;
   gap: 0.35rem;
   min-height: 40px;
-  font-size: 0.8rem;
+  font-size: var(--text-help);
   color: var(--color-ink);
   white-space: nowrap;
   cursor: pointer;
@@ -97,8 +97,8 @@
     width: 100%;
     padding: 0 0.75rem;
     border: none;
-    border-radius: 8px;
-    font-size: 0.875rem;
+    border-radius: var(--radius-sm);
+    font-size: var(--text-sm);
   }
 
   .csn__diff {
