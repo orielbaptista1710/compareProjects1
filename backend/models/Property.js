@@ -49,6 +49,10 @@ const propertySchema = new mongoose.Schema({
   listingType: { type: String, enum: ['sale', 'resale', 'rent'] },
   // Set server-side from the poster's account, never from the request body.
   listedBy: { type: String, enum: Object.values(LISTED_BY) },
+  // Owner/agent opt-in: show address, landmarks, mapLink and coordinates
+  // publicly (constants/propertyProjections.js). Off by default; ignored for
+  // developer listings, which always show them.
+  showExactLocation: { type: Boolean, default: false },
 
   //new added needs to be generated from title and developerName
   projectName: { type: String, trim: true }, //used in sale and resale - NEW

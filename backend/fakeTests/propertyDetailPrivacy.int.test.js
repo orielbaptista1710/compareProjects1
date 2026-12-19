@@ -71,6 +71,17 @@ describe.each([LISTED_BY.OWNER, LISTED_BY.AGENT])("%s listing", (listedBy) => {
     expect(neighbour).toBeTruthy();
     expectNoExactSpot(neighbour);
   });
+
+  it("opted in (showExactLocation): /:id and /related/:id keep the exact spot", async () => {
+    const viewed = await createProperty({ status: "approved", listedBy: LISTED_BY.DEVELOPER });
+    const listing = await individualListing(listedBy, { title: "Open Home", showExactLocation: true });
+
+    const detail = await request(app).get(`/api/properties/${listing._id}`);
+    const related = await request(app).get(`/api/properties/related/${viewed._id}`);
+
+    expect(detail.body).toMatchObject({ address: EXACT_SPOT.address, coordinates: EXACT_SPOT.coordinates });
+    expect(related.body.find((p) => p.title === "Open Home")).toMatchObject({ address: EXACT_SPOT.address });
+  });
 });
 
 describe("developer listing (a project is a public place)", () => {

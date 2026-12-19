@@ -56,6 +56,20 @@ describe("GET /api/properties", () => {
     }
   });
 
+  it.each([LISTED_BY.OWNER, LISTED_BY.AGENT])("%s who opted in (showExactLocation) keeps the full location", async (listedBy) => {
+    await individualListing(listedBy, { title: `Open home of ${listedBy}`, showExactLocation: true });
+
+    const res = await request(app).get("/api/properties");
+    const card = res.body.data.find((c) => c.title === `Open home of ${listedBy}`);
+
+    expect(card).toMatchObject({
+      address: EXACT_SPOT.address,
+      mapLink: EXACT_SPOT.mapLink,
+      coordinates: EXACT_SPOT.coordinates,
+      showExactLocation: true,
+    });
+  });
+
   it("developer listing card keeps its full location", async () => {
     await createProperty({ status: "approved", listedBy: LISTED_BY.DEVELOPER, title: "Dev Project", ...EXACT_SPOT });
 

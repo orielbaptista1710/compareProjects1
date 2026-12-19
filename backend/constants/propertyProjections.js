@@ -11,18 +11,23 @@
 //   - GET /api/properties, /related/:id, /:id (controllers/propertyController.js)
 //   - GET /api/customerActivity/my-activity and PUT /compare
 //     (routes/customerActivityRoutes.js, its own COMPARE_PROPERTY_FIELDS)
+// Each of those must also select showExactLocation, or an opted-in listing
+// stays hidden.
 
 import { LISTED_BY } from './roles.js';
 
 // An owner's or agent's listing is often someone's home, so public endpoints
 // show only its city, locality and pincode, never the exact spot. Developer
 // projects (and old listings with no listedBy) are public places and keep it.
+// An owner or agent can opt in with showExactLocation; only true counts, so a
+// missing value (older listings, lean reads) stays hidden.
 const EXACT_SPOT_FIELDS = ['address', 'landmarks', 'mapLink', 'coordinates'];
 const INDIVIDUAL_POSTERS = new Set([LISTED_BY.OWNER, LISTED_BY.AGENT]);
 
 export const withoutExactSpotForIndividuals = (property) => {
   const listedBy = String(property.listedBy ?? '').trim().toLowerCase();
   if (!INDIVIDUAL_POSTERS.has(listedBy)) return property;
+  if (property.showExactLocation === true) return property;
   // A Mongoose document keeps its fields in internals a spread doesn't remove,
   // so work on its plain JSON form.
   const safe = typeof property.toJSON === 'function' ? property.toJSON() : { ...property };
@@ -42,7 +47,7 @@ export const PUBLIC_LIST_FIELDS = [
   'amenities facilities security',
   'bathrooms balconies parkings floor totalFloors floorLabel wing tower phase',
   'furnishing facing ageOfProperty unitsAvailable',
-  'state city locality pincode address landmarks mapLink coordinates',
+  'state city locality pincode address landmarks mapLink coordinates showExactLocation',
   'metadata.analytics.popularityScore',
 ].join(' ');
 

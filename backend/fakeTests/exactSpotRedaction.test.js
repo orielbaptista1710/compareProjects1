@@ -15,6 +15,18 @@ describe("withoutExactSpotForIndividuals", () => {
     expect(out).toEqual({ listedBy: " Owner ", city: "Mumbai" });
   });
 
+  it("keeps the exact spot only when the poster opted in with showExactLocation: true", () => {
+    const optedIn = { listedBy: "owner", city: "Mumbai", showExactLocation: true, ...SPOT };
+
+    expect(withoutExactSpotForIndividuals(optedIn)).toEqual(optedIn);
+    // Anything but true stays hidden: a missing value (older listings, lean
+    // reads), false, or a string that slipped past validation.
+    for (const showExactLocation of [undefined, false, "true", 1]) {
+      const out = withoutExactSpotForIndividuals({ listedBy: "agent", showExactLocation, ...SPOT });
+      expect(out, String(showExactLocation)).not.toHaveProperty("address");
+    }
+  });
+
   it("redacts a Mongoose document, not just a plain object", () => {
     const doc = new Property({ listedBy: "agent", city: "Mumbai", ...SPOT });
 

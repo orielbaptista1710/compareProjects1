@@ -24,7 +24,7 @@ const COMPARE_PROPERTY_FIELDS = [
   'amenities facilities security',
   'bathrooms balconies parkings floor totalFloors wing tower phase',
   'furnishing facing ageOfProperty unitsAvailable',
-  'state city locality pincode address landmarks mapLink',
+  'state city locality pincode address landmarks mapLink showExactLocation',
   'metadata.analytics.popularityScore',
 ].join(' ');
 const DEFAULT_HEART_PAGE_SIZE = 20;

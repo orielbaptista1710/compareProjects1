@@ -86,6 +86,27 @@ describe.each([LISTED_BY.OWNER, LISTED_BY.AGENT])("%s listing in a customer's co
   });
 });
 
+describe("owner listing that opted in (showExactLocation)", () => {
+  it("keeps the full location on both compare endpoints", async () => {
+    const listing = await createProperty({
+      status: "approved",
+      listedBy: LISTED_BY.OWNER,
+      ownerModel: OWNER_MODEL.CUSTOMER,
+      userId: poster._id,
+      showExactLocation: true,
+      ...EXACT_SPOT,
+    });
+
+    const put = await compare([listing._id]);
+    const get = await request(app)
+      .get("/api/customerActivity/my-activity")
+      .set(loginAsCustomer(shopper, verifyIdToken));
+
+    expect(put.body.compareProperties[0]).toMatchObject({ address: EXACT_SPOT.address, mapLink: EXACT_SPOT.mapLink });
+    expect(get.body.compareProperties[0]).toMatchObject({ address: EXACT_SPOT.address, mapLink: EXACT_SPOT.mapLink });
+  });
+});
+
 describe("developer listing in a customer's compare list", () => {
   it("keeps the full location on both compare endpoints", async () => {
     const listing = await createProperty({ status: "approved", listedBy: LISTED_BY.DEVELOPER, ...EXACT_SPOT });
