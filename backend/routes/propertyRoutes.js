@@ -18,7 +18,6 @@ import {
   getFilterOptions,
   getPropertiesByType, 
   getLocalitiesByCity,
-  getLocationOptions,
   getFeaturedProperties,
   getRecentProperties,
   getRelatedProperties,
@@ -36,7 +35,6 @@ const router = express.Router();
 // ── Public – filter meta / dropdowns ──────────────────────────
 router.get('/filters', publicLimiter, getFilterOptions); //filtervalues for filterpanel dropdowns
 router.get('/localities-by-type', publicLimiter, getPropertiesByType); // footer
-router.get('/location-options', searchLimiter, getLocationOptions);//used in locationSearchBar in MainSerchBar
 
 // ── Public – curated / discovery ──────────────────────────────
 router.get('/featured', readLimiter, getFeaturedProperties);//homepage hero

@@ -36,7 +36,6 @@ Auth column: `none` = no auth middleware. Mount points are in `backend/server.js
 | GET | /api/properties | routes/propertyRoutes.js:57 | no (readLimiter) | public | query (filters, page) | Property (approved only, find :318) | no |
 | GET | /api/properties/filters | routes/propertyRoutes.js:37 | no | public | — | Property | no |
 | GET | /api/properties/localities-by-type | routes/propertyRoutes.js:38 | no | public | — | Property | no |
-| GET | /api/properties/location-options | routes/propertyRoutes.js:39 | no (searchLimiter) | public | query | Property | no |
 | GET | /api/properties/featured | routes/propertyRoutes.js:42 | no | public | query (city) | Property | no |
 | GET | /api/properties/recent | routes/propertyRoutes.js:43 | no | public | query | Property | no |
 | GET | /api/properties/search | routes/propertyRoutes.js:44 | no (searchLimiter) | public | query (query, limit) | Property (via searchService) | no |

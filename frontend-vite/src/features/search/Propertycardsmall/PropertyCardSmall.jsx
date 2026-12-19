@@ -8,6 +8,7 @@ import { useCompare } from "../../../contexts/CompareContext";
 import { MAX_COMPARE } from "../../../hooks/useCompareList";
 import { posterOf, POSTER, POSTER_LABELS } from "../../../constants/roles";
 import { formatCurrencyShort } from "../../../utils/formatters";
+import { LISTING_TYPES } from "../../../constants/listingRules";
 import { getOptimizedPropertyImage, fallbackImg } from "../../../utils/propertyHelpers";
 
 // disableNavigation — pass true when the parent (e.g. ExpandableSearch) owns
@@ -88,7 +89,10 @@ const PropertyCardSmall = ({ property, disableNavigation = false }) => {
       </div>
 
       <div className="psm-side">
-        <div className="psm-price">{formatCurrencyShort(property?.price)}</div>
+        <div className="psm-price">
+          {formatCurrencyShort(property?.price)}
+          {property?.listingType === LISTING_TYPES.RENT && "/month"}
+        </div>
 
         <button
           className="psm-compare-btn"

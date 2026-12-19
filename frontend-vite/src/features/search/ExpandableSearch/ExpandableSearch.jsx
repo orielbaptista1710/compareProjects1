@@ -20,6 +20,16 @@ const RATE_LIMIT_MESSAGE = "Too many searches — please wait a moment and try a
 const PLACEHOLDER_TYPE_MS = 60; // per letter
 const PLACEHOLDER_HOLD_MS = 1800; // full sentence stays readable
 const PLACEHOLDER_FIRST_HOLD_MS = 3000;
+// The backend can take ~50 s to wake from a cold start; same as the Properties page.
+const SLOW_SEARCH_MS = 8_000;
+const NO_SCOPE = {};
+
+// The Projects / Buy / Rent params as a query string ("" when none).
+const scopeQuery = (scopeParams) => new URLSearchParams(scopeParams).toString();
+const withScope = (url, scopeParams) => {
+  const qs = scopeQuery(scopeParams);
+  return qs ? `${url}&${qs}` : url;
+};
 
 // Example searches shown (one at a time) in the empty input, so users see what
 // they can type. The picked city is woven in.
@@ -43,9 +53,9 @@ const buildPlaceholders = (city) => {
 
 // react-query passes an AbortSignal and cancels the request when the query
 // key changes, so a slow response for an older query is simply dropped.
-const fetchSearchResults = async ({ queryKey: [, query], signal }) => {
+const fetchSearchResults = async ({ queryKey: [, query, scopeParams], signal }) => {
   const { data } = await API.get(
-    `/api/properties/search?query=${encodeURIComponent(query)}&limit=3`,
+    withScope(`/api/properties/search?query=${encodeURIComponent(query)}&limit=3`, scopeParams),
     { signal }
   );
   return Array.isArray(data)
@@ -67,9 +77,12 @@ const fetchRecommendations = async ({ queryKey: [, city], signal }) => {
   return featured.length ? featured : get("/api/properties/recent");
 };
 
-const ExpandableSearch = () => {
+// scopeParams: the active Projects / Buy / Rent params from MainSearchBar
+// ({ listedBy: "developer" } or { intent: "buy" | "rent" }).
+const ExpandableSearch = ({ scopeParams = NO_SCOPE }) => {
   const navigate = useNavigate();
   const { city } = useCity();
+  const isRent = scopeParams.intent === "rent";
   const idPrefix = useId();
   const listboxId = `${idPrefix}-listbox`;
 
@@ -127,7 +140,7 @@ const ExpandableSearch = () => {
   const trimmedRawQuery = query.trim();
 
   const { data, error: queryError, isFetching, refetch } = useQuery({
-    queryKey: ["property-search", trimmedQuery],
+    queryKey: ["property-search", trimmedQuery, scopeParams],
     queryFn: fetchSearchResults,
     enabled: trimmedQuery.length >= 2,
     staleTime: 60_000,
@@ -158,18 +171,31 @@ const ExpandableSearch = () => {
     // null = no city picked → site-wide (the fetcher reads the city from the key).
     queryKey: ["search-recommendations", city || null],
     queryFn: fetchRecommendations,
-    enabled: searchEmpty,
+    // /featured and /recent are sale listings only: no use to someone renting.
+    enabled: searchEmpty && !isRent,
     staleTime: 5 * 60_000,
     // A failed recommendation fetch just falls back to "No properties found".
     retry: false,
   });
 
-  const recommendations = searchEmpty && recData ? recData : NO_RESULTS;
+  // !isRent too: a cached list from an earlier Buy search must not show under Rent.
+  const recommendations = searchEmpty && !isRent && recData ? recData : NO_RESULTS;
   const isRecommending = recommendations.length > 0;
   // What the list, arrow keys and Enter act on: results, else recommendations.
   const items = isRecommending ? recommendations : results;
 
   const isBusy = isSearchBusy || (searchEmpty && recFetching && !recData);
+
+  // After a few seconds of "Searching…", say why (Render cold start).
+  const [isSlow, setIsSlow] = useState(false);
+  useEffect(() => {
+    if (!isBusy) return undefined;
+    const timer = setTimeout(() => setIsSlow(true), SLOW_SEARCH_MS);
+    return () => {
+      clearTimeout(timer);
+      setIsSlow(false);
+    };
+  }, [isBusy]);
 
   // Gate visibility off the raw query length too, so clearing the input
   // hides the dropdown immediately instead of waiting for the debounce.
@@ -277,14 +303,14 @@ const ExpandableSearch = () => {
           {isBusy && (
             <div className="search-loading" role="status" aria-live="polite">
               <span className="loading-spinner" aria-hidden="true" />
-              Searching…
+              {isSlow ? "Waking up the server, this can take up to a minute…" : "Searching…"}
             </div>
           )}
           {error && !isBusy && <div className="search-error" role="alert">{error}</div>}
           {showResults && items.length === 0 && (
             <div className="no-results" role="status">
               <Home size={28} aria-hidden="true" />
-              <p>No properties found</p>
+              <p>{isRent ? "No rentals found" : "No properties found"}</p>
             </div>
           )}
           {hasItems && (
@@ -334,7 +360,7 @@ const ExpandableSearch = () => {
               {/* Nothing matched, so there's no wider result list to link to. */}
               {!isRecommending && (
                 <Link
-                  to={`/properties?search=${encodeURIComponent(trimmedQuery)}`}
+                  to={withScope(`/properties?search=${encodeURIComponent(trimmedQuery)}`, scopeParams)}
                   className="search-results-all"
                   onClick={closeDropdown}
                 >

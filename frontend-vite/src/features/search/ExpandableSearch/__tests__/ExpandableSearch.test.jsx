@@ -349,9 +349,8 @@ describe("ExpandableSearch", () => {
   });
 
   // MainSearchBar passes the active Projects / Buy / Rent params down.
-  // it.fails = not built yet; flip to it() with the fix.
   describe("Projects / Buy / Rent tab", () => {
-    it.fails("sends the tab with the search and keeps it on 'See all results'", async () => {
+    it("sends the tab with the search and keeps it on 'See all results'", async () => {
       API.get.mockResolvedValue(respond([property("p1", "Lodha Park")]));
       const user = userEvent.setup();
       renderSearch({ scopeParams: { intent: "rent" } });
@@ -363,7 +362,7 @@ describe("ExpandableSearch", () => {
       expect(link).toHaveAttribute("href", "/properties?search=lodha%20park&intent=rent");
     });
 
-    it.fails("labels a rental's price per month", async () => {
+    it("labels a rental's price per month", async () => {
       API.get.mockResolvedValue(respond([{ ...property("p1", "Hill Rental"), price: 30000, listingType: "rent" }]));
       const user = userEvent.setup();
       renderSearch({ scopeParams: { intent: "rent" } });
@@ -376,7 +375,7 @@ describe("ExpandableSearch", () => {
 
     // /featured and /recent never return rentals, so their suggestions would
     // be sale listings shown to someone looking to rent.
-    it.fails("under Rent, says no rentals were found instead of suggesting sale listings", async () => {
+    it("under Rent, says no rentals were found instead of suggesting sale listings", async () => {
       mockNoMatches({ featured: [property("f1", "Featured Heights")] });
       const user = userEvent.setup();
       renderSearch({ scopeParams: { intent: "rent" } });
@@ -390,7 +389,7 @@ describe("ExpandableSearch", () => {
 
   // The backend can take ~50 s to wake from a cold start; same wording as the
   // Properties page.
-  it.fails("says the server is waking up when a search takes long", async () => {
+  it("says the server is waking up when a search takes long", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     try {
       API.get.mockReturnValue(new Promise(() => {}));

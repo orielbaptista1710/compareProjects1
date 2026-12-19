@@ -343,9 +343,8 @@ describe("LocationSearchBar accessibility", () => {
   });
 });
 
-// it.fails = known bug, flip to it() with the fix.
 describe("LocationSearchBar failures and Enter", () => {
-  it.fails("says the lookup failed instead of 'No matches'", async () => {
+  it("says the lookup failed instead of 'No matches'", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     API.get.mockRejectedValue({ name: "AxiosError", response: { status: 429 } });
     const user = userEvent.setup();
@@ -357,7 +356,7 @@ describe("LocationSearchBar failures and Enter", () => {
     expect(screen.queryByText(/No matches/)).not.toBeInTheDocument();
   });
 
-  it.fails("keeps loading, not 'No matches', while a newer lookup is still running", async () => {
+  it("keeps loading, not 'No matches', while a newer lookup is still running", async () => {
     // Each request stays open until it is aborted, then rejects like axios does.
     API.get.mockImplementation(
       (url, { signal }) =>
@@ -377,7 +376,7 @@ describe("LocationSearchBar failures and Enter", () => {
     expect(screen.queryByText(/No matches/)).not.toBeInTheDocument();
   });
 
-  it.fails("asks the parent to search on Enter when nothing is highlighted", async () => {
+  it("asks the parent to search on Enter when nothing is highlighted", async () => {
     API.get.mockResolvedValue({ data: { results: [pune] } });
     const onSubmit = vi.fn();
     const user = userEvent.setup();

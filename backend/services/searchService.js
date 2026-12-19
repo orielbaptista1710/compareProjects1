@@ -17,6 +17,8 @@
 import Fuse from 'fuse.js';
 import NodeCache from 'node-cache';
 import Property from '../models/Property.js';
+import { LISTED_BY } from '../constants/roles.js';
+import { LISTING_TYPES } from '../constants/listingRules.js';
 
 // ─── Cache ───────────────────────────────────────────────────────────────────
 // TTL 120s — long enough to absorb repeated keystrokes, short enough to stay fresh.
@@ -26,9 +28,25 @@ import Property from '../models/Property.js';
 // throws ECACHEFULL and runSearch() just serves that result uncached.
 const cache = new NodeCache({ stdTTL: 120, checkperiod: 60, useClones: false, maxKeys: 5000 });
 
-function buildCacheKey(query, limit) {
-  return `search:${query.toLowerCase()}:${limit}`;
+// The tab is part of the key, so the Rent tab never gets Buy's cached results.
+function buildCacheKey(query, limit, scope) {
+  return `search:${query.toLowerCase()}:${limit}:${scope.rent ? 'rent' : 'sale'}:${scope.listedBy ?? 'any'}`;
 }
+
+// ─── Projects / Buy / Rent tab ───────────────────────────────────────────────
+// Same params and meaning as GET /api/properties: intent=rent means rentals
+// only, anything else means sale (a rental's price is per month, so it never
+// mixes into a sale list). listedBy must be a known value. Arrays, objects and
+// unknown strings are ignored.
+export function normaliseScope({ intent, listedBy } = {}) {
+  return {
+    rent: intent === LISTING_TYPES.RENT,
+    listedBy: typeof listedBy === 'string' && Object.values(LISTED_BY).includes(listedBy) ? listedBy : null,
+  };
+}
+
+// Filters the tab adds; not something the typed words said.
+const SCOPE_FILTER_KEYS = new Set(['status', 'listingType', 'listedBy']);
 
 // ─── Input sanitisation ───────────────────────────────────────────────────────
 // Strip anything that isn't a word character, space, comma, dot, or hyphen.
@@ -118,6 +136,7 @@ const SEARCH_PROJECTION = {
   propertyType: 1, bhk: 1, furnishing: 1, reraApproved: 1,
   possessionStatus: 1, area: 1, ageOfProperty: 1, developerName: 1,
   listedBy: 1, // "by <builder>" vs "Posted by Owner/Agent" on the card
+  listingType: 1, // a rental's price is shown per month
 };
 
 // ─── Duplicate listings ──────────────────────────────────────────────────────
@@ -142,13 +161,25 @@ const fetchLimitFor = (limit) => Math.min(limit * 3, 30);
 // Kept separate so the Atlas migration can reuse the same parsed intent.
 // atlasSearch() will receive the same `intent` object and convert it to
 // an $search pipeline stage instead of a Mongo filter object.
-export function buildSearchIntent(q) {
+// `scope` (from normaliseScope) is passed only by the dropdown search; the
+// listing page sets listingType/listedBy itself.
+export function buildSearchIntent(q, scope) {
   const intent = {
     filters: { status: 'approved' },
     locationTerms: [],
     textQuery: '',
     rawQuery: q,
   };
+
+  if (scope) {
+    intent.filters.listingType = scope.rent ? LISTING_TYPES.RENT : { $ne: LISTING_TYPES.RENT };
+    // Listings without listedBy predate owners/agents: they are developer listings.
+    if (scope.listedBy) {
+      intent.filters.listedBy = scope.listedBy === LISTED_BY.DEVELOPER
+        ? { $in: [LISTED_BY.DEVELOPER, null] }
+        : scope.listedBy;
+    }
+  }
 
   const lower = q.toLowerCase();
 
@@ -209,7 +240,7 @@ export function buildSearchIntent(q) {
 }
 
 const hasStructuredFilters = (intent) =>
-  Object.keys(intent.filters).some((key) => key !== 'status');
+  Object.keys(intent.filters).some((key) => !SCOPE_FILTER_KEYS.has(key));
 
 // ─── Listing page search (GET /api/properties?search=) ───────────────────────
 // Same parsing as the dropdown, returned as pieces of the listing page's Mongo
@@ -398,15 +429,17 @@ export async function runSearch(rawQuery, limit = 5) {
 */
 
 // ─── Main entry point ─────────────────────────────────────────────────────────
-export async function runSearch(rawQuery, limit = 5) {
+// rawScope: { intent, listedBy } straight from the request; normalised here.
+export async function runSearch(rawQuery, limit = 5, rawScope = {}) {
   const query = sanitiseQuery(rawQuery);
   if (query.length < 2) return { properties: [], fuzzy: false };
 
-  const cacheKey = buildCacheKey(query, limit);
+  const scope = normaliseScope(rawScope);
+  const cacheKey = buildCacheKey(query, limit, scope);
   const cached = cache.get(cacheKey);
   if (cached) return cached;
 
-  const intent = buildSearchIntent(query);
+  const intent = buildSearchIntent(query, scope);
   const n = Number(limit);
 
   // 1. Text search (primary — weighted index, fast)
