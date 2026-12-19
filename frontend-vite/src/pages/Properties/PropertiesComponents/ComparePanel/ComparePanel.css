@@ -6,7 +6,7 @@
 .cp-backdrop {
   position: fixed;
   inset: 0;
-  background: var(--color-overlay);
+  background: color-mix(in srgb, var(--color-ink) 45%, transparent);
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
   display: flex;

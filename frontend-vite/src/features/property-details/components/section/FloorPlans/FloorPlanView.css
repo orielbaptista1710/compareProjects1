@@ -94,7 +94,7 @@
   position: absolute;
   bottom: 8px;
   right: 8px;
-  background: var(--color-overlay);
+  background: color-mix(in srgb, var(--color-ink) 55%, transparent);
   color: var(--color-on-dark);
   border-radius: var(--radius-sm);
   padding: .3rem .6rem;
@@ -305,7 +305,7 @@
 .fp-lightbox {
   position: fixed;
   inset: 0;
-  background: var(--color-overlay);
+  background: color-mix(in srgb, var(--color-ink) 92%, transparent);
   z-index: 9999;
   display: flex;
   align-items: center;

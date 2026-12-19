@@ -26,7 +26,7 @@
   width: 90px;
   display: block;
   animation: mg-bob 3.5s ease-in-out infinite;
-  filter: drop-shadow(0 4px 8px color-mix(in srgb, var(--color-primary) 2300%, transparent));
+  filter: drop-shadow(0 4px 8px color-mix(in srgb, var(--color-primary) 20%, transparent));
 }
 
 @keyframes mg-bob {

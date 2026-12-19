@@ -78,7 +78,7 @@
   align-items: center;
   gap: .3rem;
   padding: .3rem .65rem;
-  background: var(--color-overlay);
+  background: color-mix(in srgb, var(--color-ink) 62%, transparent);
   color: var(--color-on-dark);
   font-size: var(--text-xs);
   font-weight: var(--weight-semibold);
@@ -87,7 +87,7 @@
   white-space: nowrap;
   transition: background var(--dur-fast);
 }
-.view-btn:hover { background: var(--color-overlay); }
+.view-btn:hover { background: color-mix(in srgb, var(--color-ink) 85%, transparent); }
 
 /* ── Download button ─────────────────────────────────────────── */
 .download-btn {
