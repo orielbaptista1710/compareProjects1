@@ -90,12 +90,14 @@ const textSelection = (label) => ({ type: "text", label, city: null, locality: n
  * Uncontrolled-ish location typeahead. Reports the *selected* location object
  * (or plain free text if the user never picks a suggestion) via onSelect.
  * Does not touch CityContext or the URL — that's the parent's job.
+ * onSubmit (optional): Enter with nothing highlighted, e.g. to run the search.
  */
-export default function LocationSearchBar({ onSelect, placeholder = "Search locality, city..." }) {
+export default function LocationSearchBar({ onSelect, onSubmit, placeholder = "Search locality, city..." }) {
   const [inputValue, setInputValue] = useState("");
   const [open, setOpen] = useState(false);
   const [suggestions, setSuggestions] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [failed, setFailed] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
 
   const [selectedItems, setSelectedItems] = useState([]);
@@ -118,9 +120,10 @@ export default function LocationSearchBar({ onSelect, placeholder = "Search loca
     const query = debouncedQuery.trim();
 
     if (query.length < 2) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional reset when query is cleared/too short, not a cascading-render loop - CHECK THIS 
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional reset when query is cleared/too short, not a cascading-render loop - CHECK THIS
       setSuggestions([]);
       setIsLoading(false);
+      setFailed(false);
       return;
     }
 
@@ -129,6 +132,7 @@ export default function LocationSearchBar({ onSelect, placeholder = "Search loca
     abortRef.current = controller;
 
     setIsLoading(true);
+    setFailed(false);
     API.get(`/api/locations/search?q=${encodeURIComponent(query)}`, {
       signal: controller.signal,
     })
@@ -137,9 +141,16 @@ export default function LocationSearchBar({ onSelect, placeholder = "Search loca
         setActiveIndex(-1);
       })
       .catch((err) => {
-        if (err.name !== "CanceledError") console.error("Location search failed:", err);
+        if (err.name === "CanceledError") return;
+        // 429, cold-start timeout, offline: not the same as "no matches".
+        setSuggestions([]);
+        setFailed(true);
       })
-      .finally(() => setIsLoading(false));
+      // Only the latest request may end the loading state; an aborted older
+      // one settles after the newer one has started.
+      .finally(() => {
+        if (abortRef.current === controller) setIsLoading(false);
+      });
 
     return () => controller.abort();
   }, [debouncedQuery]);
@@ -200,7 +211,9 @@ const removeItem = (item) => {
 };
 
   const listToShow = inputValue.trim().length >= 2 ? suggestions : getRecent();
-  const showEmptyState = inputValue.trim().length >= 2 && !isLoading && suggestions.length === 0;
+  const hasQuery = inputValue.trim().length >= 2;
+  const showFailed = hasQuery && !isLoading && failed;
+  const showEmptyState = hasQuery && !isLoading && !failed && suggestions.length === 0;
 
   const handleKeyDown = (e) => {
     if (!open) {
@@ -208,6 +221,9 @@ const removeItem = (item) => {
         e.preventDefault();
         setOpen(true);
         setActiveIndex(-1); // don't let Enter pick what was highlighted before Escape
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        onSubmit?.();
       }
       return;
     }
@@ -223,6 +239,7 @@ const removeItem = (item) => {
         commitSelection(listToShow[activeIndex]);
       } else {
         setOpen(false);
+        onSubmit?.();
       }
     } else if (e.key === "Escape") {
       setOpen(false);
@@ -304,6 +321,14 @@ const removeItem = (item) => {
 
           
         </ul>
+      )}
+
+      {open && showFailed && (
+        <div className="lsb-dropdown">
+          <p className="lsb-empty" role="alert">
+            Couldn&apos;t load suggestions — press Enter to search &quot;{inputValue}&quot; anyway
+          </p>
+        </div>
       )}
 
       {open && showEmptyState && (

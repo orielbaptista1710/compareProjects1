@@ -77,7 +77,7 @@ Tick as each stage merges. Never delete rows.
 | Flow | Risk list (PR a) | Tests (PR b) | Fixes (PR c) | Notes |
 |---|---|---|---|---|
 | Properties | [ ] | [ ] | [ ] | goes first; owns shared harness edits; split into privacy / page-states / perf PRs (see Order) |
-| MainSearchBar | [ ] | [ ] | [ ] | after Properties; test the `/properties?...` URL shape |
+| MainSearchBar | [ ] | [x] | [ ] | after Properties; test the `/properties?...` URL shape. Risk list done in-session, no doc PR. Tests #100. Fixes: dropdown follows Projects/Buy/Rent tab, `/location-options` removed, location-box error/Enter, cold-start message |
 | Compare | [ ] | [ ] | [ ] | after Properties; resolve TEST-MAP Unknowns #4 with the user first |
 
 ## Before launch (cross-flow, after all three)

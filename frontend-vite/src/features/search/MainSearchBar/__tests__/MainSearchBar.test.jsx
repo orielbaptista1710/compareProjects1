@@ -149,7 +149,7 @@ describe("MainSearchBar", () => {
     });
   });
 
-  it.fails("runs the search when Enter is pressed in the location box", async () => {
+  it("runs the search when Enter is pressed in the location box", async () => {
     const user = userEvent.setup();
     render(<MainSearchBar />);
 
@@ -220,7 +220,7 @@ describe("MainSearchBar", () => {
       expect(navigate).toHaveBeenCalledWith("/properties?listedBy=developer");
     });
 
-    it.fails("tells the dropdown search which tab is active", async () => {
+    it("tells the dropdown search which tab is active", async () => {
       const user = userEvent.setup();
       render(<MainSearchBar />);
       const scope = () => JSON.parse(screen.getByTestId("dropdown-scope").textContent);

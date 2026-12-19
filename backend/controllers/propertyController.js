@@ -79,7 +79,6 @@ const MAX_PAGE_LIMIT      = 100;
 const MAX_PAGE_NUMBER     = 1_000;
 const MAX_LIMIT_FEATURED  = 20;
 const MAX_LIMIT_RECENT    = 20;
-const LOCATION_RESULT_CAP = 8;
 
 // ─────────────────────────────────────────────
 // Listing aggregation — BHK-variant grouping
@@ -718,53 +717,6 @@ const runListing = async (query, groupSort, skip, limit, page) => {
 };
 
 // ─────────────────────────────────────────────
-// Public – Location autocomplete
-// ─────────────────────────────────────────────
-
-/**
- * GET /api/properties/location-options?q=&city=
- * Powers the main search-bar autocomplete.
- * The same endpoint is usable for MainSearchBar and FilterPanel —
- * just pass city= to narrow results when already on a city page.
- */
-const getLocationOptions = asyncHandler(async (req, res) => {
-  const { q, city } = req.query;
-  const safe = sanitiseSearch(q);
-
-  if (!safe) return res.json([]);
-
-  const regex = new RegExp(safe, 'i');
-
-  const match = {
-    status: 'approved',
-    $or: [{ locality: regex }, { city: regex }, { pincode: regex }],
-  };
-
-  const cityFilter = buildCityFilter(city);
-  if (cityFilter) match.city = cityFilter;
-
-  const results = await Property.aggregate([
-    { $match: match },
-    {
-      $group: {
-        _id: { city: '$city', locality: '$locality', pincode: '$pincode' },
-      },
-    },
-    { $limit: LOCATION_RESULT_CAP },
-  ]);
-
-  res.json(
-    results.map(({ _id }) => ({
-      label:    _id.locality ? `${_id.locality}, ${_id.city}` : _id.city,
-      city:     _id.city,
-      locality: _id.locality ?? null,
-      pincode:  _id.pincode  ?? null,
-      type:     _id.locality ? 'locality' : 'city',
-    }))
-  );
-});
-
-// ─────────────────────────────────────────────
 // Public – Single property
 // ─────────────────────────────────────────────
 
@@ -1289,7 +1241,6 @@ export {
   getFilterOptions,
   getPropertiesByType,
   getLocalitiesByCity,
-  getLocationOptions,
   getFeaturedProperties,
   getRecentProperties,
   getRelatedProperties,

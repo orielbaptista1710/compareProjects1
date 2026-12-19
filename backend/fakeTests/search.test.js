@@ -176,7 +176,7 @@ describe("GET /api/properties/search", () => {
 // The dropdown sits under the home page's Projects / Buy / Rent tabs and sends
 // the same params the tab sends to /properties (listedBy=developer, intent=buy,
 // intent=rent). A rental's price is per month, so it must never show up as a
-// sale. it.fails = known bug, flip to it() once the fix lands.
+// sale.
 describe("search follows the Projects / Buy / Rent tab", () => {
   const seed = async () => {
     await listing({ title: "Skyline Sale Flat", listedBy: "owner" });
@@ -185,12 +185,12 @@ describe("search follows the Projects / Buy / Rent tab", () => {
   };
   const titles = (res) => res.body.properties.map((p) => p.title).sort();
 
-  it.fails("leaves rentals out when no tab is sent", async () => {
+  it("leaves rentals out when no tab is sent", async () => {
     await seed();
     expect(titles(await search("skyline"))).toEqual(["Skyline Developer Project", "Skyline Sale Flat"]);
   });
 
-  it.fails("Buy leaves rentals out", async () => {
+  it("Buy leaves rentals out", async () => {
     await seed();
     expect(titles(await search("skyline", "&intent=buy"))).toEqual([
       "Skyline Developer Project",
@@ -198,19 +198,19 @@ describe("search follows the Projects / Buy / Rent tab", () => {
     ]);
   });
 
-  it.fails("Rent returns only rentals, marked so the card can say per month", async () => {
+  it("Rent returns only rentals, marked so the card can say per month", async () => {
     await seed();
     const res = await search("skyline", "&intent=rent");
     expect(titles(res)).toEqual(["Skyline Rental Flat"]);
     expect(res.body.properties[0].listingType).toBe("rent");
   });
 
-  it.fails("Projects returns only developer listings", async () => {
+  it("Projects returns only developer listings", async () => {
     await seed();
     expect(titles(await search("skyline", "&listedBy=developer"))).toEqual(["Skyline Developer Project"]);
   });
 
-  it.fails("caches each tab separately", async () => {
+  it("caches each tab separately", async () => {
     await seed();
     await search("skyline", "&intent=rent");
     expect(titles(await search("skyline", "&intent=buy"))).not.toContain("Skyline Rental Flat");
@@ -237,7 +237,7 @@ describe("search routes", () => {
   });
 
   // Unused by the frontend, and it returned owner/agent pincodes.
-  it.fails("no longer serves /location-options", () => {
+  it("no longer serves /location-options", () => {
     expect(routePaths()).not.toContain("/location-options");
   });
 });

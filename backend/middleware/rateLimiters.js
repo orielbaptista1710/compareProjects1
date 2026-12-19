@@ -40,7 +40,7 @@ const sharedOptions = {
 // ---------------------------------------------------------------------------
 // Generous enough for real users (fast typers hit ~1 req/s at most),
 // painful for bots or scrapers hammering the endpoint.
-// Applied to: GET /api/properties/search, GET /api/properties/location-options
+// Applied to: GET /api/properties/search
 export const searchLimiter = rateLimit({
   ...sharedOptions,
   windowMs: 60_000,

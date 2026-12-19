@@ -28,7 +28,11 @@ const searchProperties = asyncHandler(async (req, res) => {
   }
 
   // ── Search ────────────────────────────────────────────────────────────────
-  const result = await runSearch(query, limit);
+  // Projects / Buy / Rent tab; runSearch ignores anything but known values.
+  const result = await runSearch(query, limit, {
+    intent: req.query.intent,
+    listedBy: req.query.listedBy,
+  });
 
   // ── Response ──────────────────────────────────────────────────────────────
   // Explicit shape keeps the contract stable even if searchService changes internals.

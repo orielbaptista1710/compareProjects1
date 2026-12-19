@@ -42,8 +42,10 @@ export default function MainSearchBar() {
     setPillFilters((prev) => ({ ...prev, [target]: values }));
   }, []);
 
+  const scope = SCOPES.find((s) => s.id === scopeId);
+
   const handleSearch = useCallback(() => {
-    const params = { ...pillFilters, ...SCOPES.find((s) => s.id === scopeId).params };
+    const params = { ...pillFilters, ...scope.params };
 
     if (location?.type === "city") {
       params.city = location.city;
@@ -56,7 +58,7 @@ export default function MainSearchBar() {
 
     if (params.city) setCity(params.city);
     navigate(`/properties?${buildQueryString(params)}`);
-  }, [location, pillFilters, scopeId, navigate, setCity]);
+  }, [location, pillFilters, scope, navigate, setCity]);
 
   return (
     <div className="mainsearch-bar">
@@ -84,7 +86,7 @@ export default function MainSearchBar() {
         <div className="mainsearch-row">
           <div className="mainsearch-field mainsearch-field-location">
             <span className="mainsearch-field-label">Location</span>
-            <LocationSearchBar onSelect={setLocation} />
+            <LocationSearchBar onSelect={setLocation} onSubmit={handleSearch} />
           </div>
 
           <span className="mainsearch-divider" aria-hidden="true" />
@@ -105,8 +107,9 @@ export default function MainSearchBar() {
         </div>
 
         {/* Quick lookup — finds a specific property/project by name and
-            navigates straight to it. Independent of the filter row above. */}
-        <ExpandableSearch />
+            navigates straight to it. Follows the Projects / Buy / Rent tab,
+            so rentals appear only under Rent. */}
+        <ExpandableSearch scopeParams={scope.params} />
       </div>
     </div>
   );
