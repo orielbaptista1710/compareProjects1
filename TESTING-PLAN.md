@@ -16,7 +16,7 @@ Use: paste the **Prompt template** below into a fresh session, replacing `[FLOW]
 | Flow | Frontend | Backend routes | Data |
 |---|---|---|---|
 | Properties | `frontend-vite/src/pages/Properties/Properties.jsx`, `features/properties/`, `features/property-filters/` | `GET /api/properties`, `/filters`, `/localities-by-type`, `/featured`, `/recent`, `/localities/:city`, `/:id` | Mongo, public |
-| MainSearchBar | `features/search/` (MainSearchBar, LocationSearchBar, ExpandableSearch, PropertyTypePills) and the `/properties?...` URL it builds | `GET /api/properties/search`, `/location-options`, `GET /api/locations/search`; `backend/services/searchService.js` (`buildSearchIntent`, `sanitiseQuery`) | Mongo, public |
+| MainSearchBar | `features/search/` (MainSearchBar, LocationSearchBar, ExpandableSearch, PropertyTypePills) and the `/properties?...` URL it builds | `GET /api/properties/search`, `GET /api/locations/search` (`/location-options` removed in #101); `backend/services/searchService.js` (`buildSearchIntent`, `sanitiseQuery`) | Mongo, public |
 | Compare | `features/compare/`, `contexts/CompareContext.jsx`, `contexts/CustomerActivityContext.jsx` (compare parts) | `PUT /api/customerActivity/compare` (Firebase auth), `GET /api/properties/related/:id` | Mongo, customer |
 
 Ownership rules (avoid double work):
@@ -76,7 +76,7 @@ Tick as each stage merges. Never delete rows.
 
 | Flow | Risk list (PR a) | Tests (PR b) | Fixes (PR c) | Notes |
 |---|---|---|---|---|
-| Properties | [ ] | [ ] | [ ] | goes first; owns shared harness edits; split into privacy / page-states / perf PRs (see Order) |
+| Properties | [ ] | [ ] | [x] | goes first; owns shared harness edits; split into privacy / page-states / perf PRs (see Order). Fixes merged #93–#98, checked on staging 2026-12-19. Non-perf backend tests still on local `feat/properties-tests` (see Order) |
 | MainSearchBar | [ ] | [x] | [x] | after Properties; test the `/properties?...` URL shape. Risk list done in-session, no doc PR. Tests #100. Fixes #101: dropdown follows Projects/Buy/Rent tab, `/location-options` removed, location-box error/Enter, cold-start message. Verified on staging 2026-12-19 (API checks + 7-step browser check) |
 | Compare | [ ] | [ ] | [ ] | after Properties; resolve TEST-MAP Unknowns #4 with the user first |
 

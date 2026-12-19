@@ -40,4 +40,5 @@ Rules for writing backend code. These are durable rules. Current open findings l
 ## Tests
 
 - Every new or changed endpoint gets a test in `fakeTests/` (use `fakeTests/helpers/testApp.js`). Cover the unauthorized (401/403) case as well as the happy path.
+- Tests use an in-memory Mongo (`fakeTests/helpers/db.js`); Prisma and Firebase are mocked. Name full-stack route tests `*.int.test.js` so `npm run test:integration` (and CI) picks them up.
 - `npm run lint && npm test` must pass before committing.
