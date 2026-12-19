@@ -14,28 +14,7 @@
   },
   "overrides": [
     {
-      "files": [
-        "src/*.css",
-        "src/components/**/*.css",
-        "src/features/**/*.css",
-        "src/layouts/**/*.css",
-        "src/shared/**/*.css",
-        "src/pages/*.css",
-        "src/pages/Admin/**/*.css",
-        "src/pages/Auth/**/*.css",
-        "src/pages/Compare/**/*.css",
-        "src/pages/CustomerProfileDashboard/**/*.css",
-        "src/pages/DeveloperDashboard/**/*.css",
-        "src/pages/HomeInteriors/**/*.css",
-        "src/pages/PostProperty/**/*.css",
-        "src/pages/Properties/**/*.css",
-        "src/pages/PropertyGuideBlog/**/*.css",
-        "src/pages/PropertyPage/**/*.css",
-        "src/pages/SupportAndHelp/**/*.css",
-        "src/pages/UupnaLoans/**/*.css",
-        "src/pages/Home/HomePageComponents/BrowseByType.css",
-        "src/pages/Home/HomePageComponents/HomeShortlist.css"
-      ],
+      "files": ["src/**/*.css"],
       "rules": {
         "color-no-hex": [true, { "severity": "error" }],
         "function-disallowed-list": [["rgb", "rgba", "hsl", "hsla"], { "severity": "error" }],

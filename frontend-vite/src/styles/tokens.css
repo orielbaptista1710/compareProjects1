@@ -109,6 +109,15 @@
   --color-highlight-line: #fde68a; /* banner border */
   --color-highlight-ink: #92400e;  /* text on the tint (7:1) */
 
+  /* Showcase palette: the dark-and-gold "Discover Featured Projects" section on
+     Home only (an owner-approved exception to the three-colour rule). */
+  --color-showcase-bg: #0d1117;
+  --color-showcase-panel: #13191f;
+  --color-showcase-gold: #c9a84c;
+  --color-showcase-gold-light: #e8c97a;
+  --color-showcase-text: #e8e4dc;
+  --color-showcase-glass: rgba(8, 12, 18, 0.72);
+
   /* Tints of the three standard colours — not new colours. Use these instead
      of writing rgba() in feature CSS. */
   --color-on-dark: #ffffff;                      /* text/icons on ink surfaces */

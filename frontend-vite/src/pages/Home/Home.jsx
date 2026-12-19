@@ -1,5 +1,3 @@
-// import AnnouncementStrip from './HomePageComponents/AnnouncementStrip';
-// import RankedProjects from './HomePageComponents/RankedProjects'
 import Gallery from './HomePageComponents/Gallery'; 
 import DiscoverFeaturedProjects from './HomePageComponents/DiscoverFeaturedProjects';
 import RecentlyAdded from './HomePageComponents/RecentlyAdded';
@@ -34,7 +32,6 @@ function Home() {
  
       {/* The navigation bar is rendered once, by App.jsx. */}
 
-      {/* <AnnouncementStrip /> */}
 
      
       {/* <FullWidthSection> */}
@@ -51,7 +48,6 @@ function Home() {
       )}
       </section>
 
-      {/* <RankedProjects /> */}
 
       {/* New Home sections go below the hero, each wrapped like this:
             <SectionErrorBoundary name="browse-by-type">
