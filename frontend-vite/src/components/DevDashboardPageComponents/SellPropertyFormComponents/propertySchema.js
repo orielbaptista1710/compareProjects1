@@ -88,6 +88,10 @@ const baseShape = {
     // Set by map handlers via setValue — user never types these directly
     lat: z.coerce.number().min(-90).max(90).optional(),
     lng: z.coerce.number().min(-180).max(180).optional(),
+
+    // Owner/agent consent to show the address and map pin publicly. Off unless
+    // ticked; the API ignores it for developers, whose location always shows.
+    showExactLocation: z.boolean().optional().default(false),
  
     // ── Pricing ───────────────────────────────────────────────────
     // Range checked below, once the listing type is known
@@ -296,6 +300,7 @@ export const defaultPropertyValues = {
   pincode:          "",
   lat:              undefined,
   lng:              undefined,
+  showExactLocation: false,
   price:            "",
   emiStarts:        "",
   priceNegotiable:  false,

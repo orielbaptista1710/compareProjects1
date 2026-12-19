@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { publishButton, tickConsent } from "./consentHelpers";
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 
 vi.mock("react-hot-toast", () => ({
   default: { error: vi.fn(), success: vi.fn() },
@@ -218,6 +218,72 @@ describe("form roles", () => {
 
       // The same listing is publishable for an owner but not for an agent
       expect(publishButton("Update listing")).toBeDisabled();
+    });
+  });
+  describe("exact location choice (owner/agent)", () => {
+    const BOX = /Show my full address and map pin/;
+    const openLocation = () =>
+      fireEvent.click(screen.getByRole("button", { name: /Location/, expanded: false }));
+
+    const publishOwner = async (formData) => {
+      const onSubmit = vi.fn();
+      renderForm({ role: LISTED_BY.OWNER, formData, editingId: "p1", onSubmit });
+      return { onSubmit, publish: async () => {
+        tickConsent();
+        const update = publishButton("Update listing");
+        await waitFor(() => expect(update).toBeEnabled());
+        update.click();
+        await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+        return onSubmit.mock.calls[0][0];
+      } };
+    };
+
+    it.each([LISTED_BY.OWNER, LISTED_BY.AGENT])("is offered to %s, unticked by default", (role) => {
+      renderForm({ role });
+      openLocation();
+      expect(screen.getByRole("checkbox", { name: BOX })).not.toBeChecked();
+    });
+
+    it("is not offered to developers, whose location always shows", () => {
+      renderForm();
+      openLocation();
+      expect(screen.queryByRole("checkbox", { name: BOX })).not.toBeInTheDocument();
+    });
+
+    it("sends false when left unticked, also for an older listing without the field", async () => {
+      const { publish } = await publishOwner({ ...OWNER_LISTING, showExactLocation: undefined });
+      expect((await publish()).showExactLocation).toBe(false);
+    });
+
+    it("sends true once ticked", async () => {
+      const { publish } = await publishOwner(OWNER_LISTING);
+      openLocation();
+      fireEvent.click(screen.getByRole("checkbox", { name: BOX }));
+      expect((await publish()).showExactLocation).toBe(true);
+    });
+
+    it("opens ticked when saved on, and stays changeable on an approved listing", () => {
+      renderForm({
+        role: LISTED_BY.OWNER,
+        formData: { ...OWNER_LISTING, showExactLocation: true },
+        editingId: "p1",
+        editingLocked: true,
+      });
+      openLocation();
+      const box = screen.getByRole("checkbox", { name: BOX });
+      expect(box).toBeChecked();
+      expect(box).toBeEnabled();
+      expect(screen.getByLabelText(/Full address/)).toHaveAttribute("readonly");
+    });
+
+    it("tells owners, not developers, that changing only this doesn't send a live listing to review", () => {
+      const EXEMPT = /Changing only whether your exact location is shown doesn't/;
+      const { unmount } = renderForm({ role: LISTED_BY.OWNER, formData: OWNER_LISTING, editingId: "p1", editingStatus: "approved" });
+      expect(screen.getByText(/This listing is live/)).toHaveTextContent(EXEMPT);
+      unmount();
+
+      renderForm({ formData: OWNER_LISTING, editingId: "p1", editingStatus: "approved" });
+      expect(screen.getByText(/This listing is live/)).not.toHaveTextContent(EXEMPT);
     });
   });
 });

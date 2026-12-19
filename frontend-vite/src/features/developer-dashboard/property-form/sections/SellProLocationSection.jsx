@@ -149,6 +149,7 @@ const SellProLocationSection = ({
   onRemovePin,
   lockedFields = [], // approved listing: the filled-in state/city/locality/pincode/address/pin can't change (the API refuses it too)
   mapOnClick = false, // editing: the map (billed) loads only when the lister asks for it
+  showExactLocationChoice = false, // owner/agent: may choose to show the exact spot publicly
 }) => {
   const {
     register,
@@ -418,6 +419,27 @@ const SellProLocationSection = ({
           )}
         </div>
       </div>
+
+      {/* Never locked: consent can be given or withdrawn on an approved listing */}
+      {showExactLocationChoice && (
+        <div className="form-row">
+          <div className="form-col">
+            <label className="checkbox-row spf-end__check">
+              <input
+                type="checkbox"
+                {...register("showExactLocation")}
+                aria-describedby="showExactLocation-hint"
+              />
+              <span>Show my full address and map pin on the listing</span>
+            </label>
+            <p id="showExactLocation-hint" className="field-hint">
+              Anyone who views this listing, even without signing in, will see the full address and
+              map location. Leave this unticked and buyers see only the locality, city and pincode.
+              You can change this at any time without sending the listing for review.
+            </p>
+          </div>
+        </div>
+      )}
     </section>
   );
 };

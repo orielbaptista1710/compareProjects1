@@ -10,6 +10,7 @@ import toast from "react-hot-toast";
 import API from "../../../api/api";
 import toastError from "../../../utils/toastError";
 import { fieldLabel } from "../../admin/changedFields";
+import { LISTING_STATUS } from "../../../constants/roles";
 
 export const DEVELOPER_LISTING_ENDPOINTS = {
   queryKey: ["my-properties"],
@@ -96,6 +97,10 @@ export default function useMyListings(endpoints, { onSaved, enabled = true } = {
       // as it was (a live listing stays live), so don't say otherwise.
       if (response?.data?.unchanged) {
         toast.success("No changes to save.");
+      } else if (wasLive && response?.data?.status === LISTING_STATUS.APPROVED) {
+        // Only the exact-location choice changed: the API saves that without
+        // review, so the listing is still live
+        toast.success("Location setting saved. Your listing is still live.");
       } else {
         // Every edit goes back to review, and a live listing is hidden until then
         toast.success(

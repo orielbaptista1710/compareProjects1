@@ -60,6 +60,8 @@ const SellPropertyForm = ({
   useState(resetMapsBudget);
   const { sections, showDeveloperFields, chooseListingType, requiredFields } = formRoleConfig(role);
   const unitsRequired = requiredFields.includes("unitsAvailable");
+  // Owner/agent listings hide the exact spot unless the poster opts in
+  const offersExactLocation = role !== LISTED_BY.DEVELOPER;
   const schema = propertySchemas[role] ?? propertySchemas[LISTED_BY.DEVELOPER];
   const firstId = sections[0].id;
   const isEditing = Boolean(editingId);
@@ -269,6 +271,7 @@ const SellPropertyForm = ({
           onRemovePin={removePin}
           lockedFields={lockedFields.filter((field) => field !== "listingType")}
           mapOnClick={isEditing}
+          showExactLocationChoice={offersExactLocation}
         />
       );
       case "pricing":   return <PricingSection />;
@@ -310,6 +313,7 @@ const SellPropertyForm = ({
             <p className="spf-notice" role="note">
               This listing is live. Saving your changes sends it back for review, and buyers
               won&apos;t see it until our team approves it again.
+              {offersExactLocation && " Changing only whether your exact location is shown doesn't."}
             </p>
           )}
 
