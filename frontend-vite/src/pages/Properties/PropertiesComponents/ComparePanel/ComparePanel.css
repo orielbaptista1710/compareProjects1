@@ -6,13 +6,13 @@
 .cp-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.45);
+  background: color-mix(in srgb, var(--color-ink) 45%, transparent);
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
   display: flex;
   align-items: flex-start;
   justify-content: center;
-  padding: 88px 20px 20px;
+  padding: 88px var(--space-5) var(--space-5);
   z-index: 9999;
   animation: cp-fade 0.2s ease;
 }
@@ -28,9 +28,9 @@
   max-width: 1100px;
   max-height: calc(100vh - 108px);
   background: var(--color-surface);
-  border-radius: 14px;
+  border-radius: var(--radius-md);
   overflow: hidden;
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.16);
+  box-shadow: var(--shadow-lg);
   display: flex;
   flex-direction: column;
   animation: cp-up 0.25s cubic-bezier(0.4, 0, 0.2, 1);
@@ -52,8 +52,8 @@
 }
 
 .cp-title {
-  font-size: 1rem;
-  font-weight: 600;
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
   color: var(--color-text-primary);
   margin: 0;
 }
@@ -70,10 +70,10 @@
   height: 32px;
   border: none;
   background: var(--color-ink-fill);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   color: var(--color-text-muted);
   cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease;
+  transition: background var(--dur-fast) ease, color var(--dur-fast) ease;
   flex-shrink: 0;
 }
 
@@ -121,7 +121,7 @@
   width: 100%;
   aspect-ratio: 16 / 9;
   object-fit: cover;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   background: var(--color-surface-active);
   display: block;
 }
@@ -135,12 +135,12 @@
   justify-content: center;
   width: 26px;
   height: 26px;
-  background: rgba(0, 0, 0, 0.5);
+  background: var(--color-overlay);
   border: none;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   color: var(--color-on-dark);
   cursor: pointer;
-  transition: background 0.15s ease;
+  transition: background var(--dur-fast) ease;
 }
 
 .cp-remove:hover {
@@ -158,8 +158,8 @@
 
 .cp-row-label {
   padding: 0.8rem 0.75rem;
-  font-size: 0.72rem;
-  font-weight: 700;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
   text-transform: uppercase;
   letter-spacing: 0.07em;
   color: var(--color-text-placeholder);
@@ -173,30 +173,30 @@
 /* ── Data cells ── */
 .cp-cell {
   padding: 0.8rem 0.75rem;
-  font-size: 0.85rem;
+  font-size: var(--text-sm);
   color: var(--color-text-secondary);
   vertical-align: top;
   border-left: 1px solid var(--color-border-subtle);
 }
 
 .cp-cell--price {
-  font-size: 1rem;
-  font-weight: 700;
+  font-size: var(--text-md);
+  font-weight: var(--weight-bold);
   color: var(--color-primary);
 }
 
 /* ── Property name + type ── */
 .cp-prop-title {
   display: block;
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
   color: var(--color-text-primary);
-  font-size: 0.85rem;
+  font-size: var(--text-sm);
   line-height: 1.4;
 }
 
 .cp-prop-type {
   display: block;
-  font-size: 0.72rem;
+  font-size: var(--text-xs);
   color: var(--color-text-placeholder);
   margin-top: 3px;
 }
@@ -205,8 +205,8 @@
 .cp-location {
   display: flex;
   align-items: flex-start;
-  gap: 4px;
-  font-size: 0.82rem;
+  gap: var(--space-1);
+  font-size: var(--text-help);
   color: var(--color-text-muted);
   line-height: 1.4;
 }
@@ -223,8 +223,8 @@
   align-items: center;
   padding: 0.2rem 0.55rem;
   border-radius: 20px;
-  font-size: 0.72rem;
-  font-weight: 600;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
   border: 1px solid transparent;
 }
 
@@ -263,14 +263,14 @@
   align-items: center;
   gap: 0.35rem;
   padding: 0.5rem 1rem;
-  border-radius: 8px;
-  font-size: 0.85rem;
-  font-weight: 500;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
   cursor: pointer;
   border: 1.5px solid transparent;
   text-decoration: none;
   font-family: inherit;
-  transition: all 0.15s ease;
+  transition: all var(--dur-fast) ease;
   white-space: nowrap;
 }
 
@@ -290,13 +290,13 @@
 /* ── Responsive ── */
 @media (max-width: 768px) {
   .cp-backdrop {
-    padding: 70px 10px 10px;
+    padding: 70px var(--space-3) var(--space-3);
     align-items: flex-end;
   }
 
   .cp-panel {
     max-height: calc(100vh - 80px);
-    border-radius: 14px 14px 0 0;
+    border-radius: var(--radius-md) var(--radius-md) 0 0;
   }
 
   .cp-label-col {
@@ -304,12 +304,12 @@
   }
 
   .cp-row-label {
-    font-size: 0.68rem;
+    font-size: var(--text-xs);
     padding: 0.7rem 0.6rem;
   }
 
   .cp-cell {
-    font-size: 0.8rem;
+    font-size: var(--text-help);
     padding: 0.7rem 0.6rem;
   }
 
