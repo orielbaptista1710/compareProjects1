@@ -35,6 +35,7 @@ import './Properties.css';
 // ─────────────────────────────────────────────
 
 const PAGE_LIMIT = 12;
+const SLOW_LOAD_MS = 8_000;
 
 // ─────────────────────────────────────────────
 // Sub-components
@@ -49,6 +50,18 @@ const PropertySkeletons = ({ count = 6 }) => (
       </div>
     ))}
   </>
+);
+
+// A failed request is not "no results": say so and offer a retry, otherwise a
+// 429/5xx/cold-start timeout reads as "this site has no listings".
+const LoadError = ({ onRetry }) => (
+  <div className="empty-state" role="alert">
+    <h3>{"Couldn't load properties"}</h3>
+    <p>Check your connection and try again.</p>
+    <button type="button" className="reset-filters-btn" onClick={() => onRetry()}>
+      Retry
+    </button>
+  </div>
 );
 
 const EmptyState = ({ onReset }) => (
@@ -109,10 +122,12 @@ const isFilterActive = (value) => {
 // API fetchers
 // ─────────────────────────────────────────────
 
-const fetchProperties = async ({ queryKey }) => {
+// `signal` lets React Query abort a request it no longer needs (filters or
+// sort changed, or Retry clicked again) instead of leaving it running.
+const fetchProperties = async ({ queryKey, signal }) => {
   const [, { filters, page, sortBy }] = queryKey;
   const qs = buildQueryString(normalizeFiltersForAPI(filters));
-  const res = await API.get(`/api/properties?${qs}&page=${page}&limit=${PAGE_LIMIT}&sortBy=${sortBy}`);
+  const res = await API.get(`/api/properties?${qs}&page=${page}&limit=${PAGE_LIMIT}&sortBy=${sortBy}`, { signal });
   return res.data;
 };
 
@@ -150,7 +165,7 @@ const Properties = ({ addToCompare, removeFromCompare, compareList }) => {
   useCityUrlSync(filters);
 
   // ── Data fetching ──────────────────────────
-  const { data, isLoading, isFetching } = useQuery({
+  const { data, isLoading, isFetching, isError, refetch } = useQuery({
     queryKey:         ['properties', { filters, page, sortBy }],
     queryFn:          fetchProperties,
     // v5: keep the current page's cards visible while the next page loads
@@ -158,11 +173,32 @@ const Properties = ({ addToCompare, removeFromCompare, compareList }) => {
     staleTime:        30_000,
   });
 
-  const { data: filterOptions = {} } = useQuery({
+  // The backend can take ~50 s to wake from a cold start. After a few seconds
+  // of skeletons, say what's happening so the shopper doesn't give up.
+  const [isSlowLoad, setIsSlowLoad] = useState(false);
+  useEffect(() => {
+    if (!isLoading) return undefined;
+    const timer = setTimeout(() => setIsSlowLoad(true), SLOW_LOAD_MS);
+    return () => {
+      clearTimeout(timer);
+      setIsSlowLoad(false);
+    };
+  }, [isLoading]);
+
+  // Only when there is nothing to show: a failed background refetch keeps
+  // `data`, and those cards should stay on screen.
+  const showLoadError = isError && !data;
+
+  const {
+    data: filterData,
+    isError: filtersFailed,
+    refetch: refetchFilters,
+  } = useQuery({
     queryKey:  ['property-filters'],
     queryFn:   fetchFilterOptions,
     staleTime: 5 * 60_000,
   });
+  const filterOptions = filterData ?? {};
 
   // `data.data` holds grouped project cards (1+ BHK units each); totalProperties
   // is the count of individual matching Property documents — unaffected by how
@@ -199,8 +235,13 @@ if (prevFiltersAndSort.filters !== filters || prevFiltersAndSort.sortBy !== sort
     return () => { document.body.style.overflow = ''; };
   }, [anyOverlayOpen]);
 
+  const closeAllOverlays = useCallback(() => {
+    setIsFilterOpen(false);
+    setIsContactOpen(false);
+  }, []);
+
   // Escape closes whatever is open
-  useEscapeKey(anyOverlayOpen, () => setIsContactOpen(false));
+  useEscapeKey(anyOverlayOpen, closeAllOverlays);
 
 
   // ── URL mutation helpers ───────────────────
@@ -333,11 +374,6 @@ if (prevFiltersAndSort.filters !== filters || prevFiltersAndSort.sortBy !== sort
     [filters.city, totalProperties]
   );
 
-  const closeAllOverlays = useCallback(() => {
-    setIsFilterOpen(false);
-    setIsContactOpen(false);
-  }, []);
-
   // ── Render ─────────────────────────────────
 
   return (
@@ -365,6 +401,8 @@ if (prevFiltersAndSort.filters !== filters || prevFiltersAndSort.sortBy !== sort
         role="dialog"
         aria-modal="true"
         aria-label="Enquire about properties"
+        // Closed, it is only moved offscreen: keep it out of Tab order and screen readers.
+        inert={!isContactOpen}
       >
         {/* Drag-hint handle */}
         <div className="contact-sheet__handle" aria-hidden="true" />
@@ -421,6 +459,15 @@ if (prevFiltersAndSort.filters !== filters || prevFiltersAndSort.sortBy !== sort
             )}
           </div>
 
+          {/* Without this, a failed /filters call left every dropdown empty with no reason given. */}
+          {filtersFailed && !filterData && (
+            <div className="empty-state" role="alert">
+              <p>{"Couldn't load filter options."}</p>
+              <button type="button" className="reset-filters-btn" onClick={() => refetchFilters()}>
+                Retry
+              </button>
+            </div>
+          )}
           <FilterPanel
             filters={filters}
             onFilterChange={handleFilterChange}
@@ -483,7 +530,8 @@ if (prevFiltersAndSort.filters !== filters || prevFiltersAndSort.sortBy !== sort
             setSortBy={setSortBy}
             page={page}
             limit={PAGE_LIMIT}
-            isLoading={isLoading}
+            // On a failed load a count of 0 would read as "no listings".
+            isLoading={isLoading || showLoadError}
             isFetching={isFetching}
           />
 
@@ -524,8 +572,14 @@ if (prevFiltersAndSort.filters !== filters || prevFiltersAndSort.sortBy !== sort
 
           {/* Cards */}
           <div className="property-list">
-            {isLoading ? (
-              <PropertySkeletons />
+            {showLoadError ? (
+              <LoadError onRetry={refetch} />
+            ) : isLoading ? (
+              <>
+                {/* Mounted for the whole load so screen readers announce the text when it appears. */}
+                <p role="status">{isSlowLoad ? 'Waking up the server, this can take up to a minute…' : ''}</p>
+                <PropertySkeletons />
+              </>
             ) : projects.length === 0 ? (
               <EmptyState onReset={clearFilters} />
             ) : (

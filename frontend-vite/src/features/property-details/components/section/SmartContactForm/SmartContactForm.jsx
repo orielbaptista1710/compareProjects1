@@ -410,7 +410,11 @@ const SmartContactForm = ({ isInSheet = false }) => {
               </Box>
             </Box>
 
-            <IconButton sx={{ color: "var(--color-surface)" }}>
+            <IconButton
+              aria-label={isOpen ? "Close expert help form" : "Open expert help form"}
+              aria-expanded={isOpen}
+              sx={{ color: "var(--color-surface)" }}
+            >
               {isOpen ? <X size={18} /> : <MessageCircle size={18} />}
             </IconButton>
           </Box>
