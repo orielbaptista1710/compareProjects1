@@ -1,8 +1,9 @@
-# Home page: developer handoff
+# Frontend: developer handoff
 
-Welcome! This doc has everything you need to build Home page sections on your own:
-setup, how to ship, the rules, and your first two tasks. If something here is wrong
-or unclear, note it in your PR so we can fix the doc.
+Welcome! This doc has everything you need to work on the frontend on your own:
+setup, how to ship and the rules. It started as the Home page handoff; section 4 keeps
+the first two Home tasks (done) as worked examples. If something here is wrong or
+unclear, note it in your PR so we can fix the doc.
 
 ---
 
@@ -60,8 +61,8 @@ backend on port 5000) and set `VITE_TURNSTILE_SITE_KEY=1x00000000000000000000AA`
    (you, Oriel, and anyone testing) works from `master`, so a broken `master` blocks
    all of us: check the staging site after a few minutes.
 
-**If GitHub says "Review required from code owners"**, your PR changed a file outside
-your area (see section 3). Undo that change, or ask Oriel if you really need it.
+**If GitHub says "Review required from code owners"**, your PR changed a security file
+(see section 3). Undo that change, or ask Oriel or `avodahkhen-oorg` to approve it.
 
 **If something you merged breaks the staging site**: open the merged PR on GitHub, click
 **Revert**, and merge the revert PR. Then tell Oriel.
@@ -71,11 +72,9 @@ your area (see section 3). Undo that change, or ask Oriel if you really need it.
 ## 3. Your area and the rules
 
 **You can change (merge on your own once CI is green):**
-- The UI: `frontend-vite/src/pages/`, `components/`, `features/`, `layouts/`, `shared/`,
-  `styles/` (including `tokens.css`), `assests/` and the top-level `*.css` files.
-- Still reviewed by Oriel: `api/`, `contexts/`, `config/`, `hooks/`, `App.jsx`,
-  `constants/roles.js`, the `Protected*Route.jsx` guards, `package.json`, `backend/`.
-  `.github/CODEOWNERS` is the source of truth.
+- Everything except the security files listed in `.github/CODEOWNERS` (auth and
+  sessions, admin, listing ownership, databases, packages, CI config, the API client
+  and route guards). Those need an approval from Oriel or `avodahkhen-oorg`.
 
 **You can import and use, but not edit:**
 
@@ -88,10 +87,8 @@ your area (see section 3). Undo that change, or ask Oriel if you really need it.
 | `Link` | `react-router-dom` | Links between pages |
 
 **Don't:**
-- Add npm packages.
-- Call the API (no `fetch`, no `api.js`). Read data from the contexts above.
-- Edit the reviewed files listed above without asking Oriel first.
-- Change `HomeHero` while Oriel's hero PR is open (it causes merge conflicts).
+- Add npm packages without an approval (`package.json` is a security file).
+- Call the backend with `fetch` or a hard-coded URL: go through `src/api/api.js`.
 - Use `dangerouslySetInnerHTML`.
 
 **Do:**
@@ -116,7 +113,7 @@ your area (see section 3). Undo that change, or ask Oriel if you really need it.
 
 ---
 
-## 4. Your tasks
+## 4. First Home tasks (done, kept as worked examples)
 
 One PR per task, in this order. Keep each PR under ~400 changed lines.
 
@@ -222,7 +219,7 @@ Cover: empty, loading, has data, the 8-card cap, and the "View all" link.
 
 ## 6. PR checklist
 
-- [ ] Only UI files changed (see section 3)
+- [ ] No security file changed (see section 3), or an owner approved it
 - [ ] `npm run lint && npm test && npm run build` pass
 - [ ] Tokens only, class names prefixed
 - [ ] New section wrapped in `<SectionErrorBoundary>`
@@ -233,10 +230,10 @@ Cover: empty, loading, has data, the 8-card cap, and the "View all" link.
 
 ---
 
-## 7. When to contact Oriel
+## 7. When to contact Oriel (or `avodahkhen-oorg` while Oriel is away)
 
 - Login, `.env` or database problems
-- You need a change to a reviewed file, a new package, or new data from the API
+- You need a change to a security file, a new package, or new data from the API
 - CI fails on something you didn't touch
 
 Everything else (layout, wording, spacing, test details): use your judgment and
@@ -246,7 +243,7 @@ mention your choice in the PR description.
 
 ## Owner setup (Oriel, once)
 
-**Collaborator:** Settings → Collaborators → add Simran with the **Write** role.
+**Collaborator:** Settings → Collaborators → add each developer with the **Write** role.
 
 **Ruleset:** Settings → Rules → Rulesets → New branch ruleset:
 - Name: `master protection`. Enforcement: **Active**. Target: the default branch (`master`).
@@ -260,5 +257,5 @@ mention your choice in the PR description.
   - Require status checks to pass: add the frontend and backend jobs from the CI
     workflow (they appear in the search box after CI has run once).
 
-Result: PRs that touch only the open UI paths merge once CI is green;
-anything else needs your approval (see `.github/CODEOWNERS`).
+Result: PRs merge once CI is green, unless they touch a security file listed in
+`.github/CODEOWNERS`; those need an approval from either owner.
