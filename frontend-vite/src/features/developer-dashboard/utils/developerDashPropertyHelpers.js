@@ -31,6 +31,7 @@ export const initialFormData = {
   locality:         "",
   address:          "",
   pincode:          "",
+  showExactLocation: false,
   // Nested area shape — matches Mongoose schema and propertySchema.js
   area:             { value: "", unit: "sqft", type: "" },
   reraApproved:     false,

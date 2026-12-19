@@ -22,7 +22,7 @@ export const SECTIONS = [
     title: "Location",
     next: "location",
     description: "Address, locality and map pin.",
-    fields: ["state", "city", "locality", "address", "pincode", "lat", "lng"],
+    fields: ["state", "city", "locality", "address", "pincode", "lat", "lng", "showExactLocation"],
   },
   {
     id: "pricing",

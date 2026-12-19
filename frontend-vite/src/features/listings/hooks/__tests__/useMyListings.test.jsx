@@ -131,6 +131,19 @@ describe("useMyListings", () => {
     await waitFor(() => expect(API.get).toHaveBeenCalledTimes(2));
   });
 
+  it("says a live listing stays live when the server kept it approved (location choice only)", async () => {
+    API.get.mockResolvedValue({ data: [] });
+    API.put.mockResolvedValue({ data: { _id: "p1", status: "approved", showExactLocation: true } });
+
+    const { result } = renderHook(() => useMyListings(CUSTOMER_LISTING_ENDPOINTS), { wrapper });
+    act(() => result.current.updateProperty({ id: "p1", data: { showExactLocation: true }, wasLive: true }));
+
+    await waitFor(() =>
+      expect(toast.success).toHaveBeenCalledWith("Location setting saved. Your listing is still live.")
+    );
+    expect(toast.success).toHaveBeenCalledTimes(1);
+  });
+
   it("says there was nothing to save when the server changed nothing, not that a live listing is hidden", async () => {
     API.get.mockResolvedValue({ data: [] });
     API.put.mockResolvedValue({ data: { _id: "p1", status: "approved", unchanged: true } });
