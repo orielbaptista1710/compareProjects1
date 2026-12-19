@@ -70,8 +70,12 @@ your area (see section 3). Undo that change, or ask Oriel if you really need it.
 
 ## 3. Your area and the rules
 
-**You can change (merge on your own):**
-- `frontend-vite/src/pages/Home/` (`Home.jsx`, `Home.css`, `HomePageComponents/` and its `__tests__/`)
+**You can change (merge on your own once CI is green):**
+- The UI: `frontend-vite/src/pages/`, `components/`, `features/`, `layouts/`, `shared/`,
+  `styles/` (including `tokens.css`), `assests/` and the top-level `*.css` files.
+- Still reviewed by Oriel: `api/`, `contexts/`, `config/`, `hooks/`, `App.jsx`,
+  `constants/roles.js`, the `Protected*Route.jsx` guards, `package.json`, `backend/`.
+  `.github/CODEOWNERS` is the source of truth.
 
 **You can import and use, but not edit:**
 
@@ -86,7 +90,7 @@ your area (see section 3). Undo that change, or ask Oriel if you really need it.
 **Don't:**
 - Add npm packages.
 - Call the API (no `fetch`, no `api.js`). Read data from the contexts above.
-- Edit anything outside `pages/Home/`: contexts, hooks, `App.jsx`, global CSS, `tokens.css`, the header, `backend/`.
+- Edit the reviewed files listed above without asking Oriel first.
 - Change `HomeHero` while Oriel's hero PR is open (it causes merge conflicts).
 - Use `dangerouslySetInnerHTML`.
 
@@ -218,7 +222,7 @@ Cover: empty, loading, has data, the 8-card cap, and the "View all" link.
 
 ## 6. PR checklist
 
-- [ ] Only files under `frontend-vite/src/pages/Home/` changed
+- [ ] Only UI files changed (see section 3)
 - [ ] `npm run lint && npm test && npm run build` pass
 - [ ] Tokens only, class names prefixed
 - [ ] New section wrapped in `<SectionErrorBoundary>`
@@ -232,7 +236,7 @@ Cover: empty, loading, has data, the 8-card cap, and the "View all" link.
 ## 7. When to contact Oriel
 
 - Login, `.env` or database problems
-- You need a change outside `pages/Home/`, a new package, or new data from the API
+- You need a change to a reviewed file, a new package, or new data from the API
 - CI fails on something you didn't touch
 
 Everything else (layout, wording, spacing, test details): use your judgment and
@@ -256,5 +260,5 @@ mention your choice in the PR description.
   - Require status checks to pass: add the frontend and backend jobs from the CI
     workflow (they appear in the search box after CI has run once).
 
-Result: PRs that touch only `frontend-vite/src/pages/Home/` merge once CI is green;
+Result: PRs that touch only the open UI paths merge once CI is green;
 anything else needs your approval (see `.github/CODEOWNERS`).
