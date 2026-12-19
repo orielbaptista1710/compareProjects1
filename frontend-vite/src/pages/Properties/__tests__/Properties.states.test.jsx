@@ -17,8 +17,9 @@ import { server } from "../../../test/msw/server";
 import API from "../../../api/api";
 import Properties from "../Properties";
 
+const cityState = vi.hoisted(() => ({ city: "", setCity: () => {} }));
 vi.mock("../../../contexts/CityContext", () => ({
-  useCity: () => ({ city: "", setCity: vi.fn() }),
+  useCity: () => cityState,
 }));
 vi.mock("../../../database/Seo", () => ({ default: () => null }));
 vi.mock("../../../features/property-filters/components/FilterPanel/FilterPanel", () => ({
@@ -68,6 +69,7 @@ function serveFilters() {
 }
 
 beforeEach(() => {
+  cityState.city = "";
   // jsdom has no scrollTo; the page scrolls to top on every page change.
   vi.stubGlobal("scrollTo", vi.fn());
 });
@@ -79,6 +81,24 @@ afterEach(() => {
 });
 
 describe("Properties page states", () => {
+  it("with a saved city, loads the list once, already filtered by that city", async () => {
+    cityState.city = "Mumbai";
+    serveFilters();
+    server.use(http.get(LIST, () => HttpResponse.json(page([card("a", "Sea View Heights")]))));
+    // Count what the page sends, not what reaches the server: a superseded
+    // request is aborted here but has already gone out in a real browser.
+    const get = vi.spyOn(API, "get");
+
+    renderPage();
+
+    expect(await screen.findByText("Sea View Heights")).toBeInTheDocument();
+    const listCalls = get.mock.calls
+      .map(([url]) => url)
+      .filter((url) => url.startsWith("/api/properties?"));
+    expect(listCalls).toHaveLength(1);
+    expect(new URLSearchParams(listCalls[0].split("?")[1]).get("city")).toBe("Mumbai");
+  });
+
   it("renders the cards it receives", async () => {
     serveFilters();
     server.use(http.get(LIST, () => HttpResponse.json(page([card("a", "Sea View Heights"), card("b", "Green Acres")]))));

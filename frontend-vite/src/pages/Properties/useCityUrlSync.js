@@ -1,5 +1,5 @@
 // src/pages/Properties/useCityUrlSync.js
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
 import { useCity } from "../../contexts/CityContext";
@@ -14,6 +14,10 @@ import { useCity } from "../../contexts/CityContext";
  * - Except for a free-text search (`search=`) with no city: that searches
  *   every city. Forcing the saved city there turned "Pune" typed in the home
  *   search box into `search=Pune&city=Mumbai`, which shows nothing.
+ *
+ * Returns the filters the page should fetch with: the URL's filters, plus the
+ * city it is about to add. Fetching with the URL's filters alone sent one
+ * request without the city on every load, then a second one with it.
  */
 export function useCityUrlSync(filters) {
   const navigate = useNavigate();
@@ -21,14 +25,20 @@ export function useCityUrlSync(filters) {
   const { city: contextCity, setCity } = useCity();
   // Spaces-only counts as no search: the backend trims it to nothing too.
   const hasSearch = Boolean(filters.search?.trim());
+  const cityToAdd = !filters.city && contextCity && !hasSearch ? contextCity : null;
 
   useEffect(() => {
     if (filters.city) {
       if (filters.city !== contextCity) setCity(filters.city);
-    } else if (contextCity && !hasSearch) {
+    } else if (cityToAdd) {
       const params = new URLSearchParams(location.search);
-      params.set("city", contextCity);
+      params.set("city", cityToAdd);
       navigate(`${location.pathname}?${params.toString()}`, { replace: true });
     }
-  }, [filters.city, hasSearch, contextCity, setCity, navigate, location.pathname, location.search]);
+  }, [filters.city, cityToAdd, contextCity, setCity, navigate, location.pathname, location.search]);
+
+  return useMemo(
+    () => (cityToAdd ? { ...filters, city: cityToAdd } : filters),
+    [filters, cityToAdd]
+  );
 }

@@ -143,4 +143,27 @@ describe("useCityUrlSync", () => {
     expect(page.params().get("city")).toBeNull();
     expect(cityState.setCity).not.toHaveBeenCalled();
   });
+
+  it("returns the city it is about to add, so the first fetch already has it", () => {
+    let firstRender;
+    renderHook(
+      () => {
+        const fetchFilters = useCityUrlSync(parseFiltersFromURL(useLocation().search));
+        firstRender ??= fetchFilters;
+      },
+      { wrapper: ({ children }) => <MemoryRouter initialEntries={["/properties?bhk=2"]}>{children}</MemoryRouter> }
+    );
+
+    // Before the URL rewrite has happened.
+    expect(firstRender).toMatchObject({ city: "Mumbai", bhk: ["2"] });
+  });
+
+  it("returns no city for a free-text search", () => {
+    const { result } = renderHook(
+      () => useCityUrlSync(parseFiltersFromURL(useLocation().search)),
+      { wrapper: ({ children }) => <MemoryRouter initialEntries={["/properties?search=Pune"]}>{children}</MemoryRouter> }
+    );
+
+    expect(result.current.city).toBe("");
+  });
 });
