@@ -12,7 +12,7 @@
 .base-container {
   width: 100%;
   max-width: 1300px;       /* Desktop max width */
-  padding: 0 20px;         /* Standard spacing */
+  padding: 0 var(--space-5);         /* Standard spacing */
   box-sizing: border-box;
 }
 
@@ -20,7 +20,7 @@
 @media (max-width: 1024px) {
   .base-container {
     max-width: 900px;
-    padding: 0 16px;
+    padding: 0 var(--space-4);
   }
 }
 
@@ -28,13 +28,13 @@
 @media (max-width: 768px) {
   .base-container {
     max-width: 100%;
-    padding: 0 12px;
+    padding: 0 var(--space-3);
   }
 }
 
 /* Small phones */
 @media (max-width: 480px) {
   .base-container {
-    padding: 0 10px;
+    padding: 0 var(--space-3);
   }
 }

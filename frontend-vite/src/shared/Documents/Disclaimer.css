@@ -23,10 +23,10 @@
 .disclaimer-inner {
   max-width: 1400px;
   margin: 0 auto;
-  padding: 18px 32px;
+  padding: var(--space-4) var(--space-6);
   display: flex;
   align-items: center;
-  gap: 32px;
+  gap: var(--space-6);
 }
 
 .disclaimer-text {
@@ -41,7 +41,7 @@
   color: var(--color-primary-dark);
   text-decoration: underline;
   text-underline-offset: 2px;
-  font-weight: 500;
+  font-weight: var(--weight-medium);
 }
 
 .disclaimer-text a:hover {
@@ -50,7 +50,7 @@
 
 .disclaimer-btn {
   flex-shrink: 0;
-  padding: 10px 28px;
+  padding: var(--space-3) var(--space-6);
   background: var(--color-primary-dark);
   color: var(--color-on-dark);
   border: none;
@@ -59,7 +59,7 @@
   font-weight: var(--weight-semibold);
   cursor: pointer;
   white-space: nowrap;
-  transition: background 0.2s ease, transform 0.15s ease;
+  transition: background 0.2s ease, transform var(--dur-fast) ease;
 }
 
 .disclaimer-btn:hover {
