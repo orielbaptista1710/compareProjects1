@@ -71,6 +71,10 @@ const MAX_CITY_LENGTH = 100;
 const withLocalitiesCache = createCache({ name: 'localities', maxKeys: LOCALITIES_CACHE_MAX_KEYS });
 
 const DEFAULT_PAGE_LIMIT = 12;
+// GET /api/properties with only these keys (and page 1, default limit) is the
+// "default view" that gets cached. Any other key means a filter is on.
+const DEFAULT_VIEW_KEYS = new Set(['page', 'limit', 'sortBy', 'intent']);
+const DEFAULT_VIEW_CACHE_TTL_SECONDS = 60;
 const MAX_PAGE_LIMIT      = 100;
 const MAX_PAGE_NUMBER     = 1_000;
 const MAX_LIMIT_FEATURED  = 20;
@@ -459,9 +463,8 @@ const getAllApprovedProperties = asyncHandler(async (req, res) => {
 
   // Own-key check: a bare lookup would also find inherited names like
   // "constructor", hand a function to $sort and return a 500.
-  const groupSort = Object.hasOwn(GROUP_SORT_MAP, req.query.sortBy)
-    ? GROUP_SORT_MAP[req.query.sortBy]
-    : GROUP_SORT_MAP.relevance;
+  const sortKey = Object.hasOwn(GROUP_SORT_MAP, req.query.sortBy) ? req.query.sortBy : 'relevance';
+  const groupSort = GROUP_SORT_MAP[sortKey];
 
   // ── Base query ──────────────────────────────
   const query = { status: 'approved' };
@@ -595,6 +598,27 @@ const getAllApprovedProperties = asyncHandler(async (req, res) => {
   }
 
   // ── Execute ──────────────────────────────────
+  // The unfiltered first page is the most common request, so it is cached
+  // briefly. Only that view: any filter, another page or another size skips
+  // the cache, which keeps it to at most 10 keys (5 sorts x sale/rent).
+  // Approve/reject/edit/delete call invalidatePropertyCaches(), which clears it.
+  const isDefaultView =
+    page === 1 &&
+    limit === DEFAULT_PAGE_LIMIT &&
+    Object.keys(req.query).every((key) => DEFAULT_VIEW_KEYS.has(key));
+
+  const body = isDefaultView
+    ? await withCache(
+        `properties-default:${intent === 'rent' ? 'rent' : 'sale'}:${sortKey}`,
+        () => runListing(query, groupSort, skip, limit, page),
+        { ttl: DEFAULT_VIEW_CACHE_TTL_SECONDS }
+      )
+    : await runListing(query, groupSort, skip, limit, page);
+
+  res.json(body);
+});
+
+const runListing = async (query, groupSort, skip, limit, page) => {
   // totalProperties: count of individual matching Property documents, exactly
   // the same `Property.countDocuments(query)` call this endpoint has always
   // used (see the git history prior to BHK-variant grouping). It runs
@@ -684,14 +708,14 @@ const getAllApprovedProperties = asyncHandler(async (req, res) => {
     metadata: { analytics: { popularityScore: popularityScore ?? 0 } },
   }));
 
-  res.json({
+  return {
     data,
     totalProperties,
     totalProjects,
     page,
     totalPages: Math.ceil(totalProjects / limit),
-  });
-});
+  };
+};
 
 // ─────────────────────────────────────────────
 // Public – Location autocomplete

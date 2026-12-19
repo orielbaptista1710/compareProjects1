@@ -10,6 +10,7 @@ import { startTestDb, stopTestDb, clearTestDb } from "./helpers/db.js";
 import { createProperty, createCustomer } from "./helpers/fixtures.js";
 import { invalidatePropertyCaches } from "../utils/propertyCache.js";
 import { LISTED_BY, OWNER_MODEL } from "../constants/roles.js";
+import Property from "../models/Property.js";
 
 const EXACT_SPOT = {
   address: "Flat 4B, 12 Private Lane",
@@ -21,7 +22,10 @@ const EXACT_SPOT_FIELDS = Object.keys(EXACT_SPOT);
 
 let customer;
 
-beforeAll(startTestDb);
+beforeAll(async () => {
+  await startTestDb();
+  await Property.createIndexes(); // /search uses $text, which needs the text index built first
+});
 afterAll(stopTestDb);
 beforeEach(async () => {
   customer = await createCustomer();

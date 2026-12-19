@@ -95,14 +95,16 @@ export const customerAddPropertyLimiter = rateLimit({
 });
 
 // ---------------------------------------------------------------------------
-// General public reads  —  120 req / 60 s
+// General public reads  —  300 req / 60 s
 // ---------------------------------------------------------------------------
-// Wide limit for listing / featured / recent endpoints.
+// Wide limit for listing / featured / recent endpoints. 300, not 120: many
+// Indian mobile users share one carrier IP (CGNAT) and every filter click on
+// /properties is a request, so 120 sent real shoppers 429s.
 // Applied to: GET /api/properties, GET /api/properties/featured, /recent
 export const readLimiter = rateLimit({
   ...sharedOptions,
   windowMs: 60_000,
-  max: 120,
+  max: 300,
   message: { error: 'Too many requests — please slow down.' },
 });
 
