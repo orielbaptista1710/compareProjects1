@@ -475,5 +475,7 @@ describe("GET /api/admin/property/:id — who posted it", () => {
       agent: { status: "approved", agencyName: "Prime Realty", reraAgentId: "A51800012345" },
     });
     expect(res.body.data.userId).not.toHaveProperty("firebaseUid");
+    // Admin review needs the exact spot; only public views hide it.
+    expect(res.body.data.address).toBe("123 Test Street");
   });
 });

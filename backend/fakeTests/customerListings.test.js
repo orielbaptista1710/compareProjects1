@@ -187,6 +187,7 @@ describe("GET /api/customers/listings", () => {
 
     expect(res.status).toBe(200);
     expect(res.body.map((p) => p.title)).toEqual(["Mine"]);
+    expect(res.body[0].address).toBe("123 Test Street"); // the poster sees their own exact spot
     expect(res.body[0].reviewHistory).toBeUndefined();
     expect(res.body[0].reviewedBy).toBeUndefined();
   });

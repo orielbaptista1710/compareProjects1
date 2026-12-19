@@ -6,7 +6,11 @@ import { RESIDENTIAL_TYPES, COMMERCIAL_TYPES } from '../models/propertyType.js';
 import { COMMON_AMENITIES, COMMON_SECURITY } from '../constants/amenities.js';
 import { invalidatePropertyCaches } from '../utils/propertyCache.js';
 import { withCache, createCache } from '../utils/withCache.js';
-import { PUBLIC_LIST_FIELDS, PUBLIC_DETAIL_FIELDS } from '../constants/propertyProjections.js';
+import {
+  PUBLIC_LIST_FIELDS,
+  PUBLIC_DETAIL_FIELDS,
+  withoutExactSpotForIndividuals,
+} from '../constants/propertyProjections.js';
 import { parsePropertyInput, listingRuleErrors, fieldsNotForType } from '../validators/propertyInputValidator.js';
 import { ownerFilter } from '../middleware/listingOwner.js';
 import { LISTED_BY, LISTING_STATUS, OWNER_MODEL } from '../constants/roles.js';
@@ -398,7 +402,7 @@ const getRelatedProperties = asyncHandler(async (req, res) => {
     .select(PUBLIC_LIST_FIELDS)
     .lean();
 
-  res.json(related);
+  res.json(related.map(withoutExactSpotForIndividuals));
 });
 
 /**
@@ -670,7 +674,7 @@ const getAllApprovedProperties = asyncHandler(async (req, res) => {
   const totalProjects = facetResult?.count?.[0]?.n ?? 0;
   // eslint-disable-next-line no-unused-vars -- lastId/noPrice are only sort keys, dropped here
   const data = (facetResult?.data ?? []).map(({ bhkList, units, popularityScore, lastId, noPrice, ...group }) => ({
-    ...group,
+    ...withoutExactSpotForIndividuals(group),
     bhkList: [...new Set(bhkList)].filter((v) => v != null).sort((a, b) => a - b),
     units: [...units].sort((a, b) => (a.price ?? Infinity) - (b.price ?? Infinity)),
     // Reshaped back into metadata.analytics.* — frontend/src/utils/compareScoring.js
@@ -761,7 +765,7 @@ const getPropertyById = asyncHandler(async (req, res) => {
     throw new Error('Property not found.');
   }
 
-  res.json(property);
+  res.json(withoutExactSpotForIndividuals(property));
 });
 
 // ───────────────────────────────────────────── 
