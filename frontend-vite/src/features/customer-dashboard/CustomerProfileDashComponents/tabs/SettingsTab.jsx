@@ -5,6 +5,7 @@ import toast from "react-hot-toast";
 import { EmailAuthProvider, reauthenticateWithCredential, updatePassword } from "firebase/auth";
 import { AuthContext } from "../../../../contexts/AuthContext";
 import { CustomerAuth } from "../../../../config/firebase";
+import { changePasswordSchema, firstFormError } from "../../../../utils/formSchemas";
 
 const SETTINGS_TABS = [
   { key: "account", label: "Account", icon: User },
@@ -51,16 +52,9 @@ const SettingsTab = ({ initialSection = "account" }) => {
   // Firebase only lets a signed-in user change their password right after
   // proving they know the current one, so re-authenticate first.
   const handlePasswordSave = async () => {
-    if (!passwordForm.currentPassword) {
-      toast.error("Enter your current password.");
-      return;
-    }
-    if (passwordForm.newPassword !== passwordForm.confirmPassword) {
-      toast.error("Passwords do not match.");
-      return;
-    }
-    if (passwordForm.newPassword.length < 8) {
-      toast.error("Password must be at least 8 characters.");
+    const problem = firstFormError(changePasswordSchema, passwordForm);
+    if (problem) {
+      toast.error(problem);
       return;
     }
 

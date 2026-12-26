@@ -1,4 +1,5 @@
 //routes/customerActivityRoutes.js
+import { compareListSchema } from '../validators/requestValidators.js';
 import express from 'express';
 import mongoose from 'mongoose';
 const router = express.Router();
@@ -159,15 +160,12 @@ router.post('/toggle-heart/:propertyId', protectCustomer, async (req, res) => {
 // router.post('/toggle-compare/:propertyId', protectCustomer, async (req, res) => {
 router.put('/compare', protectCustomer, async (req, res) => {
   try {
-    const { propertyIds } = req.body;
-
-    if (!Array.isArray(propertyIds)) {
+    const parsed = compareListSchema.safeParse(req.body ?? {});
+    if (!parsed.success) {
       return res.status(400).json({ message: 'propertyIds must be an array' });
     }
 
-    const validIds = propertyIds
-      .filter((id) => mongoose.Types.ObjectId.isValid(id))
-      .slice(0, 4); // hard cap server-side, don't trust the client
+    const validIds = parsed.data.propertyIds;
 
     const updated = await Customer.findByIdAndUpdate(
       req.customer._id,

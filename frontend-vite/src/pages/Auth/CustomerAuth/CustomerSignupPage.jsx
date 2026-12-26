@@ -12,6 +12,7 @@ import AuthTabs from "./AuthTabs";
 import { createUserWithEmailAndPassword, sendEmailVerification, signOut } from "firebase/auth";
 import { CustomerAuth } from "../../../config/firebase";
 import toast from "react-hot-toast";
+import { customerSignupSchema, formErrors, PASSWORD_RULES, passwordScore } from "../../../utils/formSchemas";
 
 import { Check, Eye, EyeOff } from "lucide-react";
 
@@ -79,50 +80,16 @@ const CustomerSignupPage = ({ isAgent = false }) => {
   };
 
   const getPasswordStrength = (pw) => {
-    let score = 0;
-    if (pw.length >= 8)           score++;
-    if (/[A-Z]/.test(pw))         score++;
-    if (/[0-9]/.test(pw))         score++;
-    if (/[^A-Za-z0-9]/.test(pw))  score++;
+    const score = passwordScore(pw);
     const labels = ["Very Weak", "Weak", "Fair", "Good", "Strong"];
-    return { score, label: labels[score] ?? "Very Weak" };
+    return { score, label: labels[score] };
   };
 
   const strength = useMemo(() => getPasswordStrength(form.customerPassword), [form.customerPassword]);
 
-  const passwordRules = [
-    { test: (pw) => pw.length >= 8,         label: "At least 8 characters" },
-    { test: (pw) => /[A-Z]/.test(pw),        label: "One uppercase letter"  },
-    { test: (pw) => /[0-9]/.test(pw),        label: "One number"            },
-    { test: (pw) => /[^A-Za-z0-9]/.test(pw), label: "One special character" },
-  ];
-
-  const validate = () => {
-    const errs = {};
-    if (form.customerName.trim().length < 2)
-      errs.customerName = "Enter your full name (at least 2 characters)";
-    if (!finishing && !/\S+@\S+\.\S+/.test(form.customerEmail))
-      errs.customerEmail = "Enter a valid email address";
-    if (!/^\d{10}$/.test(form.customerPhone))
-      errs.customerPhone = "Enter a 10-digit WhatsApp number";
-    if (!finishing && strength.score < 3)
-      errs.customerPassword = "Password is too weak. Follow the rules under the password.";
-    if (!finishing && form.customerPassword !== form.confirmPassword)
-      errs.confirmPassword = "Passwords don't match";
-    if (isAgent && form.agencyName.trim().length < 2)
-      errs.agencyName = "Enter your agency name";
-    if (isAgent && form.reraAgentId.trim().length < 3)
-      errs.reraAgentId = "Enter your RERA agent registration number";
-    if (!confirmedRole)
-      errs.confirmedRole = isAgent
-        ? "Please confirm you're a RERA-registered agent"
-        : "Please confirm you're the owner";
-    return errs;
-  };
-
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const validationErrors = validate();
+    const validationErrors = formErrors(customerSignupSchema({ isAgent, finishing }), { ...form, confirmedRole });
     const [firstInvalid] = Object.keys(validationErrors);
     if (firstInvalid) {
       // Every bad field gets a red border; the toast explains the first one.
@@ -149,7 +116,7 @@ const CustomerSignupPage = ({ isAgent = false }) => {
         }
       } else {
         const userCredential = await createUserWithEmailAndPassword(
-          CustomerAuth, form.customerEmail, form.customerPassword
+          CustomerAuth, form.customerEmail.trim(), form.customerPassword
         );
         createdUser = userCredential.user;
         accountUser = createdUser;
@@ -405,7 +372,7 @@ const CustomerSignupPage = ({ isAgent = false }) => {
               <div className="cauth-field cauth-field--full">
                 {form.customerPassword && strength.score < 3 && (
                 <ul className="cauth-rules">
-                  {passwordRules.map((rule, idx) => {
+                  {PASSWORD_RULES.map((rule, idx) => {
                     const met = rule.test(form.customerPassword);
                     return (
                       <li className={`cauth-rule ${met ? "is-met" : ""}`} key={idx}>

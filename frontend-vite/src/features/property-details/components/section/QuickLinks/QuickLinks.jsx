@@ -19,7 +19,7 @@ import useTurnstile from "../../../../../hooks/useTurnstile";
 import useSavedContact from "../../../../../hooks/useSavedContact";
 import SavedContact from "../SavedContact/SavedContact";
 import "../../../../../styles/roundCheck.css";
-import { isValidEmail } from "../../../../../utils/emailValidation";
+import { enquirySchema, firstFormError } from "../../../../../utils/formSchemas";
 import { normalizeIndianMobile } from "../../../../../utils/phoneInput";
 import { LISTER_CONSENT_TEXT } from "../../../../../constants/consent";
 
@@ -181,41 +181,15 @@ function QuickLinks({ property }) {
     }));
   };
 
-  const validateForm = () => {
-    const name = enquiry.customerName.trim();
-    const email = enquiry.customerEmail.trim();
-    const phone = enquiry.customerPhone.trim();
-
-    if (name.length < 2) {
-      return "Enter your full name";
-    }
-
-    if (name.length > 100) {
-      return "Name is too long";
-    }
-
-    if (!/^[6-9]\d{9}$/.test(phone)) {
-      return "Enter a valid 10-digit mobile number";
-    }
-
-    // Same rule and 254 cap as the backend, so what passes here is accepted there.
-    if (!isValidEmail(email)) {
-      return "Enter a valid email address";
-    }
-
-    if (!formData.customerContactConsent) {
-      return "Please agree to be contacted";
-    }
-
-    return null;
-  };
-
   const handleFormSubmit = async (event) => {
     event.preventDefault();
 
     if (loading) return;
 
-    const validationError = validateForm();
+    const validationError = firstFormError(enquirySchema, {
+      ...enquiry,
+      customerContactConsent: formData.customerContactConsent,
+    });
 
     if (validationError) {
       showError(validationError);

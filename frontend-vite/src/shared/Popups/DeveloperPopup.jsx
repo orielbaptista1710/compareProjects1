@@ -8,7 +8,7 @@ import API from "../../api/api";
 import { useOutsideClick } from "../../hooks/useOutsideClick";
 import { useEscapeKey } from "../../hooks/useEscapeKey";
 import useTurnstile from "../../hooks/useTurnstile";
-import { isValidEmail } from "../../utils/emailValidation";
+import { developerRequestSchema, firstFormError } from "../../utils/formSchemas";
 import { normalizeIndianMobile } from "../../utils/phoneInput";
 import "./DeveloperPopup.css";
 
@@ -102,37 +102,18 @@ const DeveloperPopup = ({ isOpen, onClose }) => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    const name = formData.developerFullName.trim();
-    const company = formData.companyName.trim();
-    const email = formData.developerEmail.trim();
-
-    if (!name || !company || !email || !formData.developerPhone) {
-      showError("Please fill in all fields.");
-      return;
-    }
-    if (name.length < 2) {
-      showError("Please enter your full name.");
-      return;
-    }
-    if (!isValidEmail(email)) {
-      showError("Enter a valid email address.");
-      return;
-    }
-    if (!/^[6-9]\d{9}$/.test(formData.developerPhone)) {
-      showError("Enter a valid 10-digit mobile number.");
-      return;
-    }
-    if (!formData.developerContactConsent) {
-      showError("Please agree to be contacted so our team can call you.");
+    const problem = firstFormError(developerRequestSchema, formData);
+    if (problem) {
+      showError(problem);
       return;
     }
 
     setSubmitting(true);
     try {
       const res = await API.post("/api/leads/developer", {
-        developerFullName: name,
-        companyName: company,
-        developerEmail: email,
+        developerFullName: formData.developerFullName.trim(),
+        companyName: formData.companyName.trim(),
+        developerEmail: formData.developerEmail.trim(),
         developerPhone: formData.developerPhone,
         developerContactConsent: true,
         source: "developer_popup",

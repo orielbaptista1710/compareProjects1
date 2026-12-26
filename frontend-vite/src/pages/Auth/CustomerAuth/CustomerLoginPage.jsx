@@ -15,6 +15,7 @@ import AuthTabs from "./AuthTabs";
 
 import { signInWithEmailAndPassword, sendPasswordResetEmail, signOut } from "firebase/auth";
 import { CustomerAuth } from "../../../config/firebase";
+import { customerLoginSchema, firstFormError, resetEmailSchema } from "../../../utils/formSchemas";
 
 // ── Friendly Firebase error messages ──────────────────────────
 const FIREBASE_ERRORS = {
@@ -60,9 +61,8 @@ const CustomerLoginPage = ({ isAgent = false }) => {
   // ── Login ────────────────────────────────────────────────────
   const handleSubmit = async (e) => {
   e.preventDefault();
-  if (!form.emailOrPhone.trim() || !form.customerPassword) {
-    return showError("Please fill in both fields.");
-  }
+  const problem = firstFormError(customerLoginSchema, form);
+  if (problem) return showError(problem);
 
   setLoading(true);
  
@@ -118,9 +118,8 @@ const CustomerLoginPage = ({ isAgent = false }) => {
   const handleForgotPassword = async () => {
     const email = form.emailOrPhone.trim();
 
-    if (!email || !/\S+@\S+\.\S+/.test(email)) {
-      return showError("Enter your email address above, then click Forgot Password.");
-    }
+    const problem = firstFormError(resetEmailSchema, form);
+    if (problem) return showError(problem);
 
     setResetLoading(true);
 

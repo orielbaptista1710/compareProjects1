@@ -278,11 +278,16 @@ describe("POST /api/customers/firebase-login", () => {
 
   it.each([
     ["an unknown token", "forged.jwt.value"],
-    ["an operator object", { $ne: null }],
   ])("rejects %s (401), not 500", async (_label, token) => {
     const res = await login({ token });
     expect(res.status).toBe(401);
     expect(res.body).toEqual({ message: "Invalid or expired Firebase token" });
+  });
+
+  it("rejects an operator object (400), not 500", async () => {
+    const res = await login({ token: { $ne: null } });
+    expect(res.status).toBe(400);
+    expect(res.body).toEqual({ message: "Token is required" });
   });
 
   it("rejects a revoked token (401)", async () => {

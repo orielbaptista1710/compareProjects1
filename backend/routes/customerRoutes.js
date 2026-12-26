@@ -1,4 +1,5 @@
 // routes/customerRoutes.js
+import { firebaseTokenSchema } from '../validators/requestValidators.js';
 import express from 'express';
 import mongoose from 'mongoose';
 const router = express.Router();
@@ -50,12 +51,14 @@ const customerResponse = (c) => ({
 // on a brand-new account — an existing customer can never turn into an agent.
 router.post('/firebase-signup', customerAuthLimiter, async (req, res) => {
   try {
-    const { token, agentApplication } = req.body;
+    const { agentApplication } = req.body ?? {};
+    const signIn = firebaseTokenSchema.safeParse(req.body);
 
     const profile = customerSignupSchema.safeParse(req.body);
-    if (typeof token !== 'string' || !token || !profile.success) {
+    if (!signIn.success || !profile.success) {
       return res.status(400).json({ message: 'Token and name are required' });
     }
+    const { token } = signIn.data;
     const { customerName, customerPhone } = profile.data;
 
     let application;
@@ -151,8 +154,9 @@ router.post('/firebase-signup', customerAuthLimiter, async (req, res) => {
 // ─── LOGIN ───────────────────────────────────────────────────
 router.post('/firebase-login', customerAuthLimiter, async (req, res) => {
   try {
-    const { token } = req.body;
-    if (!token) return res.status(400).json({ message: 'Token is required' });
+    const signIn = firebaseTokenSchema.safeParse(req.body);
+    if (!signIn.success) return res.status(400).json({ message: 'Token is required' });
+    const { token } = signIn.data;
 
     // checkRevoked: see firebase-signup above.
     const decoded = await customerAdminFire.auth().verifyIdToken(token, true);
