@@ -245,6 +245,13 @@ const SettingsTab = ({ initialSection = "account" }) => {
               </div>
             </div>
 
+            <div className="settings-actions">
+              <button className="btn-primary" onClick={handlePasswordSave} disabled={savingPassword}>
+                <Save size={15} />
+                {savingPassword ? "Updating..." : "Update Password"}
+              </button>
+            </div>
+
             <div className="settings-divider" />
 
             <div className="settings-section danger-zone">
@@ -255,13 +262,6 @@ const SettingsTab = ({ initialSection = "account" }) => {
                 onClick={() => toast.error("Please contact support to delete your account.")}
               >
                 Delete My Account
-              </button>
-            </div>
-
-            <div className="settings-actions">
-              <button className="btn-primary" onClick={handlePasswordSave} disabled={savingPassword}>
-                <Save size={15} />
-                {savingPassword ? "Updating..." : "Update Password"}
               </button>
             </div>
           </div>
@@ -280,11 +280,16 @@ const SettingsTab = ({ initialSection = "account" }) => {
       </div>
 
       <div className="settings-layout">
-        <nav className="settings-subnav">
+        <nav
+          className="settings-subnav"
+          aria-label="Settings sections"
+          style={{ "--subnav-active": SETTINGS_TABS.findIndex((t) => t.key === settingsTab) }}
+        >
           {SETTINGS_TABS.map(({ key, label, icon: Icon }) => (
             <button
               key={key}
               className={`subnav-item ${settingsTab === key ? "active" : ""}`}
+              aria-current={settingsTab === key ? "true" : undefined}
               onClick={() => setSettingsTab(key)}
             >
               <Icon size={16} strokeWidth={1.75} />
@@ -293,7 +298,7 @@ const SettingsTab = ({ initialSection = "account" }) => {
           ))}
         </nav>
 
-        <div className="settings-panel">{renderSettingsBody()}</div>
+        <div key={settingsTab} className="settings-panel">{renderSettingsBody()}</div>
       </div>
     </div>
   );

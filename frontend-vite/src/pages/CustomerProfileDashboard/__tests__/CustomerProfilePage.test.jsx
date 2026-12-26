@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, act } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
+import { Link, MemoryRouter } from "react-router-dom";
 
 // The posting feature flag, switchable per test
 const flag = vi.hoisted(() => ({ on: true }));
@@ -53,6 +53,8 @@ const renderPage = ({ url = "/customer-profile", user = CUSTOMER } = {}) =>
     </AuthContext.Provider>
   );
 
+window.scrollTo = vi.fn(); // not implemented in jsdom
+
 const shownTab = async () => (await screen.findByTestId("tab")).textContent;
 
 describe("CustomerProfilePage when the profile can't be loaded", () => {
@@ -94,6 +96,49 @@ describe("CustomerProfilePage when the profile can't be loaded", () => {
   it("stays empty (no error screen) when the user is simply logged out", () => {
     const { container } = renderWith({ currentUser: null, profileError: false });
     expect(container).toBeEmptyDOMElement();
+  });
+});
+
+describe("CustomerProfilePage sidebar", () => {
+  beforeEach(() => {
+    localStorage.clear();
+    workspace.value = { handleStartNew: vi.fn(), properties: [] };
+  });
+
+  it("stays collapsed after a reload", () => {
+    const { unmount } = renderPage();
+    fireEvent.click(screen.getByRole("button", { name: "Collapse sidebar" }));
+    unmount();
+    renderPage();
+    expect(screen.getByRole("button", { name: "Expand sidebar" })).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("the user pill opens a menu that leads to Settings, and Escape closes it", async () => {
+    renderPage();
+    const pill = screen.getByRole("button", { name: /Test User/ });
+
+    fireEvent.click(pill);
+    expect(screen.getByText("t@example.com")).toBeInTheDocument();
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(screen.queryByText("t@example.com")).not.toBeInTheDocument();
+    expect(pill).toHaveFocus();
+
+    fireEvent.click(pill);
+    fireEvent.click(screen.getByRole("button", { name: "Account settings" }));
+    expect(await shownTab()).toBe("settings");
+    expect(screen.queryByText("t@example.com")).not.toBeInTheDocument();
+  });
+
+  it("logs out from the user pill", () => {
+    const logout = vi.fn();
+    render(
+      <AuthContext.Provider value={{ currentUser: CUSTOMER, loading: false, logout }}>
+        <MemoryRouter><CustomerProfilePage /></MemoryRouter>
+      </AuthContext.Provider>
+    );
+    fireEvent.click(screen.getByRole("button", { name: /Test User/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Log out" }));
+    expect(logout).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -142,6 +187,24 @@ describe("CustomerProfilePage posting tabs", () => {
   it("opens the tab named in ?tab=", async () => {
     renderPage({ url: "/customer-profile?tab=post" });
 
+    expect(await shownTab()).toBe("post");
+  });
+
+  it("a Post property link clicked while editing opens a fresh listing", async () => {
+    render(
+      <AuthContext.Provider value={{ currentUser: CUSTOMER, loading: false, logout: vi.fn() }}>
+        <MemoryRouter initialEntries={["/customer-profile"]}>
+          <Link to="/customer-profile?tab=post">header link</Link>
+          <CustomerProfilePage />
+        </MemoryRouter>
+      </AuthContext.Provider>
+    );
+    act(() => workspace.args.onEdit());
+    expect(workspace.value.handleStartNew).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole("link", { name: "header link" }));
+
+    expect(workspace.value.handleStartNew).toHaveBeenCalled();
     expect(await shownTab()).toBe("post");
   });
 

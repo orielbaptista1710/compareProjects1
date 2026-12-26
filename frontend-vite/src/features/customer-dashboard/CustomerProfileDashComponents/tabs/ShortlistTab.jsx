@@ -3,12 +3,14 @@ import { useContext } from "react";
 import { useNavigate } from "react-router-dom";
 import { Heart } from "lucide-react";
 import { CustomerActivityContext } from "../../../../contexts/CustomerActivityContext";
+import useCompareToggle from "../../../../hooks/useCompareToggle";
 import PropertyCard from "../../../properties/components/PropertyCard/PropertyCard";
 
 const ShortlistTab = () => {
   const { heartProperties, heartPagination, loadingMoreHearts, loadMoreHearts, loading } =
     useContext(CustomerActivityContext);
   const navigate = useNavigate();
+  const { compareIds, toggleCompare } = useCompareToggle();
 
   if (loading) {
     return (
@@ -53,7 +55,7 @@ const ShortlistTab = () => {
         <>
           <div className="property-list-grid">
             {heartProperties.map((p) => (
-              <PropertyCard key={p._id} property={p} showCompareBtn={false} />
+              <PropertyCard key={p._id} property={p} addToCompare={toggleCompare} compareIds={compareIds} />
             ))}
           </div>
 

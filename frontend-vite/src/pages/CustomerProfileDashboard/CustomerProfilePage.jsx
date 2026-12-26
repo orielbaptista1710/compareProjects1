@@ -1,8 +1,9 @@
 // src/pages/<CustomerFolder>/CustomerProfilePage
-import { useState, useContext, lazy, Suspense } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
-import { Home, User, Heart, Scale, Gift, Settings, Building2, Plus, Inbox } from "lucide-react";
+import { useState, useContext, useEffect, lazy, Suspense } from "react";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { User, Heart, Scale, Gift, Settings, Building2, Plus, Inbox } from "lucide-react";
 import { AuthContext } from "../../contexts/AuthContext";
+import { CustomerActivityContext } from "../../contexts/CustomerActivityContext";
 import { useCompare } from "../../contexts/CompareContext";
 import { CUSTOMER_LISTINGS_ENABLED } from "../../config/features";
 import { CUSTOMER_LISTING_ENDPOINTS } from "../../features/listings/hooks/useMyListings";
@@ -47,18 +48,41 @@ const isKnownTab = (tab) =>
   Object.prototype.hasOwnProperty.call(TAB_COMPONENTS, tab) &&
   (CUSTOMER_LISTINGS_ENABLED || !LISTING_TABS.includes(tab));
 
+// The sidebar stays the way the person left it. Storage can be blocked (private
+// mode); then it just starts open.
+const COLLAPSED_KEY = "profileSidebarCollapsed";
+const readCollapsed = () => {
+  try { return localStorage.getItem(COLLAPSED_KEY) === "1"; } catch { return false; }
+};
+
 const CustomerProfilePage = () => {
   const { currentUser, loading, logout, profileError, refreshUser, syncingProfile } = useContext(AuthContext);
   const { compareList } = useCompare();
+  const activity = useContext(CustomerActivityContext);
   // ?tab=post|listings|… opens a tab directly (e.g. from the Post property page)
   const [searchParams] = useSearchParams();
   const [activeTab, setActiveTab] = useState(() => {
     const requested = searchParams.get("tab");
     return isKnownTab(requested) ? requested : "profile";
   });
+  // A link here while the page is already open (the navbar heart) switches the tab
+  const { key: visitKey } = useLocation();
+  const [seenVisit, setSeenVisit] = useState(visitKey);
+  if (visitKey !== seenVisit) {
+    setSeenVisit(visitKey);
+    if (isKnownTab(searchParams.get("tab"))) setActiveTab(searchParams.get("tab"));
+  }
   const [settingsSection, setSettingsSection] = useState("account");
-  const [collapsed, setCollapsed] = useState(false);
+  const [collapsed, setCollapsed] = useState(readCollapsed);
   const navigate = useNavigate();
+
+  const toggleCollapsed = (next) => {
+    setCollapsed(next);
+    try { localStorage.setItem(COLLAPSED_KEY, next ? "1" : "0"); } catch { /* not remembered */ }
+  };
+
+  // The sidebar follows the scroll, so a tab can be opened from far down the page.
+  useEffect(() => { window.scrollTo(0, 0); }, [activeTab]);
 
   // Lets a tab (e.g. Offers) jump to another tab, optionally to a Settings section.
   const goToTab = (tab, section = "account") => {
@@ -79,16 +103,28 @@ const CustomerProfilePage = () => {
     onSaved: () => goToTab("listings"),
     onEdit: () => goToTab("post"),
   });
+
+  // A "Post property" link (?tab=post) means a new listing, not the one that was
+  // being edited here: saving would overwrite that one.
+  const { handleStartNew } = workspace;
+  useEffect(() => {
+    if (searchParams.get("tab") === "post") handleStartNew();
+  }, [visitKey, searchParams, handleStartNew]);
+
   const pendingCount = workspace.properties.filter((p) => p.status === LISTING_STATUS.PENDING).length;
 
-  const handleLogout = () => {
-    logout();
-    toast.success("Logged out successfully!");
+  const handleLogout = async () => {
+    const loggingOut = logout();
     navigate("/");
+    try {
+      await loggingOut;
+      toast.success("Logged out successfully!");
+    } catch {
+      toast.error("Couldn't log you out. Please try again.");
+    }
   };
 
   const menuItems = [
-    { key: "home", label: "Home", icon: Home, action: () => navigate("/") },
     { key: "profile", label: "Profile", icon: User, action: () => setActiveTab("profile") },
     { key: "shortlist", label: "Shortlist", icon: Heart, action: () => setActiveTab("shortlist") },
     {
@@ -110,7 +146,7 @@ const CustomerProfilePage = () => {
         },
         { key: "enquiries", label: "Enquiries", icon: Inbox, action: () => setActiveTab("enquiries") }]
       : []),
-    { key: "settings", label: "Settings", icon: Settings, action: () => setActiveTab("settings") },
+    { key: "settings", label: "Settings", icon: Settings, action: () => goToTab("settings") },
   ];
 
   const cta = CUSTOMER_LISTINGS_ENABLED
@@ -162,11 +198,12 @@ const CustomerProfilePage = () => {
       <ProfileSidebar
         currentUser={currentUser}
         collapsed={collapsed}
-        setCollapsed={setCollapsed}
+        setCollapsed={toggleCollapsed}
         activeTab={activeTab}
         menuItems={menuItems}
         cta={cta}
         onLogout={handleLogout}
+        onNavigateTab={goToTab}
       />
 
       <main className="profile-main">
@@ -175,8 +212,8 @@ const CustomerProfilePage = () => {
             stuck broken after the user navigates away and back. */}
         <TabErrorBoundary key={activeTab}>
           <Suspense fallback={<TabLoader />}>
-            {/* The posting tabs read workspace/posterRole/gate/currentUser; the
-                other tabs ignore them. */}
+            {/* The posting tabs read workspace/posterRole/gate/currentUser, Profile
+                reads the counts; the other tabs ignore them. */}
             <ActiveTab
               onNavigateTab={goToTab}
               initialSection={settingsSection}
@@ -184,6 +221,8 @@ const CustomerProfilePage = () => {
               posterRole={posterRole}
               gate={postingGate}
               currentUser={currentUser}
+              shortlistCount={activity?.loading ? null : activity?.heartPagination?.total}
+              compareCount={compareList.length}
             />
           </Suspense>
         </TabErrorBoundary>

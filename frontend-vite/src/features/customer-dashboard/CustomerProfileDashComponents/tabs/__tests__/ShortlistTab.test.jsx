@@ -1,10 +1,20 @@
-import { describe, it, expect, vi } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 
+import toast from "react-hot-toast";
 import ShortlistTab from "../ShortlistTab";
 import { CustomerActivityContext } from "../../../../../contexts/CustomerActivityContext";
 
 const navigateMock = vi.fn();
+const fetchQuery = vi.fn();
+const compare = { compareList: [], addToCompare: vi.fn(), removeFromCompare: vi.fn() };
+
+vi.mock("@tanstack/react-query", async (original) => ({
+  ...(await original()),
+  useQueryClient: () => ({ fetchQuery }),
+}));
+vi.mock("../../../../../contexts/CompareContext", () => ({ useCompare: () => compare }));
+vi.mock("react-hot-toast", () => ({ default: { error: vi.fn() } }));
 
 vi.mock("react-router-dom", () => ({
   useNavigate: () => navigateMock,
@@ -13,7 +23,12 @@ vi.mock("react-router-dom", () => ({
 // PropertyCard pulls in useHeartProperty, image/formatting helpers, etc. —
 // stubbed out so this test stays about ShortlistTab's own pagination UI.
 vi.mock("../../../../properties/components/PropertyCard/PropertyCard", () => ({
-  default: ({ property }) => <div data-testid="property-card">{property._id}</div>,
+  default: ({ property, addToCompare }) => (
+    <div data-testid="property-card">
+      {property._id}
+      <button onClick={() => addToCompare(property)}>Compare {property._id}</button>
+    </div>
+  ),
 }));
 
 function renderTab(contextValue) {
@@ -95,5 +110,37 @@ describe("ShortlistTab", () => {
 
     const button = screen.getByText("Loading…");
     expect(button).toBeDisabled();
+  });
+});
+
+describe("ShortlistTab compare button", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    compare.compareList = [];
+  });
+  const clickCompare = () => {
+    renderTab({ heartProperties: [{ _id: "p1" }] });
+    fireEvent.click(screen.getByText("Compare p1"));
+  };
+
+  it("adds the full listing, not the short card version", async () => {
+    const full = { _id: "p1", area: { value: 695 }, reraNumber: "P1" };
+    fetchQuery.mockResolvedValue(full);
+    clickCompare();
+    await waitFor(() => expect(compare.addToCompare).toHaveBeenCalledWith(full));
+  });
+
+  it("removes a property that is already being compared", () => {
+    compare.compareList = [{ _id: "p1" }];
+    clickCompare();
+    expect(compare.removeFromCompare).toHaveBeenCalledWith("p1");
+    expect(fetchQuery).not.toHaveBeenCalled();
+  });
+
+  it("says so when the listing can't be loaded", async () => {
+    fetchQuery.mockRejectedValue(new Error("offline"));
+    clickCompare();
+    await waitFor(() => expect(toast.error).toHaveBeenCalled());
+    expect(compare.addToCompare).not.toHaveBeenCalled();
   });
 });

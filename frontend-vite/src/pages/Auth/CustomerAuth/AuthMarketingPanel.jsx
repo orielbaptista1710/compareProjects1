@@ -1,7 +1,8 @@
 // frontend-vite/src/pages/Auth/CustomerAuth/AuthMarketingPanel.jsx
-// Left half of the customer/agent login and signup pages: a photo with a
-// dark card listing what posting on CompareProjects gives you. Text only.
+// Left half of the customer/agent login and signup card: a navy panel with what
+// posting on CompareProjects gives you, above the Home hero's skyline.
 import { Check } from "lucide-react";
+import HeroSkyline from "../../Home/HomePageComponents/HeroSkyline";
 
 const COPY = {
   owner: {
@@ -30,19 +31,20 @@ const AuthMarketingPanel = ({ isAgent = false }) => {
   const copy = isAgent ? COPY.agent : COPY.owner;
 
   return (
-    <aside className="cauth-panel" aria-labelledby="cauth-panel-title">
-      <div className="cauth-panel-card">
-        <p className="cauth-panel-eyebrow">{copy.eyebrow}</p>
-        <h2 id="cauth-panel-title" className="cauth-panel-title">{copy.title}</h2>
-        <ul className="cauth-panel-list">
-          {copy.points.map((point) => (
-            <li key={point}>
-              <Check className="cauth-panel-check" size={18} strokeWidth={2.5} aria-hidden="true" />
-              {point}
-            </li>
-          ))}
-        </ul>
-      </div>
+    <aside className="cauth-panel skyline-on-navy" aria-labelledby="cauth-panel-title">
+      <p className="cauth-panel-eyebrow">{copy.eyebrow}</p>
+      <h2 id="cauth-panel-title" className="cauth-panel-title">{copy.title}</h2>
+      <ul className="cauth-panel-list">
+        {copy.points.map((point) => (
+          <li key={point}>
+            <span className="cauth-panel-check" aria-hidden="true">
+              <Check size={14} strokeWidth={3} />
+            </span>
+            {point}
+          </li>
+        ))}
+      </ul>
+      <HeroSkyline />
     </aside>
   );
 };

@@ -14,11 +14,13 @@ import toast from 'react-hot-toast';
 import { USER_ROLES } from '../../../constants/roles';
 
  
+// One id, so a repeated failure replaces its toast instead of stacking.
+const showError = (message) => toast.error(message, { id: 'developer-login' });
+
 const LoginPage = () => {
   const [formData, setFormData] = useState({ username: '', password: '' });
   // const [rememberMe, setRememberMe] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [showForgotPasswordPopup, setShowForgotPasswordPopup] = useState(false);
   const [showDeveloperPopup, setShowDeveloperPopup] = useState(false);
@@ -42,10 +44,9 @@ const LoginPage = () => {
     e.preventDefault();
     setLoading(true);
     setSlowServer(false);
-    setError('');
 
     if (!formData.username || !formData.password) {
-      setError('Please enter both username and password');
+      showError('Please enter both username and password');
       setLoading(false);
       return;
     }
@@ -78,9 +79,7 @@ const LoginPage = () => {
       serverDown      ? 'Server unreachable. It may be waking up — try again in 30 seconds.' :
       serverMsg       || 'Login failed. Please try again.';
 
-      // Shown once, in the inline alert under the fields (no toast too —
-      // screen readers would announce the same error twice).
-      setError(msg);
+      showError(msg);
     } finally {
           setLoading(false);
         }
@@ -106,7 +105,7 @@ const LoginPage = () => {
             <span className="devlogin-pill">For developers</span>
             <h1 id="devlogin-title" className="devlogin-title">Developer sign in</h1>
 
-            <form className="devlogin-form" onSubmit={handleSubmit}>
+            <form className="devlogin-form" onSubmit={handleSubmit} noValidate>
               <div className="devlogin-field">
                 <label htmlFor="devlogin-username" className="devlogin-label">Username</label>
                 <input
@@ -160,8 +159,6 @@ const LoginPage = () => {
                   </button>
                 </div>
               </div>
-
-              {error && <div className="devlogin-error" role="alert">{error}</div>}
 
               <button
                 type="submit"

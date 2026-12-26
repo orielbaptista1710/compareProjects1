@@ -5,6 +5,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, waitFor, fireEvent } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import toast from "react-hot-toast";
 
 import CustomerLoginPage from "../CustomerLoginPage";
 import { AuthContext } from "../../../../contexts/AuthContext";
@@ -21,6 +22,10 @@ vi.mock("react-router-dom", () => ({
 
 vi.mock("../../../../api/api", () => ({
   default: { post: vi.fn(), get: vi.fn() },
+}));
+
+vi.mock("react-hot-toast", () => ({
+  default: { error: vi.fn(), success: vi.fn() },
 }));
 
 vi.mock("firebase/auth", () => ({
@@ -105,7 +110,7 @@ describe("CustomerLoginPage", () => {
 
     await fillAndSubmit({ password: "wrong-password" });
 
-    await waitFor(() => expect(screen.getByText("Invalid email or password.")).toBeInTheDocument());
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Invalid email or password.", expect.any(Object)));
     expect(API.post).not.toHaveBeenCalled();
     expect(mockNavigate).not.toHaveBeenCalled();
   });
@@ -119,7 +124,7 @@ describe("CustomerLoginPage", () => {
     await fillAndSubmit();
 
     await waitFor(() =>
-      expect(screen.getByText("Your account has been suspended. Contact support.")).toBeInTheDocument()
+      expect(toast.error).toHaveBeenCalledWith("Your account has been suspended. Contact support.", expect.any(Object))
     );
     expect(signOut).toHaveBeenCalled();
     expect(refreshUser).not.toHaveBeenCalled();
@@ -155,7 +160,7 @@ describe("CustomerLoginPage", () => {
 
       await fillAndSubmit();
 
-      await waitFor(() => expect(screen.getByText("Not found")).toBeInTheDocument());
+      await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Not found", expect.any(Object)));
       expect(signOut).toHaveBeenCalled();
       expect(mockNavigate).not.toHaveBeenCalled();
     });
@@ -173,7 +178,7 @@ describe("CustomerLoginPage", () => {
 
     await fillAndSubmit();
 
-    await waitFor(() => expect(screen.getByText("Login failed. Please try again.")).toBeInTheDocument());
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Login failed. Please try again.", expect.any(Object)));
     expect(signOut).toHaveBeenCalled();
     expect(mockNavigate).not.toHaveBeenCalled();
   });
@@ -185,7 +190,7 @@ describe("CustomerLoginPage", () => {
 
     fireEvent.submit(container.querySelector("form"));
 
-    await waitFor(() => expect(screen.getByText("Please fill in both fields.")).toBeInTheDocument());
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Please fill in both fields.", expect.any(Object)));
     expect(signInWithEmailAndPassword).not.toHaveBeenCalled();
   });
 
@@ -224,7 +229,7 @@ describe("CustomerLoginPage", () => {
 
       await user.click(screen.getByRole("button", { name: /forgot password/i }));
 
-      expect(screen.getByText(/enter your email address above/i)).toBeInTheDocument();
+      expect(toast.error).toHaveBeenCalledWith(expect.stringMatching(/enter your email address above/i), expect.any(Object));
       expect(sendPasswordResetEmail).not.toHaveBeenCalled();
     });
   });
@@ -268,14 +273,14 @@ describe("CustomerLoginPage", () => {
       signInWithEmailAndPassword.mockRejectedValue({ code: "auth/user-not-found" });
       vi.spyOn(console, "error").mockImplementation(() => {});
       await fillAndSubmit({ email: "nobody@example.com" });
-      await waitFor(() => expect(screen.getByText("Invalid email or password.")).toBeInTheDocument());
+      await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Invalid email or password.", expect.any(Object)));
     });
 
     it.fails("KNOWN-BROKEN: auth/wrong-password shows the generic message", async () => {
       signInWithEmailAndPassword.mockRejectedValue({ code: "auth/wrong-password" });
       vi.spyOn(console, "error").mockImplementation(() => {});
       await fillAndSubmit({ password: "wrong-password" });
-      await waitFor(() => expect(screen.getByText("Invalid email or password.")).toBeInTheDocument());
+      await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Invalid email or password.", expect.any(Object)));
     });
   });
 
@@ -291,7 +296,7 @@ describe("CustomerLoginPage", () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     await fillAndSubmit();
     await waitFor(() =>
-      expect(screen.getByText("Too many auth attempts — please wait before trying again.")).toBeInTheDocument()
+      expect(toast.error).toHaveBeenCalledWith("Too many auth attempts — please wait before trying again.", expect.any(Object))
     );
   });
 });

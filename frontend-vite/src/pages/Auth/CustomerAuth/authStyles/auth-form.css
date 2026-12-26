@@ -20,7 +20,6 @@
 .cauth-form--signup .cauth-confirm,
 .cauth-form--signup .cauth-field--full,
 .cauth-form--signup .cauth-terms,
-.cauth-form--signup .cauth-error--global,
 .cauth-form--signup .cauth-submit,
 .cauth-form--signup .cauth-switch {
   grid-column: 1 / -1;
@@ -52,7 +51,7 @@
   height: var(--control-height);
   padding: 0 var(--space-4);
   border: 1px solid var(--color-line-strong);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   background: var(--color-surface);
   font-family: var(--font-body);
   font-size: var(--text-body);
@@ -65,8 +64,8 @@
 
 .cauth-input:focus {
   outline: none;
-  border-color: var(--color-ink-muted);
-  box-shadow: 0 0 0 1px var(--color-ink-muted);
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 16%, transparent);
 }
 
 /* ── +91 phone ── */
@@ -74,15 +73,15 @@
   display: flex;
   align-items: stretch;
   border: 1px solid var(--color-line-strong);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   background: var(--color-surface);
   overflow: hidden;
   transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
 }
 
 .cauth-phone:focus-within {
-  border-color: var(--color-ink-muted);
-  box-shadow: 0 0 0 1px var(--color-ink-muted);
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 16%, transparent);
 }
 
 .cauth-phone-code {
@@ -181,7 +180,7 @@
   gap: var(--space-3);
   padding: var(--space-3) var(--space-4);
   border: 1px solid var(--color-line);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   background: var(--color-surface-subtle);
 }
 
@@ -190,7 +189,7 @@
   width: 18px;
   height: 18px;
   margin: 2px 0 0;
-  accent-color: var(--color-ink);
+  accent-color: var(--color-primary);
   cursor: pointer;
 }
 
@@ -204,7 +203,6 @@
 }
 
 .cauth-confirm .cauth-hint,
-.cauth-confirm .cauth-error { margin-top: var(--space-1); }
 
 /* ── Help, terms, errors ── */
 .cauth-hint {
@@ -226,32 +224,22 @@
   text-decoration: underline;
 }
 
-.cauth-error {
-  margin: 0;
-  font-size: var(--text-help);
-  font-weight: var(--weight-medium);
-  color: var(--color-error-text);
-}
-
-.cauth-error--global {
-  padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--color-error-text);
-  border-radius: var(--radius-sm);
-  background: var(--color-error-bg);
-  font-size: var(--text-sm);
-}
+.cauth-input[aria-invalid="true"],
+.cauth-phone:has([aria-invalid="true"]) { border-color: var(--color-error-text); }
+.cauth-confirm input[aria-invalid="true"] { outline: 2px solid var(--color-error-text); outline-offset: 2px; }
 
 /* ── Buttons and links ── */
 .cauth-submit {
   width: 100%;
-  height: var(--control-height);
+  height: 48px;
   border: 0;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-full);
   background: var(--color-primary);
   font-family: var(--font-heading);
   font-size: var(--text-md);
   font-weight: var(--weight-semibold);
   color: var(--color-on-dark);
+  box-shadow: var(--shadow-brand);
   cursor: pointer;
   transition: background var(--dur-fast) var(--ease-out);
 }
@@ -276,7 +264,6 @@
 
 .cauth-textlink {
   font-size: var(--text-help);
-  color: var(--color-ink);
 }
 
 .cauth-textlink:hover,

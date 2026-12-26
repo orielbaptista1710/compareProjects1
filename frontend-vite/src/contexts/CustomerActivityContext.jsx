@@ -2,8 +2,11 @@
 
 /* eslint-disable react-refresh/only-export-components */
 
-import { useContext, useState, useEffect } from "react";
+import { useContext, useState, useEffect, useRef } from "react";
+import toast from "react-hot-toast";
 import API from "../api/api";
+import toastError from "../utils/toastError";
+import flyHeart from "../utils/flyHeart";
 import { AuthContext } from "./AuthContext";
 // import { CustomerActivityContext } from "./contextInstances/CustomerActivityContextInstance";
 import {createContext} from "react";
@@ -25,6 +28,11 @@ export const CustomerActivityProvider = ({ children }) => {
   const [heartProperties, setHeartProperties] = useState([]);
   const [heartPagination, setHeartPagination] = useState(DEFAULT_HEART_PAGINATION);
   const [loadingMoreHearts, setLoadingMoreHearts] = useState(false);
+  // Goes up on every heart change and login/logout, so a slow refresh that
+  // started before it is dropped instead of bringing back an old list.
+  const heartVersion = useRef(0);
+  const togglesInFlight = useRef(0);
+  const needsHeartRefresh = useRef(false); // something was added since the last load
 
   const [savedCompareProperties, setSavedCompareProperties] = useState([]); // server-persisted compare list
   const [loading, setLoading] = useState(false);
@@ -37,6 +45,8 @@ export const CustomerActivityProvider = ({ children }) => {
 
   useEffect(() => {
     let cancelled = false;
+    heartVersion.current += 1;
+    needsHeartRefresh.current = false;
 
     const fetchActivity = async () => {
       if (!currentUser) {
@@ -96,7 +106,23 @@ export const CustomerActivityProvider = ({ children }) => {
     }
   };
 
-  const toggleHeart = async (propertyId) => {
+  // Quiet reload of the first Shortlist page (no spinner)
+  const refreshHearts = async () => {
+    const version = heartVersion.current;
+    try {
+      const { data } = await API.get(`/api/customerActivity/my-activity?heartLimit=${HEART_PAGE_SIZE}`);
+      if (version !== heartVersion.current) return;
+      needsHeartRefresh.current = false;
+      setHeartProperties(data.heartProperties || []);
+      setHeartPagination(data.heartPagination || DEFAULT_HEART_PAGINATION);
+    } catch (err) {
+      // The save itself worked; the card appears on the next load
+      console.error("Shortlist refresh error:", err?.response?.status ?? err?.message);
+    }
+  };
+
+  // button: the clicked element, so a heart can fly from it to the navbar on save
+  const toggleHeart = async (propertyId, button) => {
     const wasHearted = heartedIds.includes(propertyId);
     // Captured before removing, so a failed request can restore the exact
     // same card instead of a placeholder with no title/price/image.
@@ -107,10 +133,16 @@ export const CustomerActivityProvider = ({ children }) => {
     setHeartedIds((prev) =>
       wasHearted ? prev.filter((id) => id !== propertyId) : [...prev, propertyId]
     );
-    // Only the removal case touches the loaded Shortlist page — a newly
-    // hearted property wasn't fetched as part of any page, so there's no
-    // correct position to insert it at; the Shortlist tab picks it up next
-    // time it fetches (fresh mount, or a reload).
+    heartVersion.current += 1;
+    togglesInFlight.current += 1;
+    const changeTotal = (by) =>
+      setHeartPagination((prev) => ({ ...prev, total: Math.max(0, prev.total + by) }));
+    // On save the count (and the toast below) wait until the heart lands
+    const flight = wasHearted ? null : flyHeart(button);
+    const counted = flight?.then(() => changeTotal(1));
+    if (!flight) changeTotal(wasHearted ? -1 : 1);
+    // A newly hearted property isn't in any loaded page, so adding one reloads
+    // the first page below; removing just drops the card.
     if (wasHearted) {
       setHeartProperties((prev) => prev.filter((p) => p._id !== propertyId));
     }
@@ -118,15 +150,25 @@ export const CustomerActivityProvider = ({ children }) => {
     try {
       const { data } = await API.post(`/api/customerActivity/toggle-heart/${propertyId}`);
       setHeartedIds(data.heartedIds || []);
+      await counted;
+      toast.success(wasHearted ? "Removed from shortlist" : "Added to shortlist", { id: "shortlist" });
+      if (!wasHearted) needsHeartRefresh.current = true;
     } catch (err) {
       console.error("Toggle heart error:", err);
+      await counted;
+      toastError(err, "Couldn't update your shortlist. Please try again.");
       setHeartedIds((prev) =>
         wasHearted ? [...prev, propertyId] : prev.filter((id) => id !== propertyId)
       );
+      changeTotal(wasHearted ? 1 : -1);
       if (wasHearted && removedProperty) {
         setHeartProperties((prev) => [...prev, removedProperty]);
       }
       throw err;
+    } finally {
+      // Once, after the last of several quick changes has been saved
+      togglesInFlight.current -= 1;
+      if (needsHeartRefresh.current && togglesInFlight.current === 0) refreshHearts();
     }
   };
 

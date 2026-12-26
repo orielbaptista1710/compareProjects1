@@ -2,7 +2,7 @@
    Every class is devlogin- prefixed so it can't collide with other routes'
    global CSS. Colours, fonts and sizes come from styles/tokens.css
    (single source); the only extra colours are the on-dark ones declared
-   once on .devlogin-page below. Fonts (Poppins/Inter) load in index.html. */
+   once on .devlogin-page below. Fonts (Onest/Plus Jakarta Sans) load in index.html. */
 
 /* shared/Header is fixed and has no spacer, so the page starts below it. */
 .devlogin-page {
@@ -173,14 +173,6 @@
 .devlogin-submit:focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;
-}
-
-.devlogin-error {
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-sm);
-  background: var(--color-error-bg);
-  color: var(--color-error-text);
-  font-size: var(--text-sm);
 }
 
 .devlogin-submit {

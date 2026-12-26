@@ -58,9 +58,7 @@ describe("LoginPage", () => {
     fireEvent.submit(container.querySelector("form"));
 
     await waitFor(() =>
-      expect(
-        screen.getByText("Please enter both username and password")
-      ).toBeInTheDocument()
+      expect(toast.error).toHaveBeenCalledWith("Please enter both username and password", expect.any(Object))
     );
     expect(API.post).not.toHaveBeenCalled();
   });
@@ -104,9 +102,8 @@ describe("LoginPage", () => {
 
       await fillAndSubmit();
 
-      await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent(expected));
-      // Shown once inline only — a toast too would be announced twice.
-      expect(toast.error).not.toHaveBeenCalled();
+      await waitFor(() => expect(toast.error).toHaveBeenCalledWith(expected, expect.any(Object)));
+      expect(toast.error).toHaveBeenCalledTimes(1);
     }
   );
 
@@ -162,8 +159,8 @@ describe("LoginPage", () => {
 
     await fillAndSubmit();
 
-    await waitFor(() => expect(screen.getByRole("alert")).toBeInTheDocument());
-    expect(screen.getByRole("alert")).not.toHaveTextContent(/deactivated/i);
+    await waitFor(() => expect(toast.error).toHaveBeenCalled());
+    expect(toast.error).not.toHaveBeenCalledWith(expect.stringMatching(/deactivated/i), expect.any(Object));
   });
 
   // F3 (fixed): Render answers 502/503/504 while the service restarts or
@@ -173,7 +170,7 @@ describe("LoginPage", () => {
 
     await fillAndSubmit();
 
-    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent(/waking up/i));
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith(expect.stringMatching(/waking up/i), expect.any(Object)));
   });
 
   // F4 (fixed): cold start can take ~50s; after 8s of "Signing in…" the
@@ -203,11 +200,10 @@ describe("LoginPage", () => {
     await fillAndSubmit();
 
     await waitFor(() =>
-      expect(
-        screen.getByText(
-          "Server unreachable. It may be waking up — try again in 30 seconds."
-        )
-      ).toBeInTheDocument()
+      expect(toast.error).toHaveBeenCalledWith(
+        "Server unreachable. It may be waking up — try again in 30 seconds.",
+        expect.any(Object)
+      )
     );
   });
 });

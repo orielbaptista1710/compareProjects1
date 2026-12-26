@@ -10,10 +10,12 @@ import { useQuery } from "@tanstack/react-query";
 import { AlertCircle, Ban, Check } from "lucide-react";
 import toast from "react-hot-toast";
 import { sendEmailVerification } from "firebase/auth";
+import HeroSkyline from "../../../../pages/Home/HomePageComponents/HeroSkyline";
 import API from "../../../../api/api";
 import { AuthContext } from "../../../../contexts/AuthContext";
 import { AGENT_STATUS } from "../../../../constants/roles";
 import { CUSTOMER_LISTINGS_ENABLED } from "../../../../config/features";
+import { postPropertyPath } from "../../../../utils/postPropertyPath";
 import { CUSTOMER_LISTING_ENDPOINTS } from "../../../listings/hooks/useMyListings";
 // CustomerAuth is the raw Firebase Auth SDK instance — imported directly
 // (not through AuthContext) because AuthContext only exposes the *backend*
@@ -154,7 +156,15 @@ const Checklist = ({ title, steps, renderAction }) => {
   );
 };
 
-const ProfileTab = ({ onNavigateTab }) => {
+// One number in the banner; opens its tab. "—" until the count is known.
+const HeroStat = ({ value, label, onClick }) => (
+  <button type="button" className="ptab-hero-stat" onClick={onClick}>
+    <strong>{value ?? "—"}</strong>
+    <span>{label}</span>
+  </button>
+);
+
+const ProfileTab = ({ onNavigateTab, shortlistCount, compareCount }) => {
   const { currentUser } = useContext(AuthContext);
   // Tracks the in-flight resend request so the button can disable itself and
   // avoid the user firing off several requests while one is already pending.
@@ -199,7 +209,7 @@ const ProfileTab = ({ onNavigateTab }) => {
     if (step.id === "email" && step.state === "action") return resendButton;
     if (step.id === "post" && step.state === "action") {
       return (
-        <Link to="/post-property" className="ptab-btn ptab-btn-outline">
+        <Link to={postPropertyPath(currentUser)} className="ptab-btn ptab-btn-outline">
           Post property
         </Link>
       );
@@ -228,14 +238,29 @@ const ProfileTab = ({ onNavigateTab }) => {
 
   return (
     <div className="tab-panel">
-      <div className="panel-header">
-        <h2>My profile</h2>
-        <p className="panel-subtitle">
-          {isAgent
-            ? "Your account status, contact details and how buyers see you."
-            : "Your account status and contact details."}
-        </p>
-      </div>
+      <section className="ptab-hero skyline-on-navy" aria-label="Account summary">
+        <div className="ptab-avatar ptab-avatar-lg" aria-hidden="true">
+          {initialsOf(currentUser?.customerName)}
+        </div>
+        <div className="ptab-hero-text">
+          <h2>{name}</h2>
+          <div className="ptab-identity-meta">
+            <Pill tone="on-navy">{isAgent ? "Agent" : "Owner"}</Pill>
+            {isAgent && <Pill tone="on-navy">{AGENT_STATUS_LABELS[status]}</Pill>}
+            <span>Member since {memberSince(currentUser?.createdAt)}</span>
+          </div>
+        </div>
+        {onNavigateTab && (
+          <div className="ptab-hero-stats">
+            <HeroStat value={shortlistCount} label="Shortlisted" onClick={() => onNavigateTab("shortlist")} />
+            <HeroStat value={compareCount} label="Comparing" onClick={() => onNavigateTab("compare")} />
+            {CUSTOMER_LISTINGS_ENABLED && (
+              <HeroStat value={listingCount} label="Listings" onClick={() => onNavigateTab("listings")} />
+            )}
+          </div>
+        )}
+        <HeroSkyline />
+      </section>
 
       {banner && (
         <div className="ptab-banner" role="status">
@@ -245,20 +270,6 @@ const ProfileTab = ({ onNavigateTab }) => {
           {!verified && resendButton}
         </div>
       )}
-
-      <section className="ptab-card ptab-identity" aria-label="Account summary">
-        <div className="ptab-avatar ptab-avatar-lg" aria-hidden="true">
-          {initialsOf(currentUser?.customerName)}
-        </div>
-        <div className="ptab-identity-text">
-          <h3>{name}</h3>
-          <div className="ptab-identity-meta">
-            <Pill tone="brand">{isAgent ? "Agent" : "Owner"}</Pill>
-            {isAgent && <Pill>{AGENT_STATUS_LABELS[status]}</Pill>}
-            <span>Member since {memberSince(currentUser?.createdAt)}</span>
-          </div>
-        </div>
-      </section>
 
       <div className="ptab-grid">
         <div className="ptab-col">
@@ -279,7 +290,7 @@ const ProfileTab = ({ onNavigateTab }) => {
               <h3 id="ptab-status-title">{APPROVED_CARD.title}</h3>
               <p className="ptab-muted">{APPROVED_CARD.text}</p>
               {CUSTOMER_LISTINGS_ENABLED && (
-                <Link to="/post-property" className="ptab-link">
+                <Link to={postPropertyPath(currentUser)} className="ptab-link">
                   Post a property <span aria-hidden="true">&rarr;</span>
                 </Link>
               )}

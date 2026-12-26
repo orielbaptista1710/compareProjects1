@@ -5,6 +5,10 @@ import { useContext } from "react";
 import { CustomerActivityProvider, CustomerActivityContext } from "../CustomerActivityContext";
 import { AuthContext } from "../AuthContext";
 import API from "../../api/api";
+import toast from "react-hot-toast";
+import flyHeart from "../../utils/flyHeart";
+
+vi.mock("../../utils/flyHeart", () => ({ default: vi.fn(() => null) }));
 
 vi.mock("../../api/api", () => ({
   default: {
@@ -40,6 +44,7 @@ function Consumer() {
           a deliberately-failing mock doesn't surface as an unhandled
           rejection in the test run. */}
       <button onClick={() => toggleHeart("prop-x").catch(() => {})}>Toggle prop-x</button>
+      <button onClick={() => toggleHeart("old").catch(() => {})}>Toggle old</button>
     </div>
   );
 }
@@ -171,9 +176,75 @@ describe("CustomerActivityProvider — toggleHeart", () => {
     });
 
     expect(API.post).toHaveBeenCalledWith("/api/customerActivity/toggle-heart/prop-x");
-    // Un-hearted was never fetched as part of a page, so it correctly does
-    // NOT get inserted into the loaded heartProperties page.
-    expect(screen.getByTestId("heartProperties")).toHaveTextContent("[]");
+  });
+
+  it("a saved property shows in the list and the total without a reload, even if another is removed right after", async () => {
+    const page = (ids) => ({
+      data: {
+        heartedIds: ids,
+        heartProperties: ids.map((_id) => ({ _id })),
+        heartPagination: { page: 1, limit: 20, total: ids.length, hasMore: false },
+        compareProperties: [],
+      },
+    });
+    API.get.mockResolvedValue(page(["old"]));
+    renderWithUser({ uid: "u1" });
+    await waitFor(() => expect(screen.getByTestId("activityReady")).toHaveTextContent("true"));
+
+    // The removal answers first, the save last
+    let finishSave;
+    API.post.mockImplementation((url) =>
+      url.endsWith("/prop-x")
+        ? new Promise((resolve) => { finishSave = () => resolve({ data: { heartedIds: ["prop-x"] } }); })
+        : Promise.resolve({ data: { heartedIds: ["prop-x"] } })
+    );
+    API.get.mockClear();
+    API.get.mockResolvedValue(page(["prop-x"]));
+
+    fireEvent.click(screen.getByText("Toggle prop-x"));
+    expect(screen.getByTestId("pagination")).toHaveTextContent('"total":2');
+    fireEvent.click(screen.getByText("Toggle old"));
+    expect(screen.getByTestId("pagination")).toHaveTextContent('"total":1');
+    await waitFor(() => expect(API.post).toHaveBeenCalledTimes(2));
+    expect(API.get).not.toHaveBeenCalled();
+
+    finishSave();
+    await waitFor(() => expect(screen.getByTestId("heartProperties")).toHaveTextContent('["prop-x"]'));
+    expect(screen.getByTestId("pagination")).toHaveTextContent('"total":1');
+    expect(API.get).toHaveBeenCalledTimes(1);
+  });
+
+  it("raises the count and shows the toast only after the heart lands", async () => {
+    API.get.mockResolvedValue({ data: { heartedIds: [], heartProperties: [], compareProperties: [] } });
+    renderWithUser({ uid: "u1" });
+    await waitFor(() => expect(screen.getByTestId("activityReady")).toHaveTextContent("true"));
+    const success = vi.spyOn(toast, "success");
+    let land;
+    flyHeart.mockReturnValueOnce(new Promise((resolve) => { land = resolve; }));
+    API.post.mockResolvedValue({ data: { heartedIds: ["prop-x"] } });
+
+    fireEvent.click(screen.getByText("Toggle prop-x"));
+    await waitFor(() => expect(screen.getByTestId("heartedIds")).toHaveTextContent("prop-x"));
+    expect(screen.getByTestId("pagination")).toHaveTextContent('"total":0');
+    expect(success).not.toHaveBeenCalled();
+
+    API.get.mockReturnValue(new Promise(() => {})); // the refresh after saving
+    land();
+    await waitFor(() => expect(success).toHaveBeenCalledWith("Added to shortlist", { id: "shortlist" }));
+    expect(screen.getByTestId("pagination")).toHaveTextContent('"total":1');
+    success.mockRestore();
+  });
+
+  it("puts the total back when saving fails", async () => {
+    API.get.mockResolvedValue({ data: { heartedIds: [], heartProperties: [], compareProperties: [] } });
+    renderWithUser({ uid: "u1" });
+    await waitFor(() => expect(screen.getByTestId("activityReady")).toHaveTextContent("true"));
+    const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    API.post.mockRejectedValue(new Error("network fail"));
+    fireEvent.click(screen.getByText("Toggle prop-x"));
+    expect(screen.getByTestId("pagination")).toHaveTextContent('"total":1');
+    await waitFor(() => expect(screen.getByTestId("pagination")).toHaveTextContent('"total":0'));
+    consoleSpy.mockRestore();
   });
 
   it("removes from both heartedIds and the loaded page on un-heart, and restores the exact card on failure", async () => {
