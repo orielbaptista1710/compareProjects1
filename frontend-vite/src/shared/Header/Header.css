@@ -337,6 +337,12 @@ single source) — don't add hex/rgba values here. Floating deep-blue glass
   position: relative;
 }
 
+/* ── Notification bell (shared/NotificationBell) ── */
+.header-bell {
+  margin-left: var(--space-2);
+  color: var(--color-on-dark);
+}
+
 /* ── Mobile overlay ── */
 .header-menu-overlay {
   position: fixed;
@@ -360,7 +366,10 @@ single source) — don't add hex/rgba values here. Floating deep-blue glass
 @media (max-width: 1199px) {
   .header-menu-icon {
     display: flex;
+    order: 1; /* after the bell */
   }
+
+  .header-bell { margin: 0 var(--space-2) 0 auto; }
 
   /* Floating navy panel, same colour family as the navbar pill */
   .header-nav-items {
@@ -584,9 +593,10 @@ single source) — don't add hex/rgba values here. Floating deep-blue glass
 
   /* The slim bar's own round buttons; the open menu keeps full-size rows */
   .city-trigger,
-  .header-menu-icon { --control-height: 34px; }
+  .header-menu-icon,
+  .header-bell { --control-height: 34px; }
 
-  /* All the room left by the logo and menu buttons */
+  /* All the room left by the logo, bell and menu buttons */
   .city-wrapper .city-trigger { max-width: calc(100vw - 180px); }
 
   .header-burger { transform: scale(0.85); }

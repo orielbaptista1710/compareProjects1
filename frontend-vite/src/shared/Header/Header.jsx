@@ -24,6 +24,11 @@ import { useCompare } from "../../contexts/CompareContext";
 import popCompare from "../../utils/popCompare";
 import { postPropertyPath } from "../../utils/postPropertyPath";
 import CompareBar from "../CompareBar/CompareBar";
+import NotificationBell from "../NotificationBell/NotificationBell";
+import { CUSTOMER_NOTIFICATIONS } from "../NotificationBell/useNotifications";
+import { ANONYMOUS_DEVICES, CUSTOMER_DEVICES, updatePushCity } from "../push/push";
+import { useCity } from "../../contexts/CityContext";
+import suggestPush, { suggestPushLater } from "../push/suggestPush";
 
 function Header() { 
   const { isMenuOpen, toggleMenu, closeMenu, setIsMenuOpen } = useHeaderMenu();
@@ -47,9 +52,16 @@ function Header() {
   if (compareList.length > prevCompareLengthRef.current) popCompare();
   if (compareList.length > prevCompareLengthRef.current && location.pathname !== "/compare") {
     setShowCompareBar(true);
+    suggestPush(currentUser ? CUSTOMER_DEVICES : ANONYMOUS_DEVICES);
   }
   prevCompareLengthRef.current = compareList.length;
-}, [compareList.length]); // eslint-disable-line react-hooks/exhaustive-deps -- pathname is only read, not a trigger
+}, [compareList.length]); // eslint-disable-line react-hooks/exhaustive-deps -- pathname and currentUser are only read, not triggers
+
+  const devicesUrl = currentUser ? CUSTOMER_DEVICES : ANONYMOUS_DEVICES;
+  useEffect(() => (loading ? undefined : suggestPushLater(devicesUrl)), [loading, devicesUrl]);
+
+  const { city } = useCity();
+  useEffect(() => { if (!loading) updatePushCity(); }, [loading, city]);
 
   // Scroll to section handler
   const handleScrollToSection = useCallback((section) => {
@@ -175,13 +187,12 @@ function Header() {
             <button
               type="button"
               className="header-brand"
-              aria-label="CompareProjects home"
               onClick={() => handleScrollToSection("homee")}
             >
               <img
                 className="logo-img-header"
                 src="/compare-logo-mark.webp"
-                alt=""
+                alt="CompareProjects home"
                 width="40"
                 height="40"
                 fetchPriority="high"
@@ -314,6 +325,10 @@ function Header() {
   </li>
 </ul>
 
+
+          {/* Outside the drawer, so the unread count also shows on phones.
+              Developers have their own bell in the dashboard sidebar. */}
+          {currentUser && <NotificationBell endpoint={CUSTOMER_NOTIFICATIONS} className="header-bell" />}
 
           {/* Mobile Overlay */}
           {isMenuOpen && (

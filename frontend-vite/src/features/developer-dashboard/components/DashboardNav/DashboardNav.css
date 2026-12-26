@@ -37,6 +37,16 @@
   white-space: nowrap;
 }
 
+.dnav__bell { margin-left: auto; }
+
+/* The sidebar is narrow: the panel opens over the page, to the right */
+@media (min-width: 769px) {
+  .dnav__bell .notif__panel {
+    right: auto;
+    left: 0;
+  }
+}
+
 .dnav__menu-btn {
   display: none; /* phone only */
 }
@@ -163,6 +173,7 @@
   }
 
   .dnav__top {
+    position: relative; /* the notification panel is as wide as this bar */
     padding: var(--space-3) var(--space-4);
   }
 

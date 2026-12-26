@@ -8,6 +8,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { CustomerAuth } from "../config/firebase";
 import API from "../api/api";
 import { clearListingDrafts } from "../features/listings/draftStorage";
+import { CUSTOMER_DEVICES, unlinkPush } from "../shared/push/push";
 
 export const AuthContext = createContext();
 
@@ -45,6 +46,8 @@ export function AuthProvider({ children }) {
           // Signed out without going through logout() (session expired, signed
           // out in another tab): the cached listings must not outlive the account.
           queryClient.clear();
+          // Nor may its notifications keep coming to this browser
+          unlinkPush(CUSTOMER_DEVICES);
 
           return;
         }

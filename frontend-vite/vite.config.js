@@ -23,6 +23,7 @@ export default defineConfig({
         secure: false,
       },
     },
+    allowedHosts: [".ngrok-free.dev"], // any ngrok tunnel, to test over HTTPS or on a phone
   },
 
   resolve: {

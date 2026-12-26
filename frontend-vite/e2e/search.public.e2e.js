@@ -5,10 +5,12 @@
 // needs no backend or database.
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import { skipFirstVisitPopups } from "./popups.js";
 
 const BANER = { type: "locality", label: "Baner, Pune", city: "Pune", localities: ["Baner"] };
 
 async function mockApi(page) {
+  await skipFirstVisitPopups(page);
   const listRequests = [];
   // Anything else the pages load (featured, recent, news…) gets an empty
   // answer. Matched on the path so Vite's own /src/api/*.js files pass through.
@@ -41,14 +43,14 @@ test("shopper picks a locality and BHK on the home page and lands on matching li
   await page.locator(".mainsearch-row").getByRole("button", { name: "Search", exact: true }).click();
 
   await expect(page).toHaveURL(/\/properties\?/);
-  const expected = { listedBy: "developer", city: "Pune", locality: "Baner", bhk: "2" };
+  // "Buy" is the tab that is on by default
+  const expected = { intent: "buy", city: "Pune", locality: "Baner", bhk: "2" };
   const pageParams = new URL(page.url()).searchParams;
   for (const [key, value] of Object.entries(expected)) expect(pageParams.get(key), key).toBe(value);
 
-  // The listings page asked the API for the same filters.
-  await expect.poll(() => listRequests.length).toBeGreaterThan(0);
-  const apiParams = listRequests.at(-1).searchParams;
-  for (const [key, value] of Object.entries(expected)) expect(apiParams.get(key), key).toBe(value);
+  // The listings page asked the API for the same filters. Polled: Home's gallery
+  // calls the same endpoint first.
+  await expect.poll(() => Object.fromEntries(listRequests.at(-1)?.searchParams ?? [])).toMatchObject(expected);
 });
 
 test("axe: home search has no critical accessibility violations", async ({ page }, testInfo) => {

@@ -77,11 +77,11 @@ const Footer = () => {
       <div className="site-footer__card">
         <div className="site-footer__main">
           <div className="site-footer__brand">
-            <a href="/" className="site-footer__logo-link" aria-label="CompareProjects home">
+            <a href="/" className="site-footer__logo-link">
               <img
                 className="site-footer__logo"
                 src="/compare-logo-mark.webp"
-                alt=""
+                alt="CompareProjects home"
                 width="56"
                 height="56"
                 loading="lazy"

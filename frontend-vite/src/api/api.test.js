@@ -105,6 +105,15 @@ describe("response interceptor — 401 handling", () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
+  it("the notification bell's background check never reloads the page", async () => {
+    const error = unauthorized("/api/auth/notifications/unread-count");
+
+    await expect(getErrorInterceptor()(error)).rejects.toBe(error);
+
+    expect(toast.error).not.toHaveBeenCalled();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
   it("a customer 401 never sends the customer to the developer /login page", async () => {
     const error = unauthorized("/api/customers/me");
 

@@ -1,6 +1,6 @@
 // Developer Dashboard
 import { useEffect, useState, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import './Dashboard.css';
 import SellPropertyForm from '../../features/developer-dashboard/property-form/SellPropertyForm';
@@ -15,12 +15,23 @@ import { DEVELOPER_LISTING_ENDPOINTS } from '../../features/listings/hooks/useMy
 import useListingsWorkspace from '../../features/listings/hooks/useListingsWorkspace';
 import { LISTED_BY } from '../../constants/roles';
 import { clearListingDrafts } from '../../features/listings/draftStorage';
+import { DEVELOPER_DEVICES, unlinkPush } from '../../shared/push/push';
 
 const Dashboard = () => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
-  const [activeTab, setActiveTab] = useState('sell');
+  // ?tab=properties (a notification's link) opens the listings, also when the
+  // dashboard is already open
+  const [searchParams] = useSearchParams();
+  const wantsListings = searchParams.get('tab') === 'properties';
+  const [activeTab, setActiveTab] = useState(wantsListings ? 'properties' : 'sell');
+  const { key: visitKey } = useLocation();
+  const [seenVisit, setSeenVisit] = useState(visitKey);
+  if (visitKey !== seenVisit) {
+    setSeenVisit(visitKey);
+    if (wantsListings) setActiveTab('properties');
+  }
 
   // Stable, so the form isn't handed a new function on every dashboard render
   const showForm = useCallback(() => setActiveTab('sell'), []);
@@ -39,6 +50,7 @@ const Dashboard = () => {
       // the next person on a shared computer
       clearListingDrafts();
       queryClient.clear();
+      unlinkPush(DEVELOPER_DEVICES); // no more alerts for this account here
       navigate('/login');
     }
   }, [navigate, queryClient]);
