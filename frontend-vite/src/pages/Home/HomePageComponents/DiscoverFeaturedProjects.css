@@ -79,6 +79,7 @@
   font-family: var(--font-heading);
   font-size: var(--text-sm);
   font-weight: var(--weight-semibold);
+  white-space: nowrap;
   cursor: pointer;
   transition:
     background-color var(--dur-fast) var(--ease-out),
@@ -525,8 +526,31 @@
 }
 
 @media (max-width: 480px) {
+  .dfp-controls {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .dfp-arrow,
+  .dfp-card-arrow {
+    width: 34px;
+    height: 34px;
+  }
+
+  .dfp-cta {
+    height: 36px;
+    padding: 0 var(--space-4);
+  }
+
   .dfp-card-title {
     font-size: var(--text-md);
+  }
+}
+
+/* Very narrow phones: "Explore all" */
+@media (max-width: 379px) {
+  .dfp-cta-more {
+    display: none;
   }
 }
 

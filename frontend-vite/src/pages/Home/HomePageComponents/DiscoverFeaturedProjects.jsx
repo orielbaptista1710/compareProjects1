@@ -1,5 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
-import { flushSync } from "react-dom";
+import React, { useEffect, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { ArrowLeft, ArrowRight, Check, MapPin, Pause, Play, Plus, ShieldCheck, Star } from "lucide-react";
 
@@ -10,6 +9,7 @@ import API from "../../../api/api";
 import { useCity } from "../../../contexts/CityContext";
 import { useCompare } from "../../../contexts/CompareContext";
 import { MAX_COMPARE } from "../../../hooks/useCompareList";
+import useAutoCarousel from "../../../hooks/useAutoCarousel";
 
 import { getOptimizedPropertyImage, fallbackImg } from "../../../utils/propertyHelpers";
 import {
@@ -25,11 +25,7 @@ import {
 // (area, possession, price/sqft, Compare and "View property"). Enter/Space opens the sheet, Escape
 // closes it, a click opens the property.
 const MAX_CARDS = 9;
-const SLIDE_EVERY_MS = 4000;
-const SLIDE_MS = 1200;
-
-const prefersReducedMotion = () =>
-  Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
+const NO_PROJECTS = [];
 
 const DiscoverFeaturedProjects = () => {
   const { city, setCity } = useCity();
@@ -109,91 +105,8 @@ const DiscoverFeaturedProjects = () => {
     }
   }, [location.search, city, setCity]);
 
-  // Endless one-row carousel. `offset` is the project shown first: before each
-  // slide the cards already passed move to the end, so it never has to rewind.
-  const sectionRef = useRef(null);
-  const trackRef = useRef(null);
-  const frame = useRef(0);
-  const lastTouched = useRef(-Infinity);
-  const [offset, setOffset] = useState(0);
-  const [overflows, setOverflows] = useState(false);
-  const [playing, setPlaying] = useState(() => !prefersReducedMotion());
-
-  const count = projects.length;
-  const ordered = projects.map((_, i) => projects[(i + offset) % count]);
-
-  const checkOverflow = useCallback(() => {
-    const el = trackRef.current;
-    if (el) setOverflows(el.scrollWidth > el.clientWidth + 1);
-  }, []);
-
-  useEffect(() => {
-    checkOverflow();
-    window.addEventListener("resize", checkOverflow);
-    return () => window.removeEventListener("resize", checkOverflow);
-  }, [checkOverflow, projects, loading]);
-
-  const stopSlide = useCallback(() => {
-    cancelAnimationFrame(frame.current);
-    if (trackRef.current) trackRef.current.style.scrollSnapType = "";
-  }, []);
-
-  useEffect(() => stopSlide, [stopSlide]);
-
-  // Slide by one card: 1 = next, -1 = previous
-  const slide = useCallback((direction) => {
-    const el = trackRef.current;
-    if (!el || count < 2) return;
-    cancelAnimationFrame(frame.current);
-    el.style.scrollSnapType = "none"; // snapping fights the frame-by-frame scroll
-
-    const step = el.children[1].offsetLeft - el.children[0].offsetLeft || 1;
-    const passed = Math.floor(el.scrollLeft / step + 0.01);
-    const rest = Math.max(0, el.scrollLeft - passed * step);
-    const back = direction < 0 ? 1 : 0;
-    flushSync(() => setOffset((o) => (((o + passed - back) % count) + count) % count));
-
-    const from = rest + back * step;
-    const to = (Math.round(rest / step) + (back ? 0 : 1)) * step;
-    el.scrollLeft = from;
-    if (prefersReducedMotion()) {
-      el.scrollLeft = to;
-      stopSlide();
-      return;
-    }
-
-    let start;
-    const tick = (now) => {
-      start ??= now;
-      const t = Math.min((now - start) / SLIDE_MS, 1);
-      const eased = (1 - Math.cos(Math.PI * t)) / 2;
-      el.scrollLeft = from + (to - from) * eased;
-      if (t < 1) frame.current = requestAnimationFrame(tick);
-      else stopSlide();
-    };
-    frame.current = requestAnimationFrame(tick);
-  }, [count, stopSlide]);
-
-  // Move on by itself, except while someone is using or can't see the section
-  useEffect(() => {
-    if (!playing || !overflows) return undefined;
-    const timer = setInterval(() => {
-      const section = sectionRef.current;
-      if (!section || document.hidden) return;
-      const { top, bottom } = section.getBoundingClientRect();
-      const offScreen = bottom < 0 || top > window.innerHeight;
-      const hovered = window.matchMedia("(hover: hover)").matches && section.matches(":hover");
-      const justTouched = performance.now() - lastTouched.current < SLIDE_EVERY_MS;
-      if (offScreen || hovered || justTouched || section.querySelector(":focus-visible")) return;
-      slide(1);
-    }, SLIDE_EVERY_MS);
-    return () => clearInterval(timer);
-  }, [playing, overflows, slide]);
-
-  const handleTouch = (e) => {
-    lastTouched.current = e.timeStamp;
-    stopSlide();
-  };
+  const { sectionRef, trackRef, ordered, overflows, playing, setPlaying, slide, handleTouch } =
+    useAutoCarousel(loading ? NO_PROJECTS : projects);
 
   const handleKeyDown = (e, propertyId) => {
     // Enter/Space on a button inside the card must press that button
@@ -273,7 +186,7 @@ const DiscoverFeaturedProjects = () => {
             onClick={() => navigate(allHref)}
             aria-label="View all featured projects"
           >
-            Explore all projects
+            <span>Explore all<span className="dfp-cta-more"> projects</span></span>
             <ArrowRight size={16} aria-hidden="true" />
           </button>
         </div>
