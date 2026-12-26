@@ -23,10 +23,10 @@ vi.mock("../../../shared/Popups/DeveloperPopup", () => ({
 const customer = { customerName: "Asha", agent: { status: "none" } };
 const agent = { customerName: "Ravi", agent: { status: "pending" } };
 
-const renderAs = (currentUser = null) =>
+const renderAs = (currentUser = null, url = "/post-property") =>
   render(
     <AuthContext.Provider value={{ currentUser }}>
-      <MemoryRouter>
+      <MemoryRouter initialEntries={[url]}>
         <PostProperty />
       </MemoryRouter>
     </AuthContext.Provider>
@@ -42,6 +42,15 @@ describe("PostProperty", () => {
     renderAs();
 
     expect(screen.getByRole("radio", { name: "Owner" })).toHaveAttribute("aria-checked", "true");
+  });
+
+  it("starts with Agent selected for agent accounts and ?role=agent links", () => {
+    const { unmount } = renderAs(agent);
+    expect(screen.getByRole("radio", { name: "Agent" })).toHaveAttribute("aria-checked", "true");
+    unmount();
+
+    renderAs(customer, "/post-property?role=agent");
+    expect(screen.getByRole("radio", { name: "Agent" })).toHaveAttribute("aria-checked", "true");
   });
 
   it("shows a card with a 'You'll need' list for each role", () => {

@@ -9,7 +9,7 @@
   flex-shrink: 0;
   background: var(--color-surface);
   border-right: 1px solid var(--color-line);
-  font-family: var(--font-body, "Inter", system-ui, sans-serif);
+  font-family: var(--font-body, "Plus Jakarta Sans", system-ui, sans-serif);
   color: var(--color-ink);
   box-sizing: border-box;
 }
@@ -31,7 +31,7 @@
 }
 
 .dnav__brand-name {
-  font-family: var(--font-heading, "Poppins", system-ui, sans-serif);
+  font-family: var(--font-heading, "Onest", system-ui, sans-serif);
   font-size: var(--text-lg, 1.125rem);
   font-weight: var(--weight-semibold);
   white-space: nowrap;

@@ -78,8 +78,9 @@ describe("SellPropertyForm with uploads on", () => {
     await userEvent.click(screen.getByRole("button", { name: /Photos and documents/, expanded: false }));
 
     expect(screen.queryByText(/coming soon/i)).not.toBeInTheDocument();
-    expect(screen.getByText("Cover photo")).toBeInTheDocument();
-    expect(screen.getByRole("tab", { name: /Kitchen/ })).toHaveTextContent("1");
+    expect(screen.getAllByRole("checkbox", { name: "Cover photo" })[0]).toBeChecked();
+    expect(screen.getByRole("img", { name: "Your cover photo" })).toHaveAttribute("src", COVER.url); // buyer preview
+    expect(screen.getByLabelText("Area shown in photo 2")).toHaveDisplayValue("Kitchen");
     expect(screen.getByLabelText(/YouTube video link/)).toHaveValue(VIDEO);
   });
 

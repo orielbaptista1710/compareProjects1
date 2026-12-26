@@ -3,6 +3,7 @@
 // form's submit button; it stays disabled until propertySchema accepts every
 // field, and the helper text says why.
 import { useSectionStatusContext } from "../hooks/sectionStatusContext";
+import HeroSkyline from "../../../../pages/Home/HomePageComponents/HeroSkyline";
 import { publishHintFor, submitLabelFor } from "./publishText";
 
 const PageHeader = ({
@@ -19,7 +20,8 @@ const PageHeader = ({
   const submitLabel = submitLabelFor({ isEditing, isAdding, isUpdating });
 
   return (
-    <header className="spf-page-header">
+    <header className="spf-page-header skyline-on-navy">
+      <HeroSkyline />
       <div className="spf-page-header__text">
         <nav aria-label="Breadcrumb" className="spf-breadcrumb">
           <ol>
@@ -36,7 +38,7 @@ const PageHeader = ({
           </ol>
         </nav>
         <h1 className="spf-page-header__title">
-          {isEditing ? "Edit listing" : "List a property for sale"}
+          {isEditing ? "Edit listing" : "Post your property"}
         </h1>
       </div>
 

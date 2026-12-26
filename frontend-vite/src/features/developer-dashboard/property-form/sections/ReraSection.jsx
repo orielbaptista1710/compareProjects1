@@ -52,6 +52,7 @@ const ReraSection = () => {
                 <input
                   id="reraApproved"
                   type="checkbox"
+                  className="round-check"
                   checked={!!field.value}
                   onChange={(e) => field.onChange(e.target.checked)}
                 />

@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { mediaPayload, videoUrlFrom } from "../mediaPayload";
-import { categoriesFor, youtubeVideoId } from "../../../../constants/media";
+import { youtubeVideoId } from "../../../../constants/media";
 
 const VIDEO = "https://www.youtube.com/watch?v=dQw4w9WgXcQ";
 const photo = (n) => ({ url: `https://media.test/${n}.webp`, thumbnail: `https://media.test/${n}-t.webp` });
@@ -60,15 +60,5 @@ describe("youtubeVideoId", () => {
     ["", null],
   ])("%s → %s", (link, id) => {
     expect(youtubeVideoId(link)).toBe(id);
-  });
-});
-
-describe("categoriesFor", () => {
-  it("always includes Others, and gives land no room tabs", () => {
-    const land = categoriesFor("Plot").map((c) => c.id);
-    expect(land).toContain("other");
-    expect(land).not.toContain("bedroom");
-    expect(categoriesFor("Office Space").map((c) => c.id)).toContain("interior");
-    expect(categoriesFor(undefined).map((c) => c.id)).toContain("bedroom");
   });
 });

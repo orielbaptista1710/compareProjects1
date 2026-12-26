@@ -66,74 +66,97 @@ beforeEach(() => {
 const pick = (label, files) => userEvent.upload(screen.getByLabelText(label), files);
 
 describe("ListingMediaSection", () => {
-  it("offers the tabs that fit the property type", () => {
-    const { unmount } = render(<Harness />);
-    expect(screen.getByRole("tab", { name: "Bedrooms" })).toBeInTheDocument();
-    unmount();
+  const areaSelect = () => screen.getByLabelText("Which area do the photos show?");
+  const nextIsCover = () => screen.getByRole("checkbox", { name: "Use this as the cover photo" });
+  const cards = () => within(screen.getByRole("list", { name: "Your photos" })).getAllByRole("listitem");
 
-    render(<Harness values={{ propertyType: "Plot" }} />);
-    expect(screen.queryByRole("tab", { name: "Bedrooms" })).not.toBeInTheDocument();
-    expect(screen.getByRole("tab", { name: "Master plan" })).toBeInTheDocument();
+  it("offers only these areas", () => {
+    render(<Harness />);
+    expect(within(areaSelect()).getAllByRole("option").map((o) => o.textContent)).toEqual([
+      "Hall", "Bedroom", "Kitchen", "Bathroom", "Balcony", "Other",
+    ]);
   });
 
-  it("makes the first photo the cover and files the next ones under the open tab", async () => {
+  it("makes the first photo the cover and files photos under the chosen area", async () => {
     render(<Harness role={LISTED_BY.AGENT} />);
-    await pick("Choose exterior view photos", [photoFile("a.jpg")]);
-    await waitFor(() => expect(form.getValues("coverImage")).toEqual(stored(1, "exterior")));
+    await pick("Choose photos", [photoFile("a.jpg")]);
+    await waitFor(() => expect(form.getValues("coverImage")).toEqual(stored(1, "living_room")));
     expect(uploadFiles).toHaveBeenCalledWith(LISTED_BY.AGENT, [
       expect.objectContaining({ kind: "image" }),
       expect.objectContaining({ kind: "thumb" }),
     ]);
-    expect(screen.getByText("Cover photo")).toBeInTheDocument();
+    expect(within(cards()[0]).getByRole("checkbox", { name: "Cover photo" })).toBeChecked();
 
-    await userEvent.click(screen.getByRole("tab", { name: "Kitchen" }));
-    await pick("Choose kitchen photos", [photoFile("b.jpg")]);
+    await userEvent.selectOptions(areaSelect(), "Kitchen");
+    await pick("Choose photos", [photoFile("b.jpg")]);
     await waitFor(() => expect(form.getValues("galleryImages")).toEqual([stored(2, "kitchen")]));
-    expect(form.getValues("coverImage")).toEqual(stored(1, "exterior"));
+    expect(form.getValues("coverImage")).toEqual(stored(1, "living_room"));
+  });
+
+  it("uploads a photo as the new cover when the box is ticked, for the first file only", async () => {
+    render(<Harness values={{ coverImage: stored(9, "exterior") }} />);
+    await userEvent.click(nextIsCover());
+    await pick("Choose photos", [photoFile("a.jpg"), photoFile("b.jpg")]);
+
+    await waitFor(() => expect(form.getValues("galleryImages")).toHaveLength(2));
+    expect(form.getValues("coverImage")).toEqual(stored(1, "living_room"));
+    expect(form.getValues("galleryImages")).toEqual([stored(9, "exterior"), stored(2, "living_room")]);
+    expect(nextIsCover()).not.toBeChecked();
+  });
+
+  it("lets the poster change a photo's area afterwards", async () => {
+    render(<Harness values={{ coverImage: stored(1, "living_room"), galleryImages: [stored(2, "living_room")] }} />);
+    await userEvent.selectOptions(screen.getByLabelText("Area shown in photo 2"), "Kitchen");
+    expect(form.getValues("galleryImages")).toEqual([stored(2, "kitchen")]);
+    expect(form.getValues("coverImage")).toEqual(stored(1, "living_room"));
   });
 
   it("lets the poster choose another cover, reorder and remove photos", async () => {
     render(
       <Harness
         values={{
-          coverImage: stored(1, "exterior"),
-          galleryImages: [stored(2, "exterior"), stored(3, "exterior")],
+          coverImage: stored(1, "living_room"),
+          galleryImages: [stored(2, "living_room"), stored(3, "kitchen")],
         }}
       />
     );
-    const tiles = () => within(screen.getByRole("list", { name: "Exterior view photos" })).getAllByRole("listitem");
 
     // photo 3 moves ahead of photo 2
-    await userEvent.click(within(tiles()[2]).getByRole("button", { name: "Move photo earlier" }));
-    expect(form.getValues("galleryImages")).toEqual([stored(3, "exterior"), stored(2, "exterior")]);
+    await userEvent.click(within(cards()[2]).getByRole("button", { name: "Move photo earlier" }));
+    expect(form.getValues("galleryImages")).toEqual([stored(3, "kitchen"), stored(2, "living_room")]);
 
     // photo 2 becomes the cover; the old cover goes back into the gallery
-    await userEvent.click(within(tiles()[2]).getByRole("button", { name: "Use as cover photo" }));
-    expect(form.getValues("coverImage")).toEqual(stored(2, "exterior"));
-    expect(form.getValues("galleryImages")).toEqual([stored(1, "exterior"), stored(3, "exterior")]);
+    await userEvent.click(within(cards()[2]).getByRole("checkbox", { name: "Cover photo" }));
+    expect(form.getValues("coverImage")).toEqual(stored(2, "living_room"));
+    expect(form.getValues("galleryImages")).toEqual([stored(1, "living_room"), stored(3, "kitchen")]);
+
+    // the cover can't be unticked: a listing with photos always has one
+    await userEvent.click(within(cards()[0]).getByRole("checkbox", { name: "Cover photo" }));
+    expect(form.getValues("coverImage")).toEqual(stored(2, "living_room"));
 
     // removing the cover hands the cover to the next photo
-    await userEvent.click(within(tiles()[0]).getByRole("button", { name: "Remove photo" }));
-    expect(form.getValues("coverImage")).toEqual(stored(1, "exterior"));
-    expect(form.getValues("galleryImages")).toEqual([stored(3, "exterior")]);
+    await userEvent.click(within(cards()[0]).getByRole("button", { name: "Remove photo" }));
+    expect(form.getValues("coverImage")).toEqual(stored(1, "living_room"));
+    expect(form.getValues("galleryImages")).toEqual([stored(3, "kitchen")]);
   });
 
   it("clears the cover when the last photo is removed", async () => {
-    render(<Harness values={{ coverImage: stored(1, "exterior") }} />);
+    render(<Harness values={{ coverImage: stored(1, "living_room") }} />);
     await userEvent.click(screen.getByRole("button", { name: "Remove photo" }));
     expect(form.getValues("coverImage")).toBe("");
     expect(form.getValues("galleryImages")).toEqual([]);
   });
 
-  it("shows older photos that have no category under Others", async () => {
-    render(<Harness values={{ coverImage: stored(1), galleryImages: [stored(2)] }} />);
-    expect(screen.getByRole("tab", { name: /Others/ })).toHaveTextContent("2");
+  it("shows older photos that have no area, or one no longer offered, as Other", () => {
+    render(<Harness values={{ coverImage: stored(1, "exterior"), galleryImages: [stored(2)] }} />);
+    expect(screen.getByLabelText("Area shown in photo 1")).toHaveDisplayValue("Other");
+    expect(screen.getByLabelText("Area shown in photo 2")).toHaveDisplayValue("Other");
   });
 
   it("explains a photo that can't be used, without a retry", async () => {
     resizePhoto.mockRejectedValue(new PhotoError("This photo is too small."));
     render(<Harness />);
-    await pick("Choose exterior view photos", [photoFile("tiny.jpg")]);
+    await pick("Choose photos", [photoFile("tiny.jpg")]);
 
     expect(await screen.findByText("This photo is too small.")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Try again" })).not.toBeInTheDocument();
@@ -144,19 +167,19 @@ describe("ListingMediaSection", () => {
   it("offers a retry when the upload itself fails, and shows the server's reason", async () => {
     uploadFiles.mockRejectedValueOnce({ response: { data: { message: "Please verify your email address before posting a property." } } });
     render(<Harness />);
-    await pick("Choose exterior view photos", [photoFile("a.jpg")]);
+    await pick("Choose photos", [photoFile("a.jpg")]);
     expect(await screen.findByText(/verify your email/)).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole("button", { name: "Try again" }));
-    await waitFor(() => expect(form.getValues("coverImage")).toEqual(stored(1, "exterior")));
+    await waitFor(() => expect(form.getValues("coverImage")).toEqual(stored(1, "living_room")));
   });
 
   it("stops at the photo limit", async () => {
     const gallery = Array.from({ length: MAX_PHOTOS - 1 }, (_, i) => stored(i + 2, "exterior"));
-    render(<Harness values={{ coverImage: stored(1, "exterior"), galleryImages: gallery }} />);
-    expect(screen.queryByRole("button", { name: "Add photos" })).not.toBeInTheDocument();
+    render(<Harness values={{ coverImage: stored(1, "living_room"), galleryImages: gallery }} />);
+    expect(screen.getByRole("button", { name: "Add photos" })).toBeDisabled();
 
-    await pick("Choose exterior view photos", [photoFile("extra.jpg")]);
+    await pick("Choose photos", [photoFile("extra.jpg")]);
     expect(toast.error).toHaveBeenCalledWith(`A listing can have up to ${MAX_PHOTOS} photos.`);
     expect(uploadFiles).not.toHaveBeenCalled();
   });

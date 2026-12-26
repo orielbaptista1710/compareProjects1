@@ -2,9 +2,10 @@
 import { useState } from "react";
 import {
    Bug, HelpCircle, Mail, Zap,
-  MessageSquare, CheckCircle2, AlertCircle,
+  MessageSquare, CheckCircle2,
   Users, FileText, Loader2, Search, ArrowRight, Clock,
 } from "lucide-react";
+import toast from "react-hot-toast";
 import "./DeveloperSupport.css";
 
 // ── FAQ data ──────────────────────────────────────────────────
@@ -76,17 +77,23 @@ const DeveloperSupport = () => {
 
   const validate = () => {
     const e = {};
-    if (!form.name.trim())    e.name    = "Required";
-    if (!form.email.trim())   e.email   = "Required";
-    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) e.email = "Invalid email";
-    if (!form.message.trim()) e.message = "Required";
+    if (!form.name.trim())    e.name    = "Enter your full name";
+    if (!form.email.trim())   e.email   = "Enter your email address";
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) e.email = "Enter a valid email address";
+    if (!form.message.trim()) e.message = "Enter a message";
     return e;
   };
 
   const handleSubmit = async (ev) => {
     ev.preventDefault();
     const e = validate();
-    if (Object.keys(e).length) { setErrors(e); return; }
+    const [firstInvalid] = Object.keys(e);
+    if (firstInvalid) {
+      setErrors(e); // red borders; the toast explains the first one
+      toast.error(e[firstInvalid], { id: "developer-support" });
+      document.getElementById(`c-${firstInvalid}`)?.focus();
+      return;
+    }
     setErrors({});
     setStatus("loading");
     await new Promise(r => setTimeout(r, 1200));
@@ -264,11 +271,6 @@ const DeveloperSupport = () => {
                         value={form.name}
                         onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
                       />
-                      {errors.name && (
-                        <span className="ds-field-error">
-                          <AlertCircle size={11} /> {errors.name}
-                        </span>
-                      )}
                     </div>
 
                     <div className="ds-form-group">
@@ -279,11 +281,6 @@ const DeveloperSupport = () => {
                         value={form.email}
                         onChange={e => setForm(f => ({ ...f, email: e.target.value }))}
                       />
-                      {errors.email && (
-                        <span className="ds-field-error">
-                          <AlertCircle size={11} /> {errors.email}
-                        </span>
-                      )}
                     </div>
                   </div>
 
@@ -313,11 +310,6 @@ const DeveloperSupport = () => {
                       value={form.message}
                       onChange={e => setForm(f => ({ ...f, message: e.target.value }))}
                     />
-                    {errors.message && (
-                      <span className="ds-field-error">
-                        <AlertCircle size={11} /> {errors.message}
-                      </span>
-                    )}
                   </div>
 
                   <button

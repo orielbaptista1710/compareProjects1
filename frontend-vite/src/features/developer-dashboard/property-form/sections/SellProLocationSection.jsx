@@ -427,6 +427,7 @@ const SellProLocationSection = ({
             <label className="checkbox-row spf-end__check">
               <input
                 type="checkbox"
+                className="round-check"
                 {...register("showExactLocation")}
                 aria-describedby="showExactLocation-hint"
               />

@@ -19,7 +19,7 @@ const ListingConsentBlock = ({ isEditing, isSubmitting, isAdding, isUpdating }) 
         <h2 id="spf-end-title" className="spf-end__title">Before you publish</h2>
 
         <label className="checkbox-row spf-end__check">
-          <input type="checkbox" {...register("termsAccepted")} aria-invalid={Boolean(errors.termsAccepted)} />
+          <input type="checkbox" className="round-check" {...register("termsAccepted")} aria-invalid={Boolean(errors.termsAccepted)} />
           <span>
             I agree to the{" "}
             <a href="/terms" target="_blank" rel="noopener noreferrer">Terms</a> and{" "}
@@ -31,7 +31,7 @@ const ListingConsentBlock = ({ isEditing, isSubmitting, isAdding, isUpdating }) 
         )}
 
         <label className="checkbox-row spf-end__check">
-          <input type="checkbox" {...register("detailsConfirmed")} aria-invalid={Boolean(errors.detailsConfirmed)} />
+          <input type="checkbox" className="round-check" {...register("detailsConfirmed")} aria-invalid={Boolean(errors.detailsConfirmed)} />
           <span>I confirm the details in this listing are accurate</span>
         </label>
         {errors.detailsConfirmed && (

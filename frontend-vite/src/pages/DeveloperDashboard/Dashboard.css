@@ -10,7 +10,7 @@
   overflow: hidden;
   background: var(--color-bg-page);
   color: var(--color-ink);
-  font-family: var(--font-body, "Inter", system-ui, sans-serif);
+  font-family: var(--font-body, "Plus Jakarta Sans", system-ui, sans-serif);
   box-sizing: border-box;
 }
 
@@ -33,7 +33,7 @@
 
 .dashboard-tab-title {
   margin: 0 0 var(--space-5);
-  font-family: var(--font-heading, "Poppins", system-ui, sans-serif);
+  font-family: var(--font-heading, "Onest", system-ui, sans-serif);
   font-size: var(--text-2xl, 1.75rem);
   font-weight: var(--weight-semibold);
   line-height: 1.25;

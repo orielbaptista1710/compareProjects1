@@ -10,10 +10,12 @@
 // main button goes. To add phone OTP later, change getStep's actions — the
 // layout doesn't need to change.
 import { lazy, Suspense, useContext, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { ArrowRight, Briefcase, Building2, Check, Home } from "lucide-react";
 import { AuthContext } from "../../contexts/AuthContext";
-import { AGENT_STATUS, LISTED_BY, LISTED_BY_LABELS } from "../../constants/roles";
+import { LISTED_BY, LISTED_BY_LABELS } from "../../constants/roles";
 import { CUSTOMER_LISTINGS_ENABLED } from "../../config/features";
+import { POST_TAB_PATH, isAgentAccount } from "../../utils/postPropertyPath";
 import "./PostProperty.css";
 
 const DeveloperPopup = lazy(() => import("../../shared/Popups/DeveloperPopup"));
@@ -23,18 +25,21 @@ const ROLES = [LISTED_BY.OWNER, LISTED_BY.AGENT, LISTED_BY.DEVELOPER];
 // What each card says. Copy only — no routing here.
 const ROLE_CARDS = {
   [LISTED_BY.OWNER]: {
+    Icon: Home,
     title: "Sell or rent your own home",
     description: "You own the property and want to list it yourself.",
     needs: ["An email address", "Your mobile (WhatsApp) number", "The property address", "A few clear photos"],
     note: "Our team checks every listing before it goes live.",
   },
   [LISTED_BY.AGENT]: {
+    Icon: Briefcase,
     title: "List properties for your clients",
     description: "You're a registered real estate agent or broker.",
     needs: ["Your mobile number", "Your RERA agent registration number", "Your agency name"],
     note: "We verify your RERA number before your first listing goes live.",
   },
   [LISTED_BY.DEVELOPER]: {
+    Icon: Building2,
     title: "List your projects",
     description: "You build and sell new projects.",
     needs: ["Your company details", "RERA numbers for your projects", "An email address for your team"],
@@ -53,10 +58,10 @@ const getStep = (role, currentUser) => {
     };
   }
 
-  const isAgentAccount = (currentUser?.agent?.status ?? AGENT_STATUS.NONE) !== AGENT_STATUS.NONE;
+  const isAgent = isAgentAccount(currentUser);
   // With posting on, a logged-in customer goes straight to the Post tab
   const profile = CUSTOMER_LISTINGS_ENABLED
-    ? { label: "Post a property", to: "/customer-profile?tab=post" }
+    ? { label: "Post a property", to: POST_TAB_PATH }
     : { label: "Go to my profile", to: "/customer-profile" };
 
   if (role === LISTED_BY.AGENT) {
@@ -67,7 +72,7 @@ const getStep = (role, currentUser) => {
         login: { text: "Already have an agent account?", label: "Login as an agent", to: "/agent-login" },
       };
     }
-    if (isAgentAccount) {
+    if (isAgent) {
       return { hint: "Your agent status and listings are on your profile.", action: profile };
     }
     return {
@@ -84,7 +89,7 @@ const getStep = (role, currentUser) => {
       login: { text: "Already have an account?", label: "Login as an owner", to: "/customer-login" },
     };
   }
-  if (isAgentAccount) {
+  if (isAgent) {
     return {
       hint: "You're signed in as an agent. To sell your own home as an owner, use a separate customer account.",
       action: profile,
@@ -98,15 +103,15 @@ const getStep = (role, currentUser) => {
   };
 };
 
-const TickIcon = () => (
-  <svg className="pp-tick" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
-    <path d="M3 8.5l3.2 3L13 4.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-  </svg>
-);
+const STEPS = ["Pick who you are", "Sign in or sign up", "Add your property"];
 
 const PostProperty = () => {
   const { currentUser } = useContext(AuthContext);
-  const [role, setRole] = useState(LISTED_BY.OWNER);
+  const [searchParams] = useSearchParams();
+  // Agent accounts and "For Agents" links (?role=agent) start on the Agent card
+  const [role, setRole] = useState(() =>
+    searchParams.get("role") === LISTED_BY.AGENT || isAgentAccount(currentUser) ? LISTED_BY.AGENT : LISTED_BY.OWNER
+  );
   const [showPartnerForm, setShowPartnerForm] = useState(false);
   const navigate = useNavigate();
 
@@ -120,17 +125,29 @@ const PostProperty = () => {
   return (
     <main className="pp-page">
       <div className="pp-container">
-        <header className="pp-intro">
-          <h1 id="pp-title" className="pp-title">Post a property on CompareProjects</h1>
-          <p className="pp-subtitle">
-            Listing is free. Choose the option that describes you, and we&apos;ll take you to the right <span className="pp-nowrap">sign-in</span>.
-          </p>
+        <header className="pp-hero">
+          <div className="pp-hero-text">
+            <span className="pp-hero-badge">Free listing</span>
+            <h1 id="pp-title" className="pp-title">Post a property on CompareProjects</h1>
+            <p className="pp-subtitle">
+              Listing is free. Choose the option that describes you, and we&apos;ll take you to the right <span className="pp-nowrap">sign-in</span>.
+            </p>
+          </div>
+          <ol className="pp-steps">
+            {STEPS.map((text, i) => (
+              <li key={text} className="pp-step">
+                <span className="pp-step-num" aria-hidden="true">{i + 1}</span>
+                {text}
+              </li>
+            ))}
+          </ol>
         </header>
 
-        <p id="pp-roles-label" className="pp-visually-hidden">I am</p>
+        <p id="pp-roles-label" className="pp-roles-label">I am</p>
         <div className="pp-roles" role="radiogroup" aria-labelledby="pp-roles-label">
           {ROLES.map((key) => {
             const card = ROLE_CARDS[key];
+            const { Icon } = card;
             const selected = role === key;
             const id = `pp-role-${key}`;
             return (
@@ -142,7 +159,9 @@ const PostProperty = () => {
                 onClick={() => setRole(key)}
               >
                 <div className="pp-option-top">
-                  <span id={id} className="pp-eyebrow">{LISTED_BY_LABELS[key]}</span>
+                  <span className="pp-option-icon" aria-hidden="true">
+                    <Icon size={22} />
+                  </span>
                   <button
                     type="button"
                     role="radio"
@@ -151,23 +170,26 @@ const PostProperty = () => {
                     aria-describedby={`${id}-title ${id}-desc`}
                     className="pp-radio"
                     onClick={() => setRole(key)}
-                  />
+                  >
+                    {selected && <Check size={14} aria-hidden="true" />}
+                  </button>
                 </div>
 
+                <span id={id} className="pp-eyebrow">{LISTED_BY_LABELS[key]}</span>
                 <h2 id={`${id}-title`} className="pp-option-title">{card.title}</h2>
                 <p id={`${id}-desc`} className="pp-option-desc">{card.description}</p>
 
-                <hr className="pp-divider" />
-
-                <h3 className="pp-needs-title">You&apos;ll need</h3>
-                <ul className="pp-needs">
-                  {card.needs.map((item) => (
-                    <li key={item}>
-                      <TickIcon />
-                      {item}
-                    </li>
-                  ))}
-                </ul>
+                <div className="pp-needs-box">
+                  <h3 className="pp-needs-title">You&apos;ll need</h3>
+                  <ul className="pp-needs">
+                    {card.needs.map((item) => (
+                      <li key={item}>
+                        <Check size={14} className="pp-tick" aria-hidden="true" />
+                        {item}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
 
                 <p className="pp-note">{card.note}</p>
               </div>
@@ -179,6 +201,7 @@ const PostProperty = () => {
           <p className="pp-hint" aria-live="polite">{step.hint}</p>
           <button type="button" className="pp-start" onClick={handleAction}>
             {step.action.label}
+            <ArrowRight size={18} aria-hidden="true" />
           </button>
         </div>
 

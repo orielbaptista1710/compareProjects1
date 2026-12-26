@@ -5,40 +5,16 @@
 // limits again, so a change here alone only changes what the form allows.
 import { LISTED_BY } from "./roles";
 
+// The areas a photo can show, in the order the form offers them. The API also
+// accepts older ones (exterior, floor_plan…); the form shows those as "Other".
 export const PHOTO_CATEGORIES = Object.freeze([
-  { id: "exterior", label: "Exterior view" },
-  { id: "living_room", label: "Living room" },
-  { id: "bedroom", label: "Bedrooms" },
-  { id: "bathroom", label: "Bathrooms" },
+  { id: "living_room", label: "Hall" },
+  { id: "bedroom", label: "Bedroom" },
   { id: "kitchen", label: "Kitchen" },
-  { id: "interior", label: "Interior" },
-  { id: "floor_plan", label: "Floor plan" },
-  { id: "master_plan", label: "Master plan" },
-  { id: "location_map", label: "Location map" },
-  { id: "other", label: "Others" },
+  { id: "bathroom", label: "Bathroom" },
+  { id: "balcony", label: "Balcony" },
+  { id: "other", label: "Other" },
 ]);
-
-const HOME_TABS = ["exterior", "living_room", "bedroom", "bathroom", "kitchen", "floor_plan", "master_plan", "location_map", "other"];
-const LAND_TABS = ["exterior", "master_plan", "location_map", "other"];
-const COMMERCIAL_TABS = ["exterior", "interior", "floor_plan", "master_plan", "location_map", "other"];
-
-// Property types as in backend/models/propertyType.js
-const TABS_BY_TYPE = {
-  "Flats/Apartments": HOME_TABS,
-  Villa: HOME_TABS,
-  Plot: LAND_TABS,
-  "Commercial Land": LAND_TABS,
-  "Shop/Showroom": COMMERCIAL_TABS,
-  "Office Space": COMMERCIAL_TABS,
-  "Industrial Warehouse/Godown": COMMERCIAL_TABS,
-  "Industrial Building": COMMERCIAL_TABS,
-};
-
-/** The photo tabs for a property type (a plot has no bedrooms tab). */
-export const categoriesFor = (propertyType) => {
-  const ids = TABS_BY_TYPE[propertyType] ?? HOME_TABS;
-  return PHOTO_CATEGORIES.filter((c) => ids.includes(c.id));
-};
 
 export const MAX_PHOTOS = 30;
 

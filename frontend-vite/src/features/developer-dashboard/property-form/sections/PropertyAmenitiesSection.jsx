@@ -41,6 +41,7 @@ const CheckboxGrid = React.memo(({ fieldName, items, legend }) => {
             >
               <input
                 type="checkbox"
+                className="round-check"
                 checked={isSelected}
                 onChange={() => toggle(item.name)}
                 // Not registered with RHF directly — setValue handles state

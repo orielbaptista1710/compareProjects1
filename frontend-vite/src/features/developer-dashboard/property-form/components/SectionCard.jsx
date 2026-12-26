@@ -3,7 +3,19 @@
 // header, fields and a footer with the "Continue to …" action. The header
 // stays the accordion button in both states (aria-expanded). The body is only
 // rendered while open; RHF keeps closed sections' values.
-import { ChevronDown } from "lucide-react";
+import { Check, ChevronDown } from "lucide-react";
+import { useSectionStatusContext } from "../hooks/sectionStatusContext";
+
+// The section's number, or a tick once it is filled in. Its own component: the
+// status changes while typing, and the card around it must not re-render.
+const SectionNumber = ({ id, number }) => {
+  const isDone = useSectionStatusContext().byId[id]?.state === "done";
+  return (
+    <span className={`spf-card__number${isDone ? " is-done" : ""}`} aria-hidden="true">
+      {isDone ? <Check size={16} strokeWidth={2.5} /> : number}
+    </span>
+  );
+};
 
 const SectionCard = ({ section, number, isOpen, onToggle, footer, children }) => {
   const headId = `spf-head-${section.id}`;
@@ -20,7 +32,7 @@ const SectionCard = ({ section, number, isOpen, onToggle, footer, children }) =>
           aria-controls={bodyId}
           onClick={() => onToggle(section.id)}
         >
-          <span className="spf-card__number" aria-hidden="true">{number}</span>
+          <SectionNumber id={section.id} number={number} />
           <span className="spf-card__titles">
             <span className="spf-card__title">{section.title}</span>{" "}
             <span className="spf-card__desc">{section.description}</span>

@@ -1,5 +1,5 @@
 // sections/ListingMediaSection.jsx
-// Photos (in category tabs), a YouTube video link and, for developers and
+// Photos (each with the area it shows, and one marked as cover), a YouTube video link and, for developers and
 // agents, a PDF brochure. All optional.
 //
 // The form holds only links, in the same shape the API stores:
@@ -11,17 +11,18 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useFormContext, useWatch } from "react-hook-form";
 import toast from "react-hot-toast";
-import { Check, ChevronLeft, ChevronRight, FileText, ImagePlus, Star, Trash2, X } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, FileText, ImagePlus, Trash2, X } from "lucide-react";
 import {
   BROCHURE_MAX_BYTES,
   MAX_PHOTOS,
+  PHOTO_CATEGORIES,
   PHOTO_INPUT_TYPES,
   canAddBrochure,
-  categoriesFor,
 } from "../../../../constants/media";
 import { PhotoError, resizePhoto } from "../../../listings/media/resizePhoto";
 import { uploadFiles } from "../../../listings/media/uploadMedia";
 import PhotoExamples from "./PhotoExamples";
+import PhotoStack from "./PhotoStack";
 import "./ListingMediaSection.css";
 
 const DIRTY = { shouldDirty: true, shouldTouch: true };
@@ -58,6 +59,13 @@ const firstBytes = (file, count) =>
   });
 const isPdf = async (file) => file.type === "application/pdf" && (await firstBytes(file, 5)) === "%PDF-";
 
+// Photos with no area, or one the form no longer offers, count as "Other".
+const areaOf = (photo) => (PHOTO_CATEGORIES.some((c) => c.id === photo.category) ? photo.category : "other");
+
+const areaOptions = PHOTO_CATEGORIES.map((c) => (
+  <option key={c.id} value={c.id}>{c.label}</option>
+));
+
 const newId = () => globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`;
 
 const ListingMediaSection = ({ role }) => {
@@ -69,21 +77,15 @@ const ListingMediaSection = ({ role }) => {
     formState: { errors },
   } = useFormContext();
 
-  const propertyType = useWatch({ control, name: "propertyType" });
   const cover = useWatch({ control, name: "coverImage" });
   const gallery = useWatch({ control, name: "galleryImages" });
   const brochure = useWatch({ control, name: "brochure" });
 
-  const tabs = categoriesFor(propertyType);
-  const tabIds = tabs.map((t) => t.id);
-  // Photos saved before categories existed (or under a tab this property type
-  // doesn't have) show under "Others".
-  const tabOf = (photo) => (tabIds.includes(photo.category) ? photo.category : "other");
+  // The two choices for the photos added next
+  const [area, setArea] = useState(PHOTO_CATEGORIES[0].id);
+  const [asCover, setAsCover] = useState(false);
 
-  const [activeTab, setActiveTab] = useState(tabs[0].id);
-  const active = tabIds.includes(activeTab) ? activeTab : tabs[0].id;
-
-  // Photos being resized/uploaded, or that failed: { id, file, category, preview, status, message }
+  // Photos being resized/uploaded, or that failed: { id, file, category, asCover, preview, status, message }
   const [pending, setPending] = useState([]);
   const [brochureState, setBrochureState] = useState({ busy: false, message: "" });
   const [dragging, setDragging] = useState(false);
@@ -112,7 +114,7 @@ const ListingMediaSection = ({ role }) => {
     [getValues]
   );
 
-  // A listing with photos always has a cover: the starred one, else the first.
+  // A listing with photos always has a cover: the ticked one, else the first.
   const writeList = useCallback(
     (list) => {
       const nextCover = list.find((p) => p.isCover) ?? list[0];
@@ -141,7 +143,9 @@ const ListingMediaSection = ({ role }) => {
           { kind: "image", blob: image },
           { kind: "thumb", blob: thumb },
         ]);
-        writeList([...currentList(), { url, thumbnail, category: entry.category }]);
+        const photo = { url, thumbnail, category: entry.category, isCover: entry.asCover };
+        const others = currentList();
+        writeList([...(entry.asCover ? others.map((p) => ({ ...p, isCover: false })) : others), photo]);
         if (mounted.current) dropPending(entry.id);
       } catch (err) {
         if (!mounted.current) return;
@@ -164,16 +168,17 @@ const ListingMediaSection = ({ role }) => {
       const room = Math.max(0, MAX_PHOTOS - photos.length - working);
       if (files.length > room) toast.error(`A listing can have up to ${MAX_PHOTOS} photos.`);
 
-      const entries = files.slice(0, room).map((file) => {
+      const entries = files.slice(0, room).map((file, i) => {
         const preview = URL.createObjectURL(file);
         previews.current.add(preview);
-        return { id: newId(), file, category: active, preview, status: "working", message: "" };
+        return { id: newId(), file, category: area, asCover: asCover && i === 0, preview, status: "working", message: "" };
       });
       setPending((list) => [...list, ...entries]);
+      if (entries.length) setAsCover(false); // used up; the next photos are ordinary ones
       // One at a time: resizing a camera photo is heavy work for a phone.
       for (const entry of entries) await uploadOne(entry);
     },
-    [photos.length, working, active, uploadOne]
+    [photos.length, working, area, asCover, uploadOne]
   );
 
   const retry = (entry) => {
@@ -184,16 +189,16 @@ const ListingMediaSection = ({ role }) => {
   const removePhoto = (url) => writeList(photos.filter((p) => p.url !== url));
   const makeCover = (url) => writeList(photos.map((p) => ({ ...p, isCover: p.url === url })));
 
-  // Swap with the previous/next photo in the same tab (the cover stays put).
+  const changeArea = (url, category) => writeList(photos.map((p) => (p.url === url ? { ...p, category } : p)));
+
+  // Swap with the previous/next photo (the cover stays first).
+  const movable = photos.filter((p) => !p.isCover);
   const move = (url, step) => {
-    const inTab = photos.filter((p) => !p.isCover && tabOf(p) === active);
-    const from = inTab.findIndex((p) => p.url === url);
-    const other = inTab[from + step];
-    if (from < 0 || !other) return;
     const next = [...photos];
-    const a = next.findIndex((p) => p.url === url);
-    const b = next.findIndex((p) => p.url === other.url);
-    [next[a], next[b]] = [next[b], next[a]];
+    const from = next.findIndex((p) => p.url === url);
+    const to = from + step;
+    if (from < 0 || !next[to] || next[to].isCover) return;
+    [next[from], next[to]] = [next[to], next[from]];
     writeList(next);
   };
 
@@ -219,160 +224,58 @@ const ListingMediaSection = ({ role }) => {
     addPhotos(e.dataTransfer?.files);
   };
 
-  const tabPhotos = photos.filter((p) => tabOf(p) === active);
-  const tabPending = pending.filter((p) => p.category === active);
-  const movable = tabPhotos.filter((p) => !p.isCover);
-  const isEmpty = !tabPhotos.length && !tabPending.length;
+  const isEmpty = photos.length + pending.length === 0;
   const isFull = photos.length + working >= MAX_PHOTOS;
-  const activeLabel = tabs.find((t) => t.id === active).label;
-
   return (
     <section aria-labelledby="media-section-title" className="form-section lms">
       <h3 id="media-section-title" className="section-title">Photos</h3>
-      <p className="lms-lead">Photos are optional. You can publish now and add them later.</p>
-
-      <div className="lms-tabs" role="tablist" aria-label="Photo categories">
-        {tabs.map((tab) => {
-          const count = photos.filter((p) => tabOf(p) === tab.id).length;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              role="tab"
-              id={`lms-tab-${tab.id}`}
-              aria-selected={tab.id === active}
-              aria-controls="lms-panel"
-              className="lms-tab"
-              onClick={() => setActiveTab(tab.id)}
-            >
-              {tab.label}
-              {count > 0 && <span className="lms-tab__count">{count}</span>}
-            </button>
-          );
-        })}
-      </div>
 
       <div
-        id="lms-panel"
-        role="tabpanel"
-        aria-labelledby={`lms-tab-${active}`}
         className={`lms-drop${dragging ? " lms-drop--over" : ""}`}
         onDragOver={(e) => {
           e.preventDefault();
           setDragging(true);
         }}
-        onDragLeave={() => setDragging(false)}
+        // Also fires when moving onto something inside the box
+        onDragLeave={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget)) setDragging(false);
+        }}
         onDrop={onDrop}
       >
-        {isEmpty ? (
-          <div className="lms-empty">
-            {photos.length === 0 && (
-              <p className="lms-nudge">
-                <ImagePlus aria-hidden="true" size={28} />
-                <span>
-                  <strong>Buyers look at listings with photos first.</strong>
-                  <br />
-                  Add a few clear photos of the property.
-                </span>
-              </p>
-            )}
-            <button
-              type="button"
-              className="spf-btn spf-btn--secondary lms-add"
-              onClick={() => photoInput.current?.click()}
-              disabled={isFull}
-            >
-              Add {activeLabel.toLowerCase()} photos
-            </button>
-            <p className="lms-drop__hint">or drag photos here</p>
-          </div>
-        ) : (
-          <ul className="lms-grid" aria-label={`${activeLabel} photos`}>
-            {tabPhotos.map((photo) => {
-              const at = movable.findIndex((p) => p.url === photo.url);
-              return (
-                <li key={photo.url} className="lms-tile">
-                  <img src={photo.thumbnail || photo.url} alt="" loading="lazy" className="lms-tile__img" />
-                  {photo.isCover && <span className="lms-tile__badge">Cover photo</span>}
-                  <div className="lms-tile__actions">
-                    {!photo.isCover && (
-                      <>
-                        <button
-                          type="button"
-                          className="lms-icon-btn"
-                          aria-label="Move photo earlier"
-                          disabled={at <= 0}
-                          onClick={() => move(photo.url, -1)}
-                        >
-                          <ChevronLeft aria-hidden="true" size={18} />
-                        </button>
-                        <button
-                          type="button"
-                          className="lms-icon-btn"
-                          aria-label="Move photo later"
-                          disabled={at === movable.length - 1}
-                          onClick={() => move(photo.url, 1)}
-                        >
-                          <ChevronRight aria-hidden="true" size={18} />
-                        </button>
-                        <button
-                          type="button"
-                          className="lms-icon-btn"
-                          aria-label="Use as cover photo"
-                          onClick={() => makeCover(photo.url)}
-                        >
-                          <Star aria-hidden="true" size={18} />
-                        </button>
-                      </>
-                    )}
-                    <button
-                      type="button"
-                      className="lms-icon-btn lms-icon-btn--danger"
-                      aria-label="Remove photo"
-                      onClick={() => removePhoto(photo.url)}
-                    >
-                      <Trash2 aria-hidden="true" size={18} />
-                    </button>
-                  </div>
-                </li>
-              );
-            })}
-
-            {tabPending.map((entry) => (
-              <li key={entry.id} className={`lms-tile lms-tile--${entry.status}`}>
-                <img src={entry.preview} alt="" className="lms-tile__img" />
-                {entry.status === "working" ? (
-                  <span className="lms-tile__status">Uploading…</span>
-                ) : (
-                  <div className="lms-tile__error" role="alert">
-                    <span>{entry.message}</span>
-                    <span className="lms-tile__error-actions">
-                      {/* A photo that is itself the problem can't be retried */}
-                      {entry.canRetry && (
-                        <button type="button" className="lms-link" onClick={() => retry(entry)}>
-                          Try again
-                        </button>
-                      )}
-                      <button type="button" className="lms-link" onClick={() => dropPending(entry.id)}>
-                        Remove
-                      </button>
-                    </span>
-                  </div>
-                )}
-              </li>
-            ))}
-
-            {!isFull && (
-              <li className="lms-tile lms-tile--add">
-                <button type="button" className="lms-add-tile" onClick={() => photoInput.current?.click()}>
-                  <ImagePlus aria-hidden="true" size={24} />
-                  Add photos
-                </button>
-              </li>
-            )}
-          </ul>
-        )}
-
+        <div className="form-col lms-drop__area">
+          <label htmlFor="photoArea">Which area do the photos show?</label>
+          <select id="photoArea" value={area} onChange={(e) => setArea(e.target.value)}>
+            {areaOptions}
+          </select>
+        </div>
+        <label className="checkbox-row">
+          <input
+            type="checkbox"
+            className="round-check"
+            checked={asCover}
+            onChange={(e) => setAsCover(e.target.checked)}
+          />
+          <span>Use this as the cover photo</span>
+        </label>
+        {/* The whole box opens the file picker; slim once there are photos to show */}
+        <button
+          type="button"
+          className={`lms-zone${isEmpty ? "" : " lms-zone--slim"}`}
+          aria-label="Add photos"
+          aria-describedby="photo-zone-help"
+          onClick={() => photoInput.current?.click()}
+          disabled={isFull}
+        >
+          {isEmpty && <PhotoStack />}
+          <span className="lms-zone__title">{dragging ? "Drop to add" : "Drag your photos here"}</span>
+          <span id="photo-zone-help" className="lms-help">
+            {isFull ? `You've added all ${MAX_PHOTOS} photos` : "JPG, PNG or WebP, up to 20 MB each"}
+          </span>
+          <span className="spf-btn spf-btn--primary lms-zone__btn">
+            <ImagePlus aria-hidden="true" size={18} />
+            Add photos
+          </span>
+        </button>
         <input
           ref={photoInput}
           type="file"
@@ -380,7 +283,7 @@ const ListingMediaSection = ({ role }) => {
           accept={PHOTO_INPUT_TYPES.join(",")}
           multiple
           tabIndex={-1}
-          aria-label={`Choose ${activeLabel.toLowerCase()} photos`}
+          aria-label="Choose photos"
           onChange={(e) => {
             addPhotos(e.target.files);
             e.target.value = ""; // picking the same file again must fire a change
@@ -388,14 +291,114 @@ const ListingMediaSection = ({ role }) => {
         />
       </div>
 
+      {isEmpty ? (
+        <p className="lms-help lms-empty">
+          Buyers look at listings with photos first. They are optional, so you can also publish now and add them later.
+        </p>
+      ) : (
+        <>
+          <div className="lms-list-head">
+            <h4 className="lms-subtitle">Your photos</h4>
+            <span className="lms-help">{photos.length} of {MAX_PHOTOS}</span>
+          </div>
+          <ul className="lms-grid" aria-label="Your photos">
+            {photos.map((photo, i) => {
+              const at = movable.indexOf(photo);
+              return (
+                <li key={photo.url} className={`lms-photo${photo.isCover ? " lms-photo--cover" : ""}`}>
+                  <img src={photo.thumbnail || photo.url} alt="" loading="lazy" className="lms-photo__img" />
+                  <div className="lms-photo__body">
+                    <select
+                      aria-label={`Area shown in photo ${i + 1}`}
+                      value={areaOf(photo)}
+                      onChange={(e) => changeArea(photo.url, e.target.value)}
+                    >
+                      {areaOptions}
+                    </select>
+                    <label className="checkbox-row">
+                      {/* Ticking another photo moves the cover; there is always one */}
+                      <input
+                        type="checkbox"
+                        className="round-check"
+                        checked={Boolean(photo.isCover)}
+                        onChange={() => makeCover(photo.url)}
+                      />
+                      <span>Cover photo</span>
+                    </label>
+                    <div className="lms-photo__actions">
+                      {!photo.isCover && (
+                        <>
+                          <button
+                            type="button"
+                            className="lms-icon-btn"
+                            aria-label="Move photo earlier"
+                            disabled={at <= 0}
+                            onClick={() => move(photo.url, -1)}
+                          >
+                            <ChevronLeft aria-hidden="true" size={18} />
+                          </button>
+                          <button
+                            type="button"
+                            className="lms-icon-btn"
+                            aria-label="Move photo later"
+                            disabled={at === movable.length - 1}
+                            onClick={() => move(photo.url, 1)}
+                          >
+                            <ChevronRight aria-hidden="true" size={18} />
+                          </button>
+                        </>
+                      )}
+                      <button
+                        type="button"
+                        className="lms-icon-btn lms-icon-btn--danger"
+                        aria-label="Remove photo"
+                        onClick={() => removePhoto(photo.url)}
+                      >
+                        <Trash2 aria-hidden="true" size={18} />
+                      </button>
+                    </div>
+                  </div>
+                </li>
+              );
+            })}
+
+            {pending.map((entry) => (
+              <li key={entry.id} className={`lms-photo lms-photo--${entry.status}`}>
+                <img src={entry.preview} alt="" className="lms-photo__img" />
+                <div className="lms-photo__body">
+                  {entry.status === "working" ? (
+                    <span className="lms-help">Uploading…</span>
+                  ) : (
+                    <div className="lms-photo__error" role="alert">
+                      <span>{entry.message}</span>
+                      <span className="lms-photo__error-actions">
+                        {/* A photo that is itself the problem can't be retried */}
+                        {entry.canRetry && (
+                          <button type="button" className="lms-link" onClick={() => retry(entry)}>
+                            Try again
+                          </button>
+                        )}
+                        <button type="button" className="lms-link" onClick={() => dropPending(entry.id)}>
+                          Remove
+                        </button>
+                      </span>
+                    </div>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+
       <p className="lms-sr" role="status">
         {working > 0 ? `Uploading ${working} ${working === 1 ? "photo" : "photos"}` : ""}
       </p>
 
       <div className="lms-notes">
         <p className="lms-help">
-          JPG, PNG or WebP, up to 20 MB each and at least 600 × 400 pixels. Up to {MAX_PHOTOS} photos
-          ({photos.length} added). The cover photo is the one buyers see first.
+          Photos need to be at least 600 × 400 pixels. Up to {MAX_PHOTOS} photos.
+          The cover photo is the one buyers see first.
         </p>
         <ul className="lms-rules" aria-label="Photo guidelines">
           <li className="lms-rule lms-rule--ok">

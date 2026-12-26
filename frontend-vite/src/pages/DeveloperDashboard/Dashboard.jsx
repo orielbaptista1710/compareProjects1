@@ -33,6 +33,7 @@ const Dashboard = () => {
       toast.success('Logged out successfully');
     } catch (err) {
       console.error('Logout failed:', err);
+      toast.error("Couldn't log you out. Please try again.");
     } finally {
       // Unfinished listings stay on this browser until now; don't leave them for
       // the next person on a shared computer

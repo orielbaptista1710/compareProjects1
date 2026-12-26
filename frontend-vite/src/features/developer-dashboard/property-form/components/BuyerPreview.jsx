@@ -5,11 +5,14 @@
 import { memo } from "react";
 import { useFormContext, useWatch } from "react-hook-form";
 import { AREA_UNIT_LABELS } from "../../../../assests/constants/propertyFormConstants";
+import { MEDIA_UPLOAD_ENABLED } from "../../../../config/features";
+import { LISTING_TYPES } from "../../../../constants/listingRules";
 import { listingTitleFor } from "../../../listings/listingTitle";
 
 const WATCHED = [
   "projectName", "price", "area", "bhk", "propertyType",
   "locality", "city", "possessionStatus", "reraDate", "reraApproved", "reraNumber",
+  "listingType", "coverImage",
 ];
 
 const MONTH_YEAR = new Intl.DateTimeFormat("en-IN", { month: "short", year: "numeric" });
@@ -28,7 +31,7 @@ const formatDate = (val) => {
   return Number.isNaN(d.getTime()) ? "" : MONTH_YEAR.format(d);
 };
 
-// Line drawing of three buildings, shown until photo uploads exist
+// Line drawing of three buildings, shown until there is a cover photo
 const BuildingsDrawing = () => (
   <svg viewBox="0 0 160 80" className="spf-preview__drawing" aria-hidden="true">
     <g fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinejoin="round">
@@ -49,6 +52,7 @@ const BuyerPreview = ({ saved }) => {
   const [
     projectName, price, area, bhk, propertyType,
     locality, city, possessionStatus, reraDate, reraApproved, reraNumber,
+    listingType, cover,
   ] = useWatch({ control, name: WATCHED });
 
   const areaText = area?.value
@@ -75,12 +79,20 @@ const BuyerPreview = ({ saved }) => {
       </p>
 
       <div className="spf-preview">
-        <div className="spf-preview__photo">
-          <BuildingsDrawing />
-          <p>Your first photo shows here once photo uploads are available.</p>
-        </div>
+        {cover?.url ? (
+          <img className="spf-preview__cover" src={cover.url} alt="Your cover photo" />
+        ) : (
+          <div className="spf-preview__photo">
+            <BuildingsDrawing />
+            <p>
+              {MEDIA_UPLOAD_ENABLED
+                ? "Your cover photo shows here."
+                : "Your first photo shows here once photo uploads are available."}
+            </p>
+          </div>
+        )}
         <div className="spf-preview__head">
-          <span className="spf-preview__tag">For sale</span>
+          <span className="spf-preview__tag">{listingType === LISTING_TYPES.RENT ? "For rent" : "For sale"}</span>
           <p className="spf-preview__title">{title || "Your listing title"}</p>
         </div>
         <dl className="spf-preview__rows">

@@ -34,6 +34,7 @@ import { propertySchemas } from "../../../components/DevDashboardPageComponents/
 import { LISTED_BY } from "../../../constants/roles";
 import { LISTING_STATUS } from "../../admin/listingStatus";
 
+import "../../../styles/roundCheck.css";
 import "./SellPropertyForm.css";
 
 const NO_VISITS = new Set();
