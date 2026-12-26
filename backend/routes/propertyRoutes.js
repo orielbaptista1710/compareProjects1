@@ -22,6 +22,7 @@ import {
   getRecentProperties,
   getRelatedProperties,
   getProjectUnits,
+  getDevelopers,
   getAllApprovedProperties,
   getPropertyById,
   addProperty,
@@ -34,6 +35,7 @@ const router = express.Router();
 
 // ── Public – filter meta / dropdowns ──────────────────────────
 router.get('/filters', publicLimiter, getFilterOptions); //filtervalues for filterpanel dropdowns
+router.get('/developers', publicLimiter, getDevelopers); // developer names for the filter panel (?q=)
 router.get('/localities-by-type', publicLimiter, getPropertiesByType); // footer
 
 // ── Public – curated / discovery ──────────────────────────────

@@ -79,6 +79,15 @@ export const FILTER_LABELS = {
   floorLabel: "Floor",
   amenities: "Amenities",
 
+  bathrooms: "Bathrooms",
+  age: "Age",
+  developer: "Developer",
+  saleType: "Sale type",
+  postedWithin: "Posted",
+  reraApproved: "Only",
+  hasPhotos: "Only",
+  featured: "Only",
+
   listedBy: "Listed by",
   intent: "For",
 };

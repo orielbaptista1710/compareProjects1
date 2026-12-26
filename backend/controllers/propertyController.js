@@ -3,7 +3,8 @@ import asyncHandler from 'express-async-handler';
 import mongoose from 'mongoose';
 import Property from '../models/Property.js';
 import { RESIDENTIAL_TYPES, COMMERCIAL_TYPES } from '../models/propertyType.js';
-import { COMMON_AMENITIES, COMMON_SECURITY } from '../constants/amenities.js';
+import { AMENITY_FILTERS, amenitySpellings } from '../constants/amenities.js';
+import { areaClause, extraFilterClauses } from '../utils/listingFilters.js';
 import { invalidatePropertyCaches } from '../utils/propertyCache.js';
 import { withCache, createCache } from '../utils/withCache.js';
 import { buildCityFilter } from '../utils/cityFilter.js';
@@ -202,10 +203,6 @@ const buildFilterOptions = async () => {
     Property.distinct('floorLabel',       base),
   ]);
 
-  const amenitiesOptions = [
-    ...new Set([...COMMON_AMENITIES, ...COMMON_SECURITY].map((a) => a.trim())),
-  ].sort();
-
   return {
     cities:                  cities.filter(Boolean).sort(),
     propertyTypeOptions:     propertyTypeOptions.filter(Boolean).sort(),
@@ -214,7 +211,7 @@ const buildFilterOptions = async () => {
     parkingOptions:          parkingOptions.filter(Boolean).sort(),
     possessionStatusOptions: possessionStatusOptions.filter(Boolean).sort(),
     floorLabelOptions:       floorLabelOptions.filter(Boolean).sort(),
-    amenitiesOptions,
+    amenitiesOptions:        Object.keys(AMENITY_FILTERS),
     areaBounds: AREA_BOUNDS,
   };
 };
@@ -282,6 +279,39 @@ const getLocalitiesByCity = asyncHandler(async (req, res) => {
   );
 
   res.json({ localities });
+});
+
+// ─────────────────────────────────────────────
+// Public – Developer names
+// ─────────────────────────────────────────────
+
+const DEVELOPERS_CACHE_KEY = 'property-developers';
+const MAX_DEVELOPERS_CACHED = 5000;
+const MAX_DEVELOPERS_RETURNED = 30;
+
+/**
+ * GET /api/properties/developers?q=
+ * Developers with approved listings whose name contains `q`, most listings first.
+ * The names are cached once and searched in memory.
+ */
+const getDevelopers = asyncHandler(async (req, res) => {
+  const q = typeof req.query.q === 'string' ? req.query.q.trim().toLowerCase().slice(0, 100) : '';
+
+  const names = await withCache(
+    DEVELOPERS_CACHE_KEY,
+    async () => {
+      const found = await Property.aggregate([
+        { $match: { status: 'approved', developerName: { $nin: [null, ''] } } },
+        { $group: { _id: '$developerName', n: { $sum: 1 } } },
+        { $sort: { n: -1, _id: 1 } },
+        { $limit: MAX_DEVELOPERS_CACHED },
+      ]);
+      return found.map((d) => d._id);
+    },
+    { ttl: FILTER_CACHE_TTL_SECONDS }
+  );
+
+  res.json({ developers: names.filter((n) => n.toLowerCase().includes(q)).slice(0, MAX_DEVELOPERS_RETURNED) });
 });
 
 // ─────────────────────────────────────────────
@@ -495,7 +525,7 @@ const getAllApprovedProperties = asyncHandler(async (req, res) => {
 
   // ── Amenities (cross-field OR across amenities + security) ──
   if (req.query.amenities) {
-    const values = toArray(req.query.amenities).filter(Boolean);
+    const values = toArray(req.query.amenities).filter(Boolean).flatMap(amenitySpellings);
     if (values.length) {
       query.$and = query.$and ?? [];
       query.$and.push({
@@ -541,19 +571,12 @@ const getAllApprovedProperties = asyncHandler(async (req, res) => {
   }
 
   // ── Area range ───────────────────────────────
-  if (req.query.areaMin != null || req.query.areaMax != null) {
-    const areaQuery = {};
-    const min = parseFloat(req.query.areaMin);
-    const max = parseFloat(req.query.areaMax);
-    if (!Number.isNaN(min) && min >= 0) areaQuery.$gte = min;
-    if (!Number.isNaN(max) && max >= 0) areaQuery.$lte = max;
-    if (Object.keys(areaQuery).length) query['area.value'] = areaQuery;
-    // Only the known units; anything else (or a repeated param) is ignored.
-    const { areaUnit } = req.query;
-    if (typeof areaUnit === 'string' && Object.hasOwn(AREA_BOUNDS, areaUnit)) {
-      query['area.unit'] = areaUnit;
-    }
-  }
+  const area = areaClause(req.query);
+  if (area) query.$and = [...(query.$and ?? []), area];
+
+  // ── Bathrooms, age, developer, RERA, photos, posted date… ──
+  const extra = extraFilterClauses(req.query);
+  if (extra.length) query.$and = [...(query.$and ?? []), ...extra];
 
   // ── Price range ──────────────────────────────
   if (req.query.priceMin != null || req.query.priceMax != null) {
@@ -1229,6 +1252,7 @@ const deleteProperty = asyncHandler(async (req, res) => {
 // ─────────────────────────────────────────────
 
 export {
+  getDevelopers,
   getFilterOptions,
   getPropertiesByType,
   getLocalitiesByCity,

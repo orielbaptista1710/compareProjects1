@@ -34,6 +34,25 @@ describe("parseFiltersFromURL — page scope (Projects / Buy links)", () => {
   });
 });
 
+describe("parseFiltersFromURL — extra filters", () => {
+  it("reads them from the link and shows readable chips", () => {
+    const f = parseFiltersFromURL("?bathrooms=2&bathrooms=4%2B&age=0-1&developer=Lodha%20Group&saleType=resale&postedWithin=7&reraApproved=true");
+    expect(f).toMatchObject({
+      bathrooms: ["2", "4+"], age: ["0-1"], developer: ["Lodha Group"], saleType: "resale", postedWithin: "7",
+      reraApproved: "true", hasPhotos: "", featured: "",
+    });
+    expect(formatFilterValue("age", "0-1")).toBe("Under 1 year");
+    expect(formatFilterValue("postedWithin", "7")).toBe("Last week");
+    expect(formatFilterValue("reraApproved", "true")).toBe("RERA registered");
+  });
+
+  it("drops unknown values", () => {
+    expect(parseFiltersFromURL("?age=constructor&saleType=x&postedWithin=5&featured=yes")).toMatchObject({
+      age: [], saleType: "", postedWithin: "", featured: "",
+    });
+  });
+});
+
 describe("searchAfterClear — Clear all with a Projects / Buy scope", () => {
   const clear = (search) => searchAfterClear(parseFiltersFromURL(search), search);
 

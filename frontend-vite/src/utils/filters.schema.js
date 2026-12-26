@@ -5,6 +5,30 @@ import { formatCurrencyShort } from "./formatters";
 import { LISTED_BY, LISTED_BY_LABELS } from "../constants/roles";
 
 /* ================================
+   Fixed choices (value in the URL and API -> label)
+================================ */
+export const AGE_LABELS = {
+  "new": "New",
+  "0-1": "Under 1 year",
+  "1-5": "1–5 years",
+  "5-10": "5–10 years",
+  "10+": "10+ years",
+};
+export const SALE_TYPE_LABELS = { new: "New", resale: "Resale" };
+export const POSTED_WITHIN_LABELS = {
+  1: "Last 24 hours",
+  7: "Last week",
+  30: "Last month",
+  90: "Last 3 months",
+};
+// On / off filters: "true" or not set.
+export const ONLY_LABELS = {
+  reraApproved: "RERA registered",
+  hasPhotos: "With photos",
+  featured: "Featured",
+};
+
+/* ================================
    Default filter state
    — single source of truth shared by
      parseFiltersFromURL and FilterPanel
@@ -23,6 +47,14 @@ export const DEFAULT_FILTERS = {
   amenities:        [],   
   floorLabel:       [],
   possessionStatus: [],
+  bathrooms:        [],
+  age:              [],
+  developer:        [],
+  saleType:         "",   // new | resale
+  postedWithin:     "",   // days: 1 | 7 | 30 | 90
+  reraApproved:     "",   // "true" when on, like the two below
+  hasPhotos:        "",
+  featured:         "",
   // Page scope set by the header's Projects / Buy / Rent links ("" = everything except rentals).
   listedBy:         "",   // owner | agent | developer
   intent:           "",   // buy (everything except rentals) | rent (rentals only)
@@ -30,6 +62,9 @@ export const DEFAULT_FILTERS = {
 
 // The API reads intent=rent as "rentals only" and anything else as sale.
 const INTENTS = ['buy', 'rent'];
+
+// A value from a shared link, or "" when it isn't one of the choices.
+const known = (value, labels) => (value != null && Object.hasOwn(labels, value) ? value : "");
 
 export const parseFiltersFromURL = (search) => {
   const p = new URLSearchParams(search);
@@ -75,6 +110,12 @@ export const parseFiltersFromURL = (search) => {
     possessionStatus: p.getAll('possessionStatus'),
     floorLabel:       p.getAll('floorLabel'),
     amenities:        p.getAll('amenities'),
+    bathrooms:        p.getAll('bathrooms'),
+    age:              p.getAll('age').filter((v) => known(v, AGE_LABELS)),
+    developer:        p.getAll('developer'),
+    saleType:         known(p.get('saleType'), SALE_TYPE_LABELS),
+    postedWithin:     known(p.get('postedWithin'), POSTED_WITHIN_LABELS),
+    ...Object.fromEntries(Object.keys(ONLY_LABELS).map((key) => [key, p.get(key) === 'true' ? 'true' : ''])),
     // Only known values; anything else in a shared link is dropped, as the API does.
     listedBy:         Object.values(LISTED_BY).includes(p.get('listedBy')) ? p.get('listedBy') : '',
     intent:           INTENTS.includes(p.get('intent')) ? p.get('intent') : '',
@@ -149,6 +190,20 @@ export const formatFilterValue = (key, value) => {
 
     case "bhk":
       return `${stringValue} BHK`;
+
+    case "age":
+      return AGE_LABELS[stringValue] ?? stringValue;
+
+    case "saleType":
+      return SALE_TYPE_LABELS[stringValue] ?? stringValue;
+
+    case "postedWithin":
+      return POSTED_WITHIN_LABELS[stringValue] ?? stringValue;
+
+    case "reraApproved":
+    case "hasPhotos":
+    case "featured":
+      return ONLY_LABELS[key];
 
     case "facing":
       return (
