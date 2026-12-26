@@ -7,6 +7,8 @@ import toast from "react-hot-toast";
 import API from "../api/api";
 import toastError from "../utils/toastError";
 import flyHeart from "../utils/flyHeart";
+import { CUSTOMER_DEVICES } from "../shared/push/push";
+import suggestPush from "../shared/push/suggestPush";
 import { AuthContext } from "./AuthContext";
 // import { CustomerActivityContext } from "./contextInstances/CustomerActivityContextInstance";
 import {createContext} from "react";
@@ -152,7 +154,10 @@ export const CustomerActivityProvider = ({ children }) => {
       setHeartedIds(data.heartedIds || []);
       await counted;
       toast.success(wasHearted ? "Removed from shortlist" : "Added to shortlist", { id: "shortlist" });
-      if (!wasHearted) needsHeartRefresh.current = true;
+      if (!wasHearted) {
+        needsHeartRefresh.current = true;
+        suggestPush(CUSTOMER_DEVICES);
+      }
     } catch (err) {
       console.error("Toggle heart error:", err);
       await counted;

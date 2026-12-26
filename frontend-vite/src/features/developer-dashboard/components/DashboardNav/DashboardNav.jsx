@@ -4,6 +4,8 @@
 // Sign out calls the handleLogout passed in by Dashboard, unchanged.
 import React, { useState, useCallback } from "react";
 import {  List, SquarePlus, LifeBuoy, LogOut, Menu, X } from "lucide-react";
+import NotificationBell from "../../../../shared/NotificationBell/NotificationBell";
+import { DEVELOPER_NOTIFICATIONS } from "../../../../shared/NotificationBell/useNotifications";
 import "./DashboardNav.css";
 
 const NAV_ITEMS = [
@@ -39,6 +41,8 @@ const DashboardNav = ({ activeTab, setActiveTab, user, handleLogout }) => {
         <div className="dnav__brand">
           <span className="dnav__brand-name">Dashboard</span>
         </div>
+
+        {user && <NotificationBell endpoint={DEVELOPER_NOTIFICATIONS} className="dnav__bell" />}
 
         <button
           type="button"

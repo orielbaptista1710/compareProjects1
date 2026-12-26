@@ -36,9 +36,10 @@ API.interceptors.response.use(
     // don't redirect customer firebase auth routes
     // A 401 from the /api/auth/me session check is skipped: ProtectedRoute and
     // the dashboards send it to /login themselves, and "Session expired" is
-    // wrong for a visitor who never logged in.
+    // wrong for a visitor who never logged in. The bell's background checks are
+    // skipped too: it must not reload the page under a developer who is typing.
     const url = error.config?.url ?? '';
-    const isSessionCheck = url.includes('/api/auth/me');
+    const isSessionCheck = ['/api/auth/me', '/api/auth/notifications', '/api/auth/devices'].some((path) => url.includes(path));
     const onLoginPage = () => window.location.pathname.includes('/login');
 
     if (error.response?.status === 401 && isDeveloperRoute(url) && !isSessionCheck) {
