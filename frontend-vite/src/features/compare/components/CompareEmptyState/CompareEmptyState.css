@@ -99,3 +99,13 @@
 .empty-compare__btn:active {
   transform: translateY(0);
 }
+
+@media (max-width: 767px) {
+  .empty-compare {
+    min-height: 0;
+    padding-block: var(--space-6);
+  }
+
+  .empty-compare__illustration,
+  .empty-compare__desc { margin-bottom: var(--space-5); }
+}

@@ -7,6 +7,7 @@ import { COMMON_AMENITIES, COMMON_SECURITY } from '../constants/amenities.js';
 import { invalidatePropertyCaches } from '../utils/propertyCache.js';
 import { withCache, createCache } from '../utils/withCache.js';
 import { buildCityFilter } from '../utils/cityFilter.js';
+import { parseNear, distanceExpr } from '../utils/near.js';
 import {
   PUBLIC_LIST_FIELDS,
   PUBLIC_DETAIL_FIELDS,
@@ -286,6 +287,11 @@ const getLocalitiesByCity = asyncHandler(async (req, res) => {
 // Public – Featured & Recent
 // ─────────────────────────────────────────────
 
+const FEATURED_FIELDS =
+  'title city locality price bhk furnishing area reraDate coverImage ' +
+  'pricePerSqft slug developerName propertyType galleryImages reraNumber ' +
+  'possessionStatus description listedBy projectName';
+
 /**
  * GET /api/properties/featured
  */
@@ -297,15 +303,17 @@ const getFeaturedProperties = asyncHandler(async (req, res) => {
   const cityFilter = buildCityFilter(req.query.city);
   if (cityFilter) query.city = cityFilter;
 
-  const properties = await Property.find(query)
-    .select(
-      'title city locality price bhk furnishing area reraDate coverImage ' +
-      'pricePerSqft slug developerName propertyType galleryImages reraNumber ' +
-      'possessionStatus description listedBy projectName'
-    )
-    .sort({ createdAt: -1 })
-    .limit(limit)
-    .lean();
+  // ?near=lat,lng: nearest first instead of newest first
+  const near = parseNear(req.query.near);
+  const properties = near
+    ? await Property.aggregate([
+        { $match: query },
+        { $addFields: { distance: distanceExpr(near) } },
+        { $sort: { distance: 1, createdAt: -1, _id: -1 } },
+        { $limit: limit },
+        { $project: Object.fromEntries(FEATURED_FIELDS.split(' ').map((f) => [f, 1])) },
+      ])
+    : await Property.find(query).select(FEATURED_FIELDS).sort({ createdAt: -1 }).limit(limit).lean();
 
   res.json(properties);
 });
@@ -438,7 +446,9 @@ const getAllApprovedProperties = asyncHandler(async (req, res) => {
   // Own-key check: a bare lookup would also find inherited names like
   // "constructor", hand a function to $sort and return a 500.
   const sortKey = Object.hasOwn(GROUP_SORT_MAP, req.query.sortBy) ? req.query.sortBy : 'relevance';
-  const groupSort = GROUP_SORT_MAP[sortKey];
+  // ?near=lat,lng puts the nearest projects first; an explicit sort choice wins.
+  const near = sortKey === 'relevance' ? parseNear(req.query.near) : null;
+  const groupSort = near ? { distance: 1, ...GROUP_SORT_MAP.relevance } : GROUP_SORT_MAP[sortKey];
 
   // ── Base query ──────────────────────────────
   const query = { status: 'approved' };
@@ -587,12 +597,12 @@ const getAllApprovedProperties = asyncHandler(async (req, res) => {
         () => runListing(query, groupSort, skip, limit, page),
         { ttl: DEFAULT_VIEW_CACHE_TTL_SECONDS }
       )
-    : await runListing(query, groupSort, skip, limit, page);
+    : await runListing(query, groupSort, skip, limit, page, near);
 
   res.json(body);
 });
 
-const runListing = async (query, groupSort, skip, limit, page) => {
+const runListing = async (query, groupSort, skip, limit, page, near = null) => {
   // totalProperties: count of individual matching Property documents, exactly
   // the same `Property.countDocuments(query)` call this endpoint has always
   // used (see the git history prior to BHK-variant grouping). It runs
@@ -604,7 +614,10 @@ const runListing = async (query, groupSort, skip, limit, page) => {
     Property.aggregate([
       { $match: query },
       { $project: AGGREGATION_PROJECTION },
-      { $addFields: { noPrice: { $cond: [{ $gt: ['$price', 0] }, 0, 1] } } },
+      { $addFields: {
+        noPrice: { $cond: [{ $gt: ['$price', 0] }, 0, 1] },
+        ...(near && { distance: distanceExpr(near) }),
+      } },
       // Sort by price before grouping so the $first-based fields below
       // (title, coverImage, slug…) consistently come from the cheapest unit
       // in the project — the frontend defaults to that unit too. noPrice keeps
@@ -653,6 +666,7 @@ const runListing = async (query, groupSort, skip, limit, page) => {
           createdAt:        { $max: '$createdAt' },
           lastId:           { $max: '$_id' }, // tiebreaker for GROUP_SORT_MAP; not returned
           noPrice:          { $min: '$noPrice' }, // price-sort key for GROUP_SORT_MAP; not returned
+          ...(near && { distance: { $min: '$distance' } }), // sort key; not returned
           minPrice:         { $min: '$price' },
           maxPrice:         { $max: '$price' },
           bhkList:          { $addToSet: '$bhk' },
@@ -672,8 +686,8 @@ const runListing = async (query, groupSort, skip, limit, page) => {
   ]);
 
   const totalProjects = facetResult?.count?.[0]?.n ?? 0;
-  // eslint-disable-next-line no-unused-vars -- lastId/noPrice are only sort keys, dropped here
-  const data = (facetResult?.data ?? []).map(({ bhkList, units, popularityScore, lastId, noPrice, ...group }) => ({
+  // eslint-disable-next-line no-unused-vars -- lastId/noPrice/distance are only sort keys, dropped here
+  const data = (facetResult?.data ?? []).map(({ bhkList, units, popularityScore, lastId, noPrice, distance, ...group }) => ({
     ...withoutExactSpotForIndividuals(group),
     bhkList: [...new Set(bhkList)].filter((v) => v != null).sort((a, b) => a - b),
     units: [...units].sort((a, b) => (a.price ?? Infinity) - (b.price ?? Infinity)),

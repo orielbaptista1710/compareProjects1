@@ -39,8 +39,33 @@
 
 .home-bbt__group { min-width: 0; }
 
+.home-bbt__group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-3);
+}
+
+.home-bbt__pause {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  cursor: pointer;
+}
+
+.home-bbt__pause:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
 .home-bbt__group-label {
-  margin: 0 0 var(--space-3);
+  margin: 0;
   font-family: var(--font-heading);
   font-size: var(--text-md);
   font-weight: var(--weight-semibold);
@@ -79,7 +104,7 @@
   align-items: flex-end;
   justify-content: center;
   padding: 0 var(--space-2);
-  border-bottom: 3px solid var(--color-primary-deep);
+  border-bottom: 1px solid var(--color-primary-deep);
 }
 
 .home-bbt__icon svg {
@@ -127,17 +152,25 @@
   .home-bbt__groups { grid-template-columns: minmax(0, 1fr); }
 }
 
-/* Phones: Commercial takes two rows, three buildings then two */
+/* Phones: Commercial stays one street and scrolls sideways to the screen edge;
+   the cut-off fourth building shows there is more */
 @media (max-width: 600px) {
   .home-bbt__group:last-child .home-bbt__chips {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    row-gap: var(--space-4);
+    grid-template-columns: repeat(5, 30%);
+    margin-right: calc(var(--space-4) * -1);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
   }
 
-  .home-bbt__group:last-child .home-bbt__item { grid-column: span 2; }
-  .home-bbt__group:last-child .home-bbt__item:nth-child(n + 4) { grid-column: span 3; }
+  .home-bbt__group:last-child .home-bbt__chips::-webkit-scrollbar { display: none; }
+  .home-bbt__group:last-child .home-bbt__item { scroll-snap-align: start; }
 
-  .home-bbt__icon svg { max-width: 84px; }
+  /* Inside the building, or the scrolling row would cut it off */
+  .home-bbt__chip:focus-visible { outline-offset: -2px; }
+
+  .home-bbt__icon svg { max-width: 46px; }
   .home-bbt__name { font-size: var(--text-help); }
 }
 

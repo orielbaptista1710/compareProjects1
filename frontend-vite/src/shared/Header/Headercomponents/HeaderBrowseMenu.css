@@ -66,15 +66,11 @@
   background: var(--color-surface);
   color: var(--color-ink);
   border: 1px solid var(--color-line);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   box-shadow: var(--shadow-pop);
   animation: header-panel-in var(--dur-medium) var(--ease-out);
 }
 
-/* No overflow:hidden (it would clip the hover bridge), so the edge columns
-   round their own outer corners */
-.header-browse__panel > :first-child { border-radius: var(--radius-md) 0 0 var(--radius-md); }
-.header-browse__panel > :last-child { border-radius: 0 var(--radius-md) var(--radius-md) 0; }
 
 /* Invisible bridge over the gap between the bar and the panel, so the mouse
    can travel down to the panel without the menu closing. */
@@ -130,20 +126,55 @@
   padding: var(--space-5);
 }
 
-/* Only the "All …" link (e.g. Rent before there are rentals) */
-.header-browse__columns--compact {
-  align-content: center;
-  justify-items: start;
+/* ── No filter links yet (Rent): a short intro beside a drawn street ── */
+.header-browse__intro {
+  display: grid;
+  grid-template-columns: 290px auto;
+  align-items: center;
+  gap: var(--space-5);
+  padding: var(--space-5) var(--space-5) var(--space-5) var(--space-6);
 }
 
-.header-browse__empty {
-  grid-column: 1 / -1;
-  margin: 0;
-  padding: 0 var(--space-3);
-  max-width: 36ch;
-  font-size: var(--text-body);
+.header-browse__intro-title {
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-heading);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+  color: var(--color-ink);
+}
+
+.header-browse__intro-text {
+  margin: 0 0 var(--space-4);
+  font-size: var(--text-sm);
+  line-height: 1.5;
   color: var(--color-ink-muted);
 }
+
+.header-browse__intro .header-browse__all {
+  display: inline-block;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-full);
+}
+
+/* The Home page's buildings (TypeBuilding.jsx) on one ground line; their colours
+   are set here too, as BrowseByType.css only loads on Home */
+.header-browse__street {
+  --tb-wall: color-mix(in srgb, var(--color-primary) 16%, var(--color-surface));
+  --tb-side: color-mix(in srgb, var(--color-primary) 34%, var(--color-surface));
+  --tb-solid: color-mix(in srgb, var(--color-primary) 62%, var(--color-surface));
+
+  display: flex;
+  align-items: flex-end;
+  align-self: end;
+  border-bottom: 1px solid var(--color-primary-deep);
+}
+
+.header-browse__street svg { display: block; width: 120px; height: auto; }
+.header-browse__street .tb-wall { fill: var(--tb-wall); }
+.header-browse__street .tb-side { fill: var(--tb-side); }
+.header-browse__street .tb-solid { fill: var(--tb-solid); }
+.header-browse__street .tb-glass { fill: var(--color-surface); }
 
 .header-browse__title {
   margin: 0 0 var(--space-2);
@@ -193,43 +224,47 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: var(--space-3);
+  gap: var(--space-2);
+  margin: var(--space-2);
   padding: var(--space-5);
-  background: var(--color-primary-tint);
+  border-radius: var(--radius-md);
+  background: var(--color-primary-deep);
 }
 
 .header-browse__banner-title {
   margin: 0;
+  text-wrap: balance;
   font-family: var(--font-heading);
   font-size: var(--text-lg);
   font-weight: var(--weight-semibold);
-  color: var(--color-ink);
+  color: var(--color-on-dark);
 }
 
 .header-browse__banner-text {
   margin: 0;
   font-size: var(--text-sm);
-  color: var(--color-ink-muted);
+  color: var(--color-on-dark-muted);
 }
 
 .header-browse__cta {
   align-self: flex-start;
   display: inline-flex;
   align-items: center;
-  height: var(--control-height);
+  height: 40px;
+  margin-top: var(--space-2);
   padding: 0 var(--space-5);
-  background: var(--color-primary);
-  color: var(--color-surface);
-  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-primary-deep);
+  border-radius: var(--radius-full);
   font-family: var(--font-heading);
-  font-size: var(--text-body);
+  font-size: var(--text-sm);
   font-weight: var(--weight-semibold);
   text-decoration: none;
   transition: background var(--dur-fast) var(--ease-out);
 }
 
 .header-browse__cta:hover {
-  background: var(--color-primary-dark);
+  background: var(--color-primary-tint);
 }
 
 .header-browse__link:focus-visible,
@@ -238,6 +273,9 @@
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;
 }
+
+/* On the navy card */
+.header-browse__cta:focus-visible { outline-color: var(--color-on-dark); }
 
 /* Open menu reads as active on the dark bar */
 @media (min-width: 1200px) {

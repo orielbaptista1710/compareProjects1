@@ -74,9 +74,18 @@
   .cs-stats {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-3);
+    gap: var(--space-2) var(--space-3);
   }
 
-  .cs-stat dd { font-size: var(--text-md); }
+  .compare-summary { gap: var(--space-3); }
+  .cs-stat dd { font-size: var(--text-body); }
+  .cs-pick { padding: var(--space-2) var(--space-3); border-radius: var(--radius-md); }
+  .cs-pick__reasons { gap: var(--space-1); }
+  .cs-pick__reasons li { padding: 2px var(--space-2); font-size: var(--text-xs); }
   .cs-pick__text { flex-basis: calc(100% - 48px); }
+}
+
+/* The cards right below show the same prices and city */
+@media (max-width: 600px) {
+  .cs-stats { display: none; }
 }

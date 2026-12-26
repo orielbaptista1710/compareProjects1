@@ -32,15 +32,14 @@
   background: var(--color-surface);
   color: var(--color-ink);
   border: 1px solid var(--color-line);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   box-shadow: var(--shadow-pop);
   animation: header-panel-in var(--dur-medium) var(--ease-out);
 }
 
-/* No overflow:hidden (it would clip the hover bridge), so the edge columns
-   round their own outer corners */
-.header-mega__panel > :first-child { border-radius: var(--radius-md) 0 0 var(--radius-md); }
-.header-mega__panel > :last-child { border-radius: 0 var(--radius-md) var(--radius-md) 0; }
+/* No overflow:hidden (it would clip the hover bridge), so the rail rounds its
+   own outer corners */
+.header-mega__rail { border-radius: var(--radius-lg) 0 0 var(--radius-lg); }
 
 /* Hover bridge over the bar-to-panel gap (see HeaderBrowseMenu.css) */
 .header-mega__panel::before {
@@ -141,43 +140,47 @@ a.header-mega__item:hover {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: var(--space-3);
+  gap: var(--space-2);
+  margin: var(--space-2);
   padding: var(--space-5);
-  background: var(--color-primary-tint);
+  border-radius: var(--radius-md);
+  background: var(--color-primary-deep);
 }
 
 .header-mega__banner-title {
   margin: 0;
+  text-wrap: balance;
   font-family: var(--font-heading);
   font-size: var(--text-lg);
   font-weight: var(--weight-semibold);
-  color: var(--color-ink);
+  color: var(--color-on-dark);
 }
 
 .header-mega__banner-text {
   margin: 0;
   font-size: var(--text-sm);
-  color: var(--color-ink-muted);
+  color: var(--color-on-dark-muted);
 }
 
 .header-mega__cta {
   align-self: flex-start;
   display: inline-flex;
   align-items: center;
-  height: var(--control-height);
+  height: 40px;
+  margin-top: var(--space-2);
   padding: 0 var(--space-5);
-  background: var(--color-primary);
-  color: var(--color-surface);
-  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-primary-deep);
+  border-radius: var(--radius-full);
   font-family: var(--font-heading);
-  font-size: var(--text-body);
+  font-size: var(--text-sm);
   font-weight: var(--weight-semibold);
   text-decoration: none;
   transition: background var(--dur-fast) var(--ease-out);
 }
 
 .header-mega__cta:hover {
-  background: var(--color-primary-dark);
+  background: var(--color-primary-tint);
 }
 
 .header-mega__rail-link:focus-visible,
@@ -186,6 +189,9 @@ a.header-mega__item:hover {
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;
 }
+
+/* On the navy card */
+.header-mega__cta:focus-visible { outline-color: var(--color-on-dark); }
 
 /* Open trigger reads as active on the dark bar */
 @media (min-width: 1200px) {
@@ -206,11 +212,6 @@ a.header-mega__item:hover {
     display: none;
   }
 
-  .header-mega__panel > :first-child,
-  .header-mega__panel > :last-child {
-    border-radius: 0;
-  }
-
   .header-mega__panel {
     position: static;
     display: block;
@@ -225,6 +226,7 @@ a.header-mega__item:hover {
   .header-mega__rail {
     padding: var(--space-3);
     background: none;
+    border-radius: 0;
     border-right: none;
     border-bottom: 1px solid var(--color-on-dark-line);
   }

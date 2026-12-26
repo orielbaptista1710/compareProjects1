@@ -79,7 +79,7 @@ const CompareBar = ({ compareList, removeFromCompare, setCompareList, isOpen, on
           </button>
         </div>
         <button type="button" className="cbar-compare" onClick={goToComparePage}>
-          Compare Now
+          <span>Compare<span className="cbar-compare-now"> Now</span></span>
           <ArrowRight size={16} aria-hidden="true" />
         </button>
         <button type="button" className="cbar-icon-btn cbar-close" onClick={onClose} aria-label="Hide compare bar">

@@ -29,6 +29,7 @@ import { isLocalMediaEnabled } from './services/mediaStorage.js';
 
 import newsRoutes from "./routes/newsRoutes.js";
 import locationRoutes from "./routes/locationRoutes.js";
+import geocodeRoutes from "./routes/geocodeRoutes.js";
 import priceTrendRoutes from "./routes/priceTrendRoutes.js";
 import passwordResetRequestRoutes from './routes/passwordResetRequestRoutes.js';
 
@@ -80,6 +81,7 @@ if (isLocalMediaEnabled()) app.use('/api/local-media', localMediaRoutes);
 
 app.use('/api/news', newsRoutes);
 app.use("/api/locations", locationRoutes);
+app.use("/api/geocode", geocodeRoutes);
 app.use("/api/price-trends", priceTrendRoutes);
 app.use('/api/password-reset-requests', passwordResetRequestRoutes); // developer/admin "forgot password" popup
 

@@ -580,7 +580,17 @@ single source) — don't add hex/rgba values here. Floating deep-blue glass
 @media (max-width: 480px) {
   .header { padding: var(--space-2) var(--space-2) 0; }
   .header-navbar { padding: 0 var(--space-2) 0 var(--space-3); }
-  .logo-img-header { width: 36px; height: 36px; }
+  .logo-img-header { width: 30px; height: 30px; }
+
+  /* The slim bar's own round buttons; the open menu keeps full-size rows */
+  .city-trigger,
+  .header-menu-icon { --control-height: 34px; }
+
+  /* All the room left by the logo and menu buttons */
+  .city-wrapper .city-trigger { max-width: calc(100vw - 180px); }
+
+  .header-burger { transform: scale(0.85); }
+  .header-nav-items::before { height: 44px; }
   .header-brand__name { display: none; }
 }
 
@@ -644,7 +654,7 @@ single source) — don't add hex/rgba values here. Floating deep-blue glass
   .header-brand__name { display: none; }
 }
 
-@media (min-width: 1200px) and (max-width: 1439px) {
+@media (min-width: 1200px) and (max-width: 1319px) {
   .header-post-free { display: none; }
   .post-property-btn { padding-right: var(--space-3); }
 }
@@ -660,6 +670,13 @@ single source) — don't add hex/rgba values here. Floating deep-blue glass
 @media (min-width: 1200px) {
   .header.scrolled {
     padding-inline: clamp(var(--space-3), calc((100vw - 1250px) / 2), var(--page-gutter));
+  }
+}
+
+/* With the "Free" badge it needs ~60px more */
+@media (min-width: 1320px) {
+  .header.scrolled {
+    padding-inline: clamp(var(--space-3), calc((100vw - 1310px) / 2), var(--page-gutter));
   }
 }
 

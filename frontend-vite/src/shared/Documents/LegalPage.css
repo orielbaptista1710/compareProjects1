@@ -173,8 +173,8 @@
   .legal-hero {
     height: auto;
     min-height: 200px;
-    /* Same 70px header offset on mobile */
-    padding-top: 70px;
+    /* Same header offset on mobile */
+    padding-top: var(--site-header-height);
     padding-bottom: var(--space-6);
   }
 

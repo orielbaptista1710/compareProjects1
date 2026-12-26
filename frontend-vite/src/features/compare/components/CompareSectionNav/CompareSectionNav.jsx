@@ -86,7 +86,7 @@ const CompareSectionNav = ({ sections, diffOnly, onDiffOnlyChange, diffDisabled 
           disabled={diffDisabled}
           onChange={(e) => onDiffOnlyChange(e.target.checked)}
         />
-        Only differences
+        <span className="csn__text"><span className="csn__only">Only </span>differences</span>
       </label>
     </nav>
   );

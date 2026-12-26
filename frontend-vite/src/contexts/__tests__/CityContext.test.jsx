@@ -41,6 +41,11 @@ describe("CityContext", () => {
     });
   });
 
+  it("doesn't store the default as if the visitor chose it", () => {
+    renderHook(() => useCity(), { wrapper });
+    expect(localStorage.getItem("selectedCity")).toBeNull();
+  });
+
   describe("localStorage initialization", () => {
     it("loads the previously selected city from localStorage", () => {
       localStorage.setItem("selectedCity", "Mumbai");

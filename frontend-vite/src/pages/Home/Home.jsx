@@ -15,6 +15,7 @@ import SectionErrorBoundary from '../../shared/SectionErrorBoundary/SectionError
 
 import { useCompare } from '../../contexts/CompareContext';
 import Seo from '../../database/Seo';
+import './Home.css';
 
 
 function Home() {
@@ -22,7 +23,7 @@ function Home() {
 
   return (
 
-    <div>
+    <div className="home-page">
 
       <Seo
         title="CompareProjects | Find & Compare Real Estate Projects"

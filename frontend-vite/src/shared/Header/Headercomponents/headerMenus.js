@@ -124,6 +124,7 @@ export const BROWSE_MENUS = Object.freeze({
     // (no budget column until the budget filter supports monthly rent).
     columns: Object.freeze([]),
     // Shown instead of the columns while there are none, so the panel isn't empty
+    emptyTitle: "Find a home to rent",
     emptyText: "Rentals are new on CompareProjects. Browse what's listed so far.",
     banner: Object.freeze({
       title: "Have a home to rent out?",
