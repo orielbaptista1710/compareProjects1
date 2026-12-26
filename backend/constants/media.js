@@ -3,13 +3,15 @@
 // Limits and names for files posters upload with a listing (photos, brochure).
 // Keep in sync with frontend-vite/src/constants/media.js.
 
-// Tabs in the form's photo section; stored on each gallery photo.
+// The area a photo shows, stored on each photo. The form offers living_room (Hall),
+// bedroom, kitchen, bathroom, balcony and other; the rest are on older listings.
 export const PHOTO_CATEGORIES = Object.freeze([
   'exterior',
   'living_room',
   'bedroom',
   'bathroom',
   'kitchen',
+  'balcony',
   'interior',
   'floor_plan',
   'master_plan',
