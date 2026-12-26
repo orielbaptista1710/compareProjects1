@@ -1,5 +1,5 @@
 import { memo, useMemo } from "react";
-import { Star } from "lucide-react";
+import { Check } from "lucide-react";
 import { AMENITY_ICONS } from "../../../../../assests/constants/propertyFormConstants";
 import "./IconTabContent.css";
 
@@ -42,19 +42,19 @@ const IconTabContent = ({ property }) => {
             className="icon-tab-pp-grid-wrapper"
             aria-labelledby={`${key}-label`}
           >
-            <h4
+            <h3
               id={`${key}-label`}
               className="icon-tab-pp-heading"
             >
               {label}
-            </h4>
+            </h3>
 
             <div
               className="icon-tab-pp-grid-container"
               role="list"
             >
               {items.map((item) => {
-  const Icon = AMENITY_ICONS[item] || Star;
+  const Icon = AMENITY_ICONS[item] || Check;
 
   return (
     <div

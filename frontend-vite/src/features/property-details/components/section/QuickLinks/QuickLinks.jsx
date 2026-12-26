@@ -1,20 +1,24 @@
 // src/pages/PropertyPage/PropertyPageComponents/QuickLinks.jsx
 
 import { useState, useRef, useEffect } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import {
   Phone,
   Mail,
   Download,
   Heart,
   X,
-  AlertCircle,
   Check,
 } from "lucide-react";
 
+import toast from "react-hot-toast";
 import API from "../../../../../api/api";
 import useHeartProperty from "../../../../../hooks/useHeartProperty";
 import { useEscapeKey } from "../../../../../hooks/useEscapeKey";
 import useTurnstile from "../../../../../hooks/useTurnstile";
+import useSavedContact from "../../../../../hooks/useSavedContact";
+import SavedContact from "../SavedContact/SavedContact";
+import "../../../../../styles/roundCheck.css";
 import { isValidEmail } from "../../../../../utils/emailValidation";
 import { normalizeIndianMobile } from "../../../../../utils/phoneInput";
 import { LISTER_CONSENT_TEXT } from "../../../../../constants/consent";
@@ -28,22 +32,44 @@ const INITIAL_FORM_DATA = {
   customerContactConsent: false, // must be an explicit tick (DPDP)
 };
 
+// One id, so a repeated failure replaces its toast instead of stacking.
+const showError = (message) => toast.error(message, { id: "quick-enquiry" });
+
 const getApiErrorMessage = (error) =>
   error?.response?.data?.message ||
   error?.response?.data?.error ||
   "Something went wrong. Please try again.";
 
 function QuickLinks({ property }) {
-  const [showModal, setShowModal] = useState(false);
+  // An "Enquire" button on another page (Home shortlist) links here with this
+  // state: start with the pop-up open.
+  const location = useLocation();
+  const navigate = useNavigate();
+  const openOnArrival = Boolean(location.state?.enquire);
+  const { contact, isComplete } = useSavedContact();
+
+  const [showModal, setShowModal] = useState(openOnArrival);
   const [loading, setLoading] = useState(false);
   const [status, setStatus] = useState(null);
-  const [formData, setFormData] = useState(INITIAL_FORM_DATA);
+  const [formData, setFormData] = useState(() =>
+    openOnArrival ? { ...INITIAL_FORM_DATA, ...contact } : INITIAL_FORM_DATA
+  );
+
+  // Logged-in customers send with their account details unless they press Change
+  const [editing, setEditing] = useState(false);
+  const showFields = !isComplete || editing;
+  const enquiry = showFields ? formData : { ...formData, ...contact };
 
   const modalRef = useRef(null);
   const closeTimeoutRef = useRef(null);
 
   const { isSaved, handleToggleHeart } = useHeartProperty(property?._id);
   const { token: turnstileToken, widget: turnstileWidget, reset: resetTurnstile } = useTurnstile();
+
+  // Clear the state, so refresh or Back doesn't open the pop-up again.
+  useEffect(() => {
+    if (openOnArrival) navigate(location.pathname + location.search, { replace: true, state: null });
+  }, [openOnArrival, navigate, location.pathname, location.search]);
 
   // Close modal on Escape.
   useEscapeKey(showModal, () => setShowModal(false));
@@ -112,7 +138,7 @@ function QuickLinks({ property }) {
     return () => {
       window.removeEventListener("keydown", handleTab);
     };
-  }, [showModal]);
+  }, [showModal, showFields]);
 
   const handleCall = () => {
     window.location.href = "tel:+911234567890";
@@ -120,17 +146,22 @@ function QuickLinks({ property }) {
 
   const handleEnquiry = () => {
     setStatus(null);
+    // Fill in what the account has; the rest (often the phone) is left to type
+    setFormData((previous) => ({
+      ...previous,
+      customerName: previous.customerName || contact.customerName,
+      customerPhone: previous.customerPhone || contact.customerPhone,
+      customerEmail: previous.customerEmail || contact.customerEmail,
+    }));
     setShowModal(true);
   };
+
 
   const handleBrochure = () => {
     const brochureUrl = property?.brochure;
 
     if (!brochureUrl || typeof brochureUrl !== "string") {
-      setStatus({
-        type: "error",
-        message: "Brochure is currently unavailable.",
-      });
+      showError("Brochure is currently unavailable.");
       return;
     }
 
@@ -148,17 +179,12 @@ function QuickLinks({ property }) {
       ...previous,
       [name]: value,
     }));
-
-    // Clear an existing error once the user starts correcting the form.
-    if (status?.type === "error") {
-      setStatus(null);
-    }
   };
 
   const validateForm = () => {
-    const name = formData.customerName.trim();
-    const email = formData.customerEmail.trim();
-    const phone = formData.customerPhone.trim();
+    const name = enquiry.customerName.trim();
+    const email = enquiry.customerEmail.trim();
+    const phone = enquiry.customerPhone.trim();
 
     if (name.length < 2) {
       return "Enter your full name";
@@ -192,10 +218,7 @@ function QuickLinks({ property }) {
     const validationError = validateForm();
 
     if (validationError) {
-      setStatus({
-        type: "error",
-        message: validationError,
-      });
+      showError(validationError);
       return;
     }
 
@@ -204,9 +227,9 @@ function QuickLinks({ property }) {
       setStatus(null);
 
       await API.post("/api/leads/customer", {
-        customerName: formData.customerName.trim(),
-        customerPhone: formData.customerPhone.trim(),
-        customerEmail: formData.customerEmail.trim().toLowerCase(),
+        customerName: enquiry.customerName.trim(),
+        customerPhone: enquiry.customerPhone.trim(),
+        customerEmail: enquiry.customerEmail.trim().toLowerCase(),
         customerContactConsent: formData.customerContactConsent,
         propertyId: property?._id || null,
         propertyTitle: property?.title || "",
@@ -221,6 +244,7 @@ function QuickLinks({ property }) {
       });
 
       setFormData({ ...INITIAL_FORM_DATA });
+      setEditing(false);
 
       closeTimeoutRef.current = window.setTimeout(() => {
         setShowModal(false);
@@ -234,10 +258,7 @@ function QuickLinks({ property }) {
         error?.response?.status ?? error?.message
       );
 
-      setStatus({
-        type: "error",
-        message: getApiErrorMessage(error),
-      });
+      showError(getApiErrorMessage(error));
     } finally {
       setLoading(false);
       resetTurnstile(); // the token is single-use
@@ -292,7 +313,7 @@ function QuickLinks({ property }) {
           <Heart
             size={18}
             strokeWidth={1.5}
-            color={isSaved ? "var(--color-like)" : "var(--color-ink)"}
+            color="currentColor"
             fill={isSaved ? "var(--color-like)" : "none"}
             aria-hidden="true"
           />
@@ -325,6 +346,17 @@ function QuickLinks({ property }) {
               onSubmit={handleFormSubmit}
               noValidate
             >
+              {!showFields ? (
+                <SavedContact
+                  contact={contact}
+                  onChange={() => {
+                    setFormData((previous) => ({ ...previous, ...contact }));
+                    setEditing(true);
+                  }}
+                  disabled={loading}
+                />
+              ) : (
+              <>
               <label
                 className="sr-only"
                 htmlFor="quick-name"
@@ -365,10 +397,6 @@ function QuickLinks({ property }) {
                     ...previous,
                     customerPhone: value,
                   }));
-
-                  if (status?.type === "error") {
-                    setStatus(null);
-                  }
                 }}
                 inputMode="numeric"
                 pattern="[6-9][0-9]{9}"
@@ -396,10 +424,13 @@ function QuickLinks({ property }) {
                 disabled={loading}
                 required
               />
+              </>
+              )}
 
               <label className="quick-consent">
                 <input
                   type="checkbox"
+                  className="round-check"
                   name="customerContactConsent"
                   checked={formData.customerContactConsent}
                   onChange={(event) => {
@@ -409,10 +440,6 @@ function QuickLinks({ property }) {
                       ...previous,
                       customerContactConsent: checked,
                     }));
-
-                    if (status?.type === "error") {
-                      setStatus(null);
-                    }
                   }}
                   disabled={loading}
                 />
@@ -425,14 +452,7 @@ function QuickLinks({ property }) {
                   role="alert"
                   aria-live="polite"
                 >
-                  {status.type === "success" ? (
-                    <Check size={16} aria-hidden="true" />
-                  ) : (
-                    <AlertCircle
-                      size={16}
-                      aria-hidden="true"
-                    />
-                  )}
+                  <Check size={16} aria-hidden="true" />
 
                   <span>{status.message}</span>
                 </div>

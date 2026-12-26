@@ -11,12 +11,16 @@ const fetchProperty = async (id) => {
   return response.json();
 };
 
+export const propertyQuery = (id) => ({
+  queryKey: ["property", id],
+  queryFn: () => fetchProperty(id),
+  staleTime: 5 * 60 * 1000, // property details don't change every second
+});
+
 export const useProperty = (id) => {
   const { data, isPending, error } = useQuery({
-    queryKey: ["property", id],
-    queryFn: () => fetchProperty(id),
+    ...propertyQuery(id),
     enabled: Boolean(id),
-    staleTime: 5 * 60 * 1000, // property details don't change every second
   });
 
   return {

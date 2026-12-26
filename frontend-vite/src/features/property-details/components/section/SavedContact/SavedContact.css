@@ -1,0 +1,56 @@
+/* "Sending as ..." card in the property page enquiry forms. */
+.saved-contact {
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  font-size: var(--text-help);
+  color: var(--color-ink);
+}
+
+.saved-contact__head { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3); }
+
+.saved-contact__avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--color-primary) 12%, var(--color-surface));
+  color: var(--color-primary);
+  font-family: var(--font-heading);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+}
+
+.saved-contact__who { display: flex; flex: 1; flex-direction: column; min-width: 0; line-height: 1.35; }
+.saved-contact__label { font-size: var(--text-xs); color: var(--color-ink-muted); }
+.saved-contact__name { font-family: var(--font-heading); font-size: var(--text-body); font-weight: var(--weight-semibold); overflow-wrap: anywhere; }
+
+.saved-contact__change {
+  flex: none;
+  height: 32px;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--color-primary) 10%, var(--color-surface));
+  color: var(--color-primary);
+  font-size: var(--text-help);
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+  transition: background var(--dur-fast) var(--ease-out);
+}
+
+.saved-contact__change:hover { background: color-mix(in srgb, var(--color-primary) 18%, var(--color-surface)); }
+.saved-contact__change:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+
+.saved-contact__details {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0 var(--space-3);
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--color-line);
+}
+
+.saved-contact__details span { display: flex; align-items: center; gap: var(--space-2); min-width: 0; overflow-wrap: anywhere; }
+.saved-contact__details svg { flex: none; color: var(--color-primary); }

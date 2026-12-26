@@ -1,7 +1,7 @@
 // src/pages/PropertyPage/PropertyPageComponents/ContactFormm.jsx
 // Lead capture form — sends data to /api/leads/customer
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useForm, Controller } from "react-hook-form";
 import { z } from "zod";
@@ -13,12 +13,15 @@ import {
   MessageSquare,
   Heart,
   CheckCircle,
-  AlertCircle,
 } from "lucide-react";
 
+import toast from "react-hot-toast";
 import API from "../../../../../api/api";
 import { normalizeIndianMobile } from "../../../../../utils/phoneInput";
 import useTurnstile from "../../../../../hooks/useTurnstile";
+import useSavedContact from "../../../../../hooks/useSavedContact";
+import SavedContact from "../SavedContact/SavedContact";
+import "../../../../../styles/roundCheck.css";
 import { posterOf, POSTER, POSTER_LABELS } from "../../../../../constants/roles";
 import { LISTER_CONSENT_TEXT } from "../../../../../constants/consent";
 import "./ContactFormm.css";
@@ -59,6 +62,15 @@ const schema = z.object({
   loanInterest: z.boolean(),
 });
 
+const EMPTY_FORM = {
+  customerName: "",
+  customerPhone: "",
+  customerEmail: "",
+  message: "",
+  customerContactConsent: false, // must be an explicit tick (DPDP)
+  loanInterest: false,
+};
+
 // ─────────────────────────────────────────────────────────────
 // Helpers
 // ─────────────────────────────────────────────────────────────
@@ -71,6 +83,9 @@ const getInitials = (name = "") =>
     .map((word) => word[0]?.toUpperCase() || "")
     .join("") || "D";
 
+// One id, so a repeated failure replaces its toast instead of stacking.
+const showError = (message) => toast.error(message, { id: "contact-form" });
+
 const getApiErrorMessage = (err) =>
   err?.response?.data?.message ||
   err?.response?.data?.error ||
@@ -80,7 +95,7 @@ const getApiErrorMessage = (err) =>
 // Field wrapper
 // ─────────────────────────────────────────────────────────────
 
-const Field = ({ label, error, icon: Icon, children }) => (
+const Field = ({ label, icon: Icon, children }) => (
   <div className="cf-field">
     <label className="cf-label">
       {Icon && (
@@ -95,12 +110,6 @@ const Field = ({ label, error, icon: Icon, children }) => (
     </label>
 
     {children}
-
-    {error && (
-      <span className="cf-error" role="alert">
-        {error}
-      </span>
-    )}
   </div>
 );
 
@@ -119,15 +128,16 @@ const ContactFormm = ({ property }) => {
     formState: { errors, isSubmitting },
   } = useForm({
     resolver: zodResolver(schema),
-    defaultValues: {
-      customerName: "",
-      customerPhone: "",
-      customerEmail: "",
-      message: "",
-      customerContactConsent: false, // must be an explicit tick (DPDP)
-      loanInterest: false,
-    },
+    defaultValues: EMPTY_FORM,
   });
+
+  // Logged-in customers don't retype what their account already has. The
+  // profile can arrive after the page, so anything typed meanwhile is kept.
+  const { contact, isComplete } = useSavedContact();
+  const [editing, setEditing] = useState(false);
+  useEffect(() => {
+    reset({ ...EMPTY_FORM, ...contact }, { keepDirtyValues: true });
+  }, [contact, reset]);
 
   const onSubmit = async (data) => {
     setSubmitStatus(null);
@@ -150,6 +160,7 @@ const ContactFormm = ({ property }) => {
       });
 
       reset();
+      setEditing(false);
     } catch (err) {
       // Status only: the Axios error holds the request body (name, phone, email).
       console.error(
@@ -157,13 +168,16 @@ const ContactFormm = ({ property }) => {
         err?.response?.status ?? err?.message
       );
 
-      setSubmitStatus({
-        type: "error",
-        message: getApiErrorMessage(err),
-      });
+      showError(getApiErrorMessage(err));
     } finally {
       resetTurnstile(); // the token is single-use
     }
+  };
+
+  // react-hook-form focuses the first bad field; the toast explains the same one.
+  const onInvalid = (invalid) => {
+    const first = Object.keys(schema.shape).find((name) => invalid[name]);
+    showError(invalid[first]?.message);
   };
 
   // Builder listings show the developer's name; owner/agent listings show who
@@ -201,14 +215,17 @@ const ContactFormm = ({ property }) => {
       {/* Form */}
       <form
         className="cf-form"
-        onSubmit={handleSubmit(onSubmit)}
+        onSubmit={handleSubmit(onSubmit, onInvalid)}
         noValidate
         aria-label={`Contact ${posterLabel.toLowerCase()} form`}
       >
+        {isComplete && !editing ? (
+          <SavedContact contact={contact} onChange={() => setEditing(true)} disabled={isSubmitting} />
+        ) : (
+          <>
         {/* Name */}
         <Field
           label="Full Name"
-          error={errors.customerName?.message}
           icon={User}
         >
           <Controller
@@ -222,6 +239,7 @@ const ContactFormm = ({ property }) => {
                   errors.customerName ? " cf-input--error" : ""
                 }`}
                 placeholder="Enter your name"
+                autoFocus={editing} // only after "Change"
                 disabled={isSubmitting}
                 autoComplete="name"
                 maxLength={100}
@@ -233,7 +251,6 @@ const ContactFormm = ({ property }) => {
         {/* Phone */}
         <Field
           label="Phone Number"
-          error={errors.customerPhone?.message}
           icon={Phone}
         >
           <div className="cf-phone-row">
@@ -268,7 +285,6 @@ const ContactFormm = ({ property }) => {
         {/* Email */}
         <Field
           label="Email Address"
-          error={errors.customerEmail?.message}
           icon={Mail}
         >
           <Controller
@@ -289,11 +305,12 @@ const ContactFormm = ({ property }) => {
             )}
           />
         </Field>
+          </>
+        )}
 
         {/* Message */}
         <Field
           label="Message (optional)"
-          error={errors.message?.message}
           icon={MessageSquare}
         >
           <Controller
@@ -332,7 +349,7 @@ const ContactFormm = ({ property }) => {
               >
                 <input
                   type="checkbox"
-                  className="cf-checkbox"
+                  className="round-check"
                   checked={field.value}
                   onChange={field.onChange}
                   disabled={isSubmitting}
@@ -345,12 +362,6 @@ const ContactFormm = ({ property }) => {
             )}
           />
 
-          {errors.customerContactConsent && (
-            <span className="cf-error" role="alert">
-              {errors.customerContactConsent.message}
-            </span>
-          )}
-
           {/* Loan interest */}
           <Controller
             name="loanInterest"
@@ -359,7 +370,7 @@ const ContactFormm = ({ property }) => {
               <label className="cf-check-label">
                 <input
                   type="checkbox"
-                  className="cf-checkbox"
+                  className="round-check"
                   checked={field.value}
                   onChange={field.onChange}
                   disabled={isSubmitting}
@@ -383,11 +394,7 @@ const ContactFormm = ({ property }) => {
             role="alert"
             aria-live="polite"
           >
-            {submitStatus.type === "success" ? (
-              <CheckCircle size={16} aria-hidden="true" />
-            ) : (
-              <AlertCircle size={16} aria-hidden="true" />
-            )}
+            <CheckCircle size={16} aria-hidden="true" />
 
             <span>{submitStatus.message}</span>
           </div>
@@ -411,7 +418,7 @@ const ContactFormm = ({ property }) => {
               Submitting…
             </>
           ) : (
-            "Contact Developer"
+            `Contact ${posterLabel}`
           )}
         </button>
 
