@@ -28,7 +28,8 @@ const MAX_CARDS = 9;
 const NO_PROJECTS = [];
 
 const DiscoverFeaturedProjects = () => {
-  const { city, setCity } = useCity();
+  const { city, setCity, place } = useCity();
+  const near = place?.near; // nearest projects first once the visitor shares a location
   const { addToCompare, compareList } = useCompare();
 
   const [hoveredId, setHoveredId] = useState(null);
@@ -58,7 +59,7 @@ const DiscoverFeaturedProjects = () => {
 
         const endpoint = `/api/properties/featured?limit=${MAX_CARDS}${
           city ? `&city=${encodeURIComponent(city)}` : ""
-        }`;
+        }${near ? `&near=${near}` : ""}`;
 
         const { data } = await API.get(endpoint);
 
@@ -86,7 +87,7 @@ const DiscoverFeaturedProjects = () => {
     return () => {
       ignore = true;
     };
-  }, [city]);
+  }, [city, near]);
 
   /*
    * Synchronize the city in the URL with CityContext.
@@ -140,7 +141,7 @@ const DiscoverFeaturedProjects = () => {
           <h2 id="dfp-heading" className="dfp-heading">
             {city ? (
               <>
-                Handpicked projects in <span className="dfp-heading-city">{city}</span>
+                Handpicked projects {place ? "near" : "in"} <span className="dfp-heading-city">{place?.title ?? city}</span>
               </>
             ) : (
               "Premium properties, handpicked for you"

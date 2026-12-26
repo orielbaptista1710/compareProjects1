@@ -19,6 +19,7 @@ import { DEFAULT_FILTERS, SCOPE_KEYS, formatFilterValue, parseFiltersFromURL, se
 import { SORT_OPTIONS } from '../../utils/sortOptions';
 import { FILTER_LABELS } from '../../assests/constants/propertyTypeConfig';
 import { useCityUrlSync } from './useCityUrlSync';
+import { useCity } from '../../contexts/CityContext';
 
 import { useEscapeKey } from "../../hooks/useEscapeKey";
 import { useDebouncedCallback } from "../../hooks/useDebouncedCallback";
@@ -120,9 +121,9 @@ const isFilterActive = (value) => {
 // `signal` lets React Query abort a request it no longer needs (filters or
 // sort changed, or Retry clicked again) instead of leaving it running.
 const fetchProperties = async ({ queryKey, signal }) => {
-  const [, { filters, page, sortBy }] = queryKey;
+  const [, { filters, page, sortBy, near }] = queryKey;
   const qs = buildQueryString(normalizeFiltersForAPI(filters));
-  const res = await API.get(`/api/properties?${qs}&page=${page}&limit=${PAGE_LIMIT}&sortBy=${sortBy}`, { signal });
+  const res = await API.get(`/api/properties?${qs}&page=${page}&limit=${PAGE_LIMIT}&sortBy=${sortBy}${near ? `&near=${near}` : ''}`, { signal });
   return res.data;
 };
 
@@ -160,9 +161,13 @@ const Properties = ({ addToCompare, removeFromCompare, compareList }) => {
   // to put in the URL, so the first request isn't a wasted no-city one.
   const fetchFilters = useCityUrlSync(filters);
 
+  // Nearest first (default sort only) once the visitor shared their location
+  const { place } = useCity();
+  const near = place && fetchFilters.city === place.city ? place.near : undefined;
+
   // ── Data fetching ──────────────────────────
   const { data, isLoading, isFetching, isError, refetch } = useQuery({
-    queryKey:         ['properties', { filters: fetchFilters, page, sortBy }],
+    queryKey:         ['properties', { filters: fetchFilters, page, sortBy, near }],
     queryFn:          fetchProperties,
     // v5: keep the current page's cards visible while the next page loads
     placeholderData:  keepPreviousData,

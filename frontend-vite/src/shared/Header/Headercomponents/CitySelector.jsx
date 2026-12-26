@@ -2,10 +2,12 @@
 import { useState, useRef, useMemo, useCallback } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 
-import { Search, MapPin, ChevronDown } from "lucide-react";
+import { Search, MapPin, ChevronDown, LocateFixed } from "lucide-react";
 import { TOP_SELECTOR_CITIES } from "../../../database/citySelectorData";
 import { useHoverMenu } from "../hooks/useHoverMenu";
+import { useDetectLocation } from "../hooks/useDetectLocation";
 import { useCity, DEFAULT_CITY } from "../../../contexts/CityContext";
+import LocationDialog from "./LocationDialog";
 import "./CitySelector.css";
 
 /**
@@ -25,12 +27,9 @@ import "./CitySelector.css";
   const inputRef = useRef(null);
 
   // Context for managing selected city
-  const { city, setCity } = useCity();
+  const { city, setCity, place, setPlace } = useCity();
 
-  /**
-   * Centralized city selection handler
-   */
-  const handleSelectCity = useCallback((selectedCity) => {
+  const applyCity = useCallback((selectedCity) => {
     setCity(selectedCity);      // still update context (for non-Properties pages)
     close();
     setSearch("");
@@ -47,6 +46,21 @@ import "./CitySelector.css";
       navigate(`/properties?${params.toString()}`, { replace: true });
     }
   }, [setCity, navigate, location, close]);
+
+  // Asks by itself only on Home, and never over a link that names a city
+  const { detect, detecting, cancel, dialog, closeDialog } = useDetectLocation({
+    onCity: applyCity,
+    autoStart: location.pathname === "/" && !new URLSearchParams(location.search).has("city"),
+  });
+
+  /**
+   * A city picked by hand replaces the detected address
+   */
+  const handleSelectCity = useCallback((selectedCity) => {
+    cancel();
+    setPlace(null);
+    applyCity(selectedCity);
+  }, [cancel, setPlace, applyCity]);
 
   /**
    * Reset city selection
@@ -82,9 +96,11 @@ import "./CitySelector.css";
         aria-haspopup="listbox"
       >
         <MapPin size={16} className="city-trigger-pin" aria-hidden="true" />
-        <span className="city-trigger-label">{city || DEFAULT_CITY}</span>
+        <span className="city-trigger-label">{place?.title || city || DEFAULT_CITY}</span>
         <ChevronDown size={16} className="city-trigger-chevron" aria-hidden="true" />
       </button>
+
+      {dialog && <LocationDialog key={dialog} mode={dialog} onAllow={() => detect()} onClose={closeDialog} />}
 
       {/* Dropdown */}
       {open && (
@@ -100,6 +116,14 @@ import "./CitySelector.css";
               ref={inputRef}
             />
           </div>
+
+          <button type="button" className="city-locate" onClick={() => detect()} disabled={detecting}>
+            <LocateFixed size={18} aria-hidden="true" />
+            <span aria-live="polite">
+              <strong>{detecting ? "Finding your location…" : "Use my current location"}</strong>
+              {place && !detecting && <small>{place.address}{place.accuracy > 0 && ` (within about ${place.accuracy} m)`}</small>}
+            </span>
+          </button>
 
           {/* Actions */}
           {city !== DEFAULT_CITY && (
