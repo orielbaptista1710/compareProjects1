@@ -7,6 +7,7 @@ import isAdmin from '../middleware/isAdmin.js';
 import { adminActionLimiter } from '../middleware/rateLimiters.js';
 import * as adminController from '../controllers/adminController.js';
 import * as agentAdminController from '../controllers/agentAdminController.js';
+import * as broadcastController from '../controllers/broadcastController.js';
 
 router.use(adminActionLimiter);
 
@@ -35,5 +36,13 @@ router.put('/bulk-reject', protect, isAdmin, adminController.bulkRejectPropertie
 // Agent applications: list by status, then approve / reject / suspend
 router.get('/agents', protect, isAdmin, agentAdminController.getAgents);
 router.put('/agents/:id/:action', protect, isAdmin, agentAdminController.reviewAgent);
+
+// Messages to everyone, and the audit list of personal ones
+router.get('/broadcasts', protect, isAdmin, broadcastController.getBroadcasts);
+router.get('/broadcasts/audience', protect, isAdmin, broadcastController.getAudience);
+router.post('/broadcasts', protect, isAdmin, broadcastController.createBroadcast);
+router.put('/broadcasts/:id/cancel', protect, isAdmin, broadcastController.cancelBroadcast);
+router.post('/broadcasts/test', protect, isAdmin, broadcastController.sendTest);
+router.get('/notifications', protect, isAdmin, broadcastController.getPersonalNotifications);
 
 export default router;

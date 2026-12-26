@@ -23,9 +23,12 @@ import customerActivityRoutes from './routes/customerActivityRoutes.js';
 import discoverRoutes from './routes/discoverRoutes.js';
 
 import leadRoutes from './routes/leadRoutes.js';
+import deviceRoutes from './routes/deviceRoutes.js';
 import healthRoutes from './routes/healthRoutes.js';
 import localMediaRoutes from './routes/localMediaRoutes.js';
 import { isLocalMediaEnabled } from './services/mediaStorage.js';
+import { resumeBroadcasts } from './services/broadcastService.js';
+import { runDueBroadcasts } from './services/broadcastSchedule.js';
 
 import newsRoutes from "./routes/newsRoutes.js";
 import locationRoutes from "./routes/locationRoutes.js";
@@ -75,6 +78,7 @@ app.use('/api/customerActivity', customerActivityRoutes);
 app.use('/api/discover', discoverRoutes);  //have to fix this 
 
 app.use('/api/leads', leadRoutes);
+app.use('/api/devices', deviceRoutes);
 
 // Listing photos kept on this computer; never on in production
 if (isLocalMediaEnabled()) app.use('/api/local-media', localMediaRoutes);
@@ -163,6 +167,10 @@ const startServer = async () => {
     server = app.listen(process.env.PORT, () => {
       logger.info(`Server running on port ${process.env.PORT}`);
     });
+
+    // Not awaited: the site doesn't wait for it
+    resumeBroadcasts().catch((err) => logger.error("Resuming broadcasts failed", safeErrorMeta(err)));
+    runDueBroadcasts();
 
   } catch (error) {
     logger.error("Server startup failed ❌", safeErrorMeta(error));

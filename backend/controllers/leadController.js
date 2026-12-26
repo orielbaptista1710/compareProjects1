@@ -5,6 +5,7 @@ import { customerLeadValidator } from "../validators/customerFormLeadValidator.j
 import { developerLeadValidator } from "../validators/developerFormLeadValidator.js";
 import { sanitizeObject } from "../utils/sanitizeInput.js";
 import { ingestEnquiry } from "../services/leadIngestService.js";
+import { notifyNewEnquiry } from "../services/notificationService.js";
 
 const clientMeta = (req) => ({
   ip: req.ip, // trust proxy is set in server.js
@@ -12,7 +13,8 @@ const clientMeta = (req) => ({
 });
 
 //    CUSTOMER LEAD CONTROLLER
-export const createCustomerLead = async (req, res, next) => {
+// channel: 'web' for the website's forms, 'app' for the mobile app.
+const customerLeadFrom = (channel) => async (req, res, next) => {
   try {
     const parsed = customerLeadValidator.safeParse(req.body);
 
@@ -40,7 +42,7 @@ export const createCustomerLead = async (req, res, next) => {
     } = cleanData;
 
     const result = await ingestEnquiry({
-      channel: "web",
+      channel,
       source,
       category: "buyer",
       person: { name: customerName, phone: customerPhone, email: customerEmail },
@@ -57,12 +59,17 @@ export const createCustomerLead = async (req, res, next) => {
       });
     }
 
+    if (result.listing) await notifyNewEnquiry(result.listing);
+
     // Only the id: never echo stored fields (ip, userAgent, CRM state).
     return res.status(201).json({ success: true, id: result.id });
   } catch (error) {
     next(error);
   }
 };
+
+export const createCustomerLead = customerLeadFrom("web");
+export const createAppCustomerLead = customerLeadFrom("app");
 
 
 //    DEVELOPER LEAD CONTROLLER
