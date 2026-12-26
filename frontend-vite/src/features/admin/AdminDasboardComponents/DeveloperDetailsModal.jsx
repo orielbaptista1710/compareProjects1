@@ -16,7 +16,7 @@ import {
 
 import { formatCurrency, fmtDate } from "../../../utils/formatters";
 import { POSTER, posterOf } from "../../../constants/roles";
-import { posterLabel, posterName } from "../poster";
+import { posterLabel, posterName, sourceLabel } from "../poster";
 import { LISTING_STATUS, LISTING_STATUS_LABELS, LISTING_STATUS_COLORS } from "../listingStatus";
 import { describeChangedFields } from "../changedFields";
 import { floorText } from "../../listings/floor";
@@ -441,6 +441,9 @@ function DeveloperDetailsModal({
                   label={LISTING_STATUS_LABELS[property?.status] ?? property?.status ?? "N/A"}
                   color={LISTING_STATUS_COLORS[property?.status] ?? "default"}
                 />
+              </Typography>
+              <Typography>
+                <strong>Source:</strong> {sourceLabel(property)}
               </Typography>
               {property?.status === LISTING_STATUS.REJECTED && (
                 <Typography>

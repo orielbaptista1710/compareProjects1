@@ -18,6 +18,7 @@ import notificationRoutes from './notificationRoutes.js';
 import { registerDevice } from '../controllers/deviceController.js';
 import { createAppCustomerLead } from '../controllers/leadController.js';
 import requireFirebaseUser from '../middleware/requireFirebaseUser.js';
+import { recordSourceOf } from '../utils/recordSource.js';
 
 // Any Firebase token problem (expired, revoked, malformed, wrong project) is the
 // client's to fix by signing in again — a 401, not a 500. Mongo errors also have
@@ -97,19 +98,20 @@ router.post('/firebase-signup', customerAuthLimiter, async (req, res) => {
     };
 
     // upsert = create if not exists, update if exists — no race condition.
-    // $setOnInsert: the agent application only ever lands on a new record.
+    // $setOnInsert: the source and agent application only ever land on a new record.
     const customer = await Customer.findOneAndUpdate(
       { firebaseUid: decoded.uid },
       {
         $set: updateData,
-        ...(application && {
-          $setOnInsert: {
+        $setOnInsert: {
+          source: recordSourceOf(req),
+          ...(application && {
             'agent.status': AGENT_STATUS.PENDING,
             'agent.agencyName': application.agencyName,
             'agent.reraAgentId': application.reraAgentId,
             'agent.appliedAt': new Date(),
-          },
-        }),
+          }),
+        },
       },
       { upsert: true, new: true, runValidators: true }
     );

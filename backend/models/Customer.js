@@ -1,7 +1,7 @@
 // models/Customer.js
 import mongoose from 'mongoose';
 import validator from 'validator';
-import { AGENT_STATUS } from '../constants/roles.js';
+import { AGENT_STATUS, RECORD_SOURCE } from '../constants/roles.js';
 
 const customerSchema = new mongoose.Schema({
   firebaseUid: {
@@ -40,6 +40,10 @@ const customerSchema = new mongoose.Schema({
   },
   heartProperties: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Property' }],
   compareProperties: [{ type: mongoose.Schema.Types.ObjectId, ref: "Property"}],
+
+  // 'web' or 'mobile', set by the server on creation only. No default: it would
+  // be written into older records on their next save (missing = web).
+  source: { type: String, enum: Object.values(RECORD_SOURCE) },
 
   // false = suspended by an admin: protectCustomer refuses every request.
   isActive: { type: Boolean, default: true },

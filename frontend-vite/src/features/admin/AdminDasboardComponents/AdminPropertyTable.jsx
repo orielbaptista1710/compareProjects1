@@ -11,7 +11,7 @@ import {
   canApprove,
   canReject,
 } from "../listingStatus";
-import { posterLabel, posterName } from "../poster";
+import { posterLabel, posterName, sourceLabel } from "../poster";
 import { waitingLabel } from "../waiting";
 import "./AdminPropertyTable.css";
 
@@ -61,6 +61,14 @@ export default function AdminPropertyTable({
       minWidth: 150,
       sortable: false,
       valueGetter: (value, row) => `${posterLabel(row)} · ${posterName(row)}`
+    },
+
+    {
+      field: "source",
+      headerName: "Source",
+      width: 90,
+      sortable: false,
+      valueGetter: (value, row) => sourceLabel(row)
     },
 
     {

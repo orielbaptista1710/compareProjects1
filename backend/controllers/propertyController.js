@@ -21,6 +21,7 @@ import { verifyListingMedia } from '../services/listingMedia.js';
 import { buildListingSearch } from '../services/searchService.js';
 import logger from '../utils/logger.js';
 import { safeErrorMeta } from '../utils/safeError.js';
+import { recordSourceOf } from '../utils/recordSource.js';
 import { currentVersion, versionMatch, readVersion } from '../utils/contentVersion.js';
 import { LOCKED_AFTER_APPROVAL, LISTING_TYPES, LISTING_TYPES_FOR } from '../constants/listingRules.js';
 
@@ -974,6 +975,7 @@ const addProperty = asyncHandler(async (req, res) => {
       ownerModel: owner.model,
       listedBy: owner.listedBy,
       status: LISTING_STATUS.PENDING,
+      source: recordSourceOf(req),
       ...(submissionId && { submissionId }),
     });
   } catch (err) {

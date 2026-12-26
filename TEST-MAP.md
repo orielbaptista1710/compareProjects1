@@ -17,7 +17,7 @@ Auth column: `none` = no auth middleware. Mount points are in `backend/server.js
 |---|---|---|---|---|---|---|---|
 | GET | /api/health | routes/healthRoutes.js:77 | no | public | — | Mongo ping | no |
 | GET | /api/health/deep | routes/healthRoutes.js:82 | no (publicLimiter) | public | — | Mongo + Postgres ping | no |
-| POST | /api/customers/firebase-signup | routes/customerRoutes.js:27 | Firebase token in body, verified at :50 | customer | body (token, name) | Customer | yes |
+| POST | /api/customers/firebase-signup | routes/customerRoutes.js:27 | Firebase token in body, verified at :50 | customer | body (token, name), header X-Client: mobile sets Customer.source | Customer | yes |
 | POST | /api/customers/firebase-login | routes/customerRoutes.js:130 | Firebase token in body, verified at :136 | customer | body (token) | Customer | yes |
 | GET | /api/customers/me | routes/customerRoutes.js:174 | protectCustomer | customer | — | Customer | no |
 | GET | /api/customers/enquiries | routes/customerRoutes.js:224 | protectCustomer | customer | query (page, limit) | Postgres Enquiry (where listerId = req.customer._id) | no |

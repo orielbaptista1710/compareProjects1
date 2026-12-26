@@ -3,7 +3,7 @@ import mongoose from 'mongoose';
 import { RESIDENTIAL_TYPES, COMMERCIAL_TYPES } from './propertyType.js';
 import slugify from 'slugify';
 import { buildProjectKey } from '../utils/projectKey.js';
-import { LISTED_BY, LISTING_STATUS, OWNER_MODEL } from '../constants/roles.js';
+import { LISTED_BY, LISTING_STATUS, OWNER_MODEL, RECORD_SOURCE } from '../constants/roles.js';
 import { PHOTO_CATEGORIES } from '../constants/media.js';
 import { SQFT_PER_UNIT, AREA_TYPES } from '../constants/listingRules.js';
 
@@ -311,6 +311,9 @@ geo: {
   // Review- metadata for auditing and revalidate scraped data
   dataSource: { type: String, enum: ['manual', 'scraper', 'developer','test'], default: 'manual' },
   importedAt: { type: Date },  //json 
+  // 'web' or 'mobile', set by the server on creation only. No default: it would
+  // be written into older records on their next save (missing = web).
+  source: { type: String, enum: Object.values(RECORD_SOURCE) },
 
   metadata: {
     
