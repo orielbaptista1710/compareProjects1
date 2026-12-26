@@ -110,7 +110,8 @@ const CompareSync = () => {
     );
   };
 
-  // Debounced sync whenever compareList changes for a logged-in user
+  // Debounced sync whenever compareList changes for a logged-in user. Not when only their
+  // profile changes: this tab's list may be older than the saved one.
   useEffect(() => {
     if (!currentUser) return;
     if (!mergedRef.current) return; // don't fire before the login merge has run
@@ -123,7 +124,7 @@ const CompareSync = () => {
     }, 800);
 
     return () => clearTimeout(debounceRef.current);
-  }, [compareList, currentUser]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [compareList, currentUser?._id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Flush a still-pending debounced sync immediately on unmount (e.g. the user
   // edits the compare list and navigates away within the 800ms window) instead

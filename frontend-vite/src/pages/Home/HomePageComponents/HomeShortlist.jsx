@@ -139,7 +139,7 @@ const ShortlistCard = ({ property: p, saved, onHeart, compared, onCompare }) => 
 };
 
 const HomeShortlist = () => {
-  const { heartProperties = [], heartPagination, loading, toggleHeart } =
+  const { heartProperties = [], heartPagination, loading, activityReady, toggleHeart } =
     useContext(CustomerActivityContext) ?? {};
   const handleHeart = async (id, button) => {
     try {
@@ -151,7 +151,7 @@ const HomeShortlist = () => {
   const cards = useMemo(() => (heartProperties ?? []).slice(0, MAX_CARDS), [heartProperties]);
   // RecentlyAdded loads only 3, which can all be saved already. The result is
   // read through useCachedListings; if it fails, those 3 are still used.
-  useQuery({
+  const { isLoading: picking } = useQuery({
     queryKey: [CACHE_KEY, "shortlist-pool"],
     queryFn: async () => {
       const res = await API.get(`/api/properties/recent?limit=${POOL_SIZE}`);
@@ -159,19 +159,32 @@ const HomeShortlist = () => {
     },
     enabled: !loading && cards.length > 0 && cards.length < MIN_ROW,
     staleTime: 5 * 60 * 1000,
+    retry: false, // the row waits for this
   });
+
+  // The list this page started with. Any other comes from a heart clicked since.
+  const [startList, setStartList] = useState(null);
+  if (activityReady && !startList) setStartList(heartProperties);
+  const clicked = startList && heartProperties !== startList;
+
+  // The cards on screen. The row opens once they are all known, so it doesn't
+  // rearrange itself after opening, and it keeps them while it closes.
+  const [shownCards, setShownCards] = useState(EMPTY);
+  const hasCards = !loading && cards.length > 0;
+  if (hasCards && cards !== shownCards && (shownCards.length > 0 || !picking)) setShownCards(cards);
+  const open = hasCards && shownCards.length > 0;
   const listings = useCachedListings();
   const { compareIds, toggleCompare } = useCompareToggle();
 
   const recommendations = useMemo(
     () =>
-      cards.length > 0 && cards.length < MIN_ROW
-        ? getShortlistRecommendations(heartProperties ?? [], listings, MIN_ROW - cards.length)
+      shownCards.length > 0 && shownCards.length < MIN_ROW
+        ? getShortlistRecommendations(shownCards, listings, MIN_ROW - shownCards.length)
         : [],
-    [cards.length, heartProperties, listings]
+    [shownCards, listings]
   );
 
-  const shown = cards.length + recommendations.length;
+  const shown = shownCards.length + recommendations.length;
 
   // One-row carousel: arrows show only when there is more to scroll that way.
   const trackRef = useRef(null);
@@ -199,12 +212,18 @@ const HomeShortlist = () => {
     el.scrollBy?.({ left: direction * step, behavior: "smooth" });
   };
 
-  if (loading || cards.length === 0) return null;
-
   const total = heartPagination?.total ?? heartProperties.length;
   const fillClass = shown < MIN_ROW ? ` home-shortlist__list--fill-${shown}` : "";
 
+  // The slot is always there, so the first save slides the row open.
   return (
+    <div
+      className={`home-shortlist-slot${open ? " home-shortlist-slot--open" : ""}${clicked ? " home-shortlist-slot--clicked" : ""}`}
+      inert={!open}
+      onTransitionEnd={(e) => !open && e.target === e.currentTarget && setShownCards(EMPTY)}
+    >
+    <div className="home-shortlist-slot__clip">
+    {shownCards.length > 0 && (
     <div className="home-shortlist" role="region" aria-labelledby="home-shortlist-heading">
       <div className="home-shortlist__header">
         <div>
@@ -246,7 +265,7 @@ const HomeShortlist = () => {
       </div>
 
       <ul className={`home-shortlist__list${fillClass}`} ref={trackRef} onScroll={updateArrows}>
-        {cards.map((p) => (
+        {shownCards.map((p) => (
           <li key={p._id} className="home-shortlist__item">
             <ShortlistCard
               property={p}
@@ -269,6 +288,9 @@ const HomeShortlist = () => {
           </li>
         ))}
       </ul>
+    </div>
+    )}
+    </div>
     </div>
   );
 };

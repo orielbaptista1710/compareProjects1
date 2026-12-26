@@ -55,6 +55,12 @@ export const customerSignupSchema = ({ isAgent, finishing }) =>
     when: () => true, // shown together with the other problems, not after them
   });
 
+// Settings page; the backend has the same rules (customerProfileSchema)
+export const customerProfileSchema = z.object({
+  customerName: z.string().trim().min(2, "Enter your full name (at least 2 characters)").max(100, "Name is too long"),
+  customerPhone: z.string().transform((value) => value.replace(/[\s-]/g, "")).pipe(z.string().regex(/^(\+?91|0)?[6-9]\d{9}$/, "Enter a valid 10-digit mobile number")),
+});
+
 export const changePasswordSchema = z.object({
   currentPassword: z.string().min(1, "Enter your current password."),
   newPassword: z.string().min(8, "Password must be at least 8 characters."),

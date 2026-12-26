@@ -57,26 +57,26 @@ describe("HomeShortlist", () => {
     const full = { _id: "p0", title: "Home 0", amenities: ["Gym"] };
     client.setQueryData(["property", "p0"], full);
     const { unmount } = renderWith({ heartProperties: makeProps(1) }, client);
-    fireEvent.click(screen.getByRole("button", { name: "Compare Home 0" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Compare Home 0" }));
     await waitFor(() => expect(compare.addToCompare).toHaveBeenCalledWith(full));
     unmount();
 
     compare.compareList = [full];
     renderWith({ heartProperties: makeProps(1) }, client);
-    fireEvent.click(screen.getByRole("button", { name: "Remove Home 0 from compare" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Remove Home 0 from compare" }));
     expect(compare.removeFromCompare).toHaveBeenCalledWith("p0");
   });
 
-  it("Enquire opens the property page and asks for its enquiry pop-up", () => {
+  it("Enquire opens the property page and asks for its enquiry pop-up", async () => {
     renderWith({ heartProperties: makeProps(1) });
-    fireEvent.click(screen.getByRole("link", { name: "Enquire about Home 0" }));
+    fireEvent.click(await screen.findByRole("link", { name: "Enquire about Home 0" }));
     expect(screen.getByTestId("where")).toHaveTextContent('/property/p0{"enquire":true}');
   });
 
-  it("shows price, BHK and type on the card, and skips facts the listing lacks", () => {
+  it("shows price, BHK and type on the card, and skips facts the listing lacks", async () => {
     const [full, bare] = makeProps(2);
     renderWith({ heartProperties: [{ ...full, bhk: 2, propertyType: "Villa" }, bare] });
-    expect(screen.getAllByText("₹1.5 Cr")).toHaveLength(2);
+    expect(await screen.findAllByText("₹1.5 Cr")).toHaveLength(2);
     expect(screen.getAllByText(/BHK/)).toHaveLength(1);
     expect(screen.getByText("2 BHK · Villa")).toBeInTheDocument();
   });
@@ -89,6 +89,45 @@ describe("HomeShortlist", () => {
   it("renders nothing while loading", () => {
     renderWith({ loading: true, heartProperties: makeProps(3) });
     expect(screen.queryByRole("region")).not.toBeInTheDocument();
+  });
+
+  it("opens once its cards are all known, and keeps them while it closes", async () => {
+    let answer;
+    get.mockReturnValue(new Promise((resolve) => { answer = resolve; }));
+    const client = new QueryClient();
+    const ui = (heartProperties) => (
+      <QueryClientProvider client={client}>
+        <MemoryRouter>
+          <CustomerActivityContext.Provider value={{ heartProperties, loading: false, activityReady: true, toggleHeart: vi.fn() }}>
+            <HomeShortlist />
+          </CustomerActivityContext.Provider>
+        </MemoryRouter>
+      </QueryClientProvider>
+    );
+    const none = [];
+    const { container, rerender } = render(ui(none));
+    const slot = container.querySelector(".home-shortlist-slot");
+    expect(slot).toHaveAttribute("inert");
+    rerender(ui(none));
+    expect(slot).not.toHaveClass("home-shortlist-slot--clicked");
+
+    rerender(ui(makeProps(1))); // the first save: similar picks are still loading
+    await waitFor(() => expect(get).toHaveBeenCalled());
+    expect(screen.queryByRole("region")).not.toBeInTheDocument();
+
+    answer({ data: makeProps(5).slice(1).map((p) => ({ ...p, _id: `r${p._id}` })) });
+    expect(await screen.findByRole("region", { name: "Your shortlist" })).toBeInTheDocument();
+    expect(container.querySelector(".home-shortlist-slot")).toBe(slot); // the same element, so it can slide
+    expect(slot).toHaveClass("home-shortlist-slot--open");
+    expect(slot).not.toHaveAttribute("inert");
+    expect(slot).toHaveClass("home-shortlist-slot--clicked");
+    expect(screen.getAllByRole("listitem")).toHaveLength(4);
+
+    rerender(ui([])); // the last one removed
+    expect(slot).toHaveAttribute("inert");
+    expect(container.querySelectorAll("li").length).toBeGreaterThan(0);
+    fireEvent.transitionEnd(slot);
+    expect(container.querySelectorAll("li")).toHaveLength(0);
   });
 
   it("shows at most 8 cards, each linking to its property page", () => {
@@ -128,19 +167,19 @@ describe("HomeShortlist", () => {
     expect(track.scrollBy.mock.calls.at(-1)[0].left).toBeLessThanOrEqual(0);
   });
 
-  it("links View all (total) to the dashboard shortlist tab", () => {
+  it("links View all (total) to the dashboard shortlist tab", async () => {
     renderWith({ heartProperties: makeProps(3), heartPagination: { total: 15 } });
-    expect(screen.getByRole("link", { name: "View all (15)" })).toHaveAttribute(
+    expect(await screen.findByRole("link", { name: "View all (15)" })).toHaveAttribute(
       "href",
       "/customer-profile?tab=shortlist"
     );
   });
 
-  it("un-hearts a property from its card", () => {
+  it("un-hearts a property from its card", async () => {
     const toggleHeart = vi.fn();
     renderWith({ heartProperties: makeProps(2), toggleHeart });
 
-    fireEvent.click(screen.getByRole("button", { name: /remove home 1 from shortlist/i }));
+    fireEvent.click(await screen.findByRole("button", { name: /remove home 1 from shortlist/i }));
     expect(toggleHeart).toHaveBeenCalledWith("p1", expect.any(HTMLElement));
   });
 });
@@ -173,10 +212,10 @@ describe("HomeShortlist recommendations", () => {
     );
   };
 
-  it("fills a 1-property shortlist with ranked picks, never the saved one", () => {
+  it("fills a 1-property shortlist with ranked picks, never the saved one", async () => {
     renderWithCache({ heartProperties: makeProps(1) });
 
-    const names = screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent);
+    const names = (await screen.findAllByRole("heading", { level: 3 })).map((h) => h.textContent);
     expect(names).toEqual(["Home 0", "Andheri Heights", "Pune Villa"]);
     expect(screen.getAllByText("Recommended")).toHaveLength(2);
   });
@@ -195,17 +234,17 @@ describe("HomeShortlist recommendations", () => {
     expect(get).not.toHaveBeenCalled();
   });
 
-  it("saves a recommendation to the shortlist from its heart", () => {
+  it("saves a recommendation to the shortlist from its heart", async () => {
     const toggleHeart = vi.fn();
     renderWithCache({ heartProperties: makeProps(1), toggleHeart });
 
-    fireEvent.click(screen.getByRole("button", { name: /save andheri heights to shortlist/i }));
+    fireEvent.click(await screen.findByRole("button", { name: /save andheri heights to shortlist/i }));
     expect(toggleHeart).toHaveBeenCalledWith("r1", expect.any(HTMLElement));
   });
 
-  it("recommends only enough to make 4 cards, and nothing once 4 are saved", () => {
+  it("recommends only enough to make 4 cards, and nothing once 4 are saved", async () => {
     const { unmount } = renderWithCache({ heartProperties: makeProps(3) });
-    expect(screen.getAllByText("Recommended")).toHaveLength(1);
+    expect(await screen.findAllByText("Recommended")).toHaveLength(1);
     unmount();
 
     renderWithCache({ heartProperties: makeProps(4) });

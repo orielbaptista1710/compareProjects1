@@ -213,6 +213,8 @@ export function AuthProvider({ children }) {
         profileError,
         logout,
         refreshUser,
+        // After a save: the profile the server returned, unless they signed out meanwhile.
+        updateProfile: (customer) => setCurrentUser((prev) => (prev?._id === customer._id ? customer : prev)),
       }}
     >
       {!loading && children}

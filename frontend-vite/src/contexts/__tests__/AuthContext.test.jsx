@@ -685,6 +685,29 @@ describe("AuthProvider", () => {
   });
 
 
+  it("takes a saved profile only while the same customer is signed in", async () => {
+    const Name = () => {
+      const { currentUser, updateProfile } = useContext(AuthContext);
+      return (
+        <button onClick={() => updateProfile({ _id: "c1", customerName: "Asha Rao" })}>
+          {currentUser?.customerName ?? "nobody"}
+        </button>
+      );
+    };
+    let report;
+    CustomerAuth.onAuthStateChanged.mockImplementation((cb) => { report = cb; return vi.fn(); });
+    API.get.mockResolvedValue({ data: { customer: { _id: "c1", customerName: "Asha" } } });
+    render(<AuthProvider><Name /></AuthProvider>);
+    await act(async () => { await report({ getIdToken: vi.fn().mockResolvedValue("t") }); });
+    expect(await screen.findByText("Asha")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button"));
+    expect(screen.getByRole("button")).toHaveTextContent("Asha Rao");
+    await act(async () => { await report(null); });
+    fireEvent.click(screen.getByRole("button")); // the save finished after they left
+    expect(screen.getByRole("button")).toHaveTextContent("nobody");
+  });
+
   it("throws the Firebase logout error when signOut fails", async () => {
     const consoleSpy = vi
       .spyOn(console, "error")

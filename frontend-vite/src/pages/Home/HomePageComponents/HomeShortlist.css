@@ -2,6 +2,41 @@
    Its outer edges match .dfp-section (Featured Projects).
    One-row carousel: 1 card per view on phones, 2 on tablets, 3 on small
    laptops, 4 on desktop. Fewer than 4 cards (saved + recommended) stretch to fill the row. */
+
+/* The first save slides the row open, and removing the last one slides it shut,
+   instead of moving the whole page in one jump. The browser keeps what is on screen in
+   place: after a heart click that is the card clicked, below the row, and not the hero
+   (but the hero while the page loads, when someone may be typing in its search).
+   shortcut: a browser without scroll anchoring pushes that card down, fix if iPhones matter */
+.home-shortlist-slot,
+.home-above-shortlist:has(~ * .home-shortlist-slot--clicked) {
+  overflow-anchor: none;
+}
+
+.home-shortlist-slot {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows var(--dur-slow) var(--ease-out), opacity var(--dur-slow) var(--ease-out);
+}
+
+.home-shortlist-slot--open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.home-shortlist-slot__clip {
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-shortlist-slot {
+    transition: none;
+  }
+}
+
 .home-shortlist {
   margin: 0 auto;
   padding: var(--space-6) var(--space-4) 0;

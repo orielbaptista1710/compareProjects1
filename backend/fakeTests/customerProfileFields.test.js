@@ -42,6 +42,56 @@ function tokenFor(uid, claims = {}) {
   return `token-for-${uid}`;
 }
 
+describe("PUT /api/customers/me", () => {
+  const save = (token, body) => request(app).put("/api/customers/me").set("Authorization", `Bearer ${token}`).send(body);
+
+  it("needs a sign-in", async () => {
+    expect((await request(app).put("/api/customers/me").send({ customerName: "New Name" })).status).toBe(401);
+  });
+
+  it("saves the name and phone, and nothing else that is sent", async () => {
+    const customer = await createCustomer({ customerName: "Old Name", customerEmail: "a@example.com" });
+    const res = await save(tokenFor(customer.firebaseUid), {
+      customerName: " <b>New</b> Name ", customerPhone: "098765 43210",
+      customerEmail: "other@example.com", emailVerified: true, isActive: false, firebaseUid: "x", agent: { status: "approved" },
+    });
+    expect(res.status).toBe(200);
+    expect(res.body.customer).toMatchObject({ customerName: "New Name", customerPhone: "+919876543210", customerEmail: "a@example.com" });
+    expect(res.body.customer).not.toHaveProperty("firebaseUid");
+    const saved = await Customer.findById(customer._id).lean();
+    expect(saved).toMatchObject({ firebaseUid: customer.firebaseUid, emailVerified: false, isActive: true, agent: { status: "none" } });
+  });
+
+  it("keeps the phone when only a name is sent", async () => {
+    const customer = await createCustomer({ customerPhone: "+919876543210" });
+    const res = await save(tokenFor(customer.firebaseUid), { customerName: "New Name" });
+    expect(res.body.customer.customerPhone).toBe("+919876543210");
+  });
+
+  it("names the field that is wrong", async () => {
+    const customer = await createCustomer();
+    const token = tokenFor(customer.firebaseUid);
+    expect((await save(token, { customerName: "A" })).body.errors).toHaveProperty("customerName");
+    expect((await save(token, { customerName: "<i></i>" })).body.errors).toHaveProperty("customerName");
+    const phone = await save(token, { customerName: "Good Name", customerPhone: "12345" });
+    expect([phone.status, Object.keys(phone.body.errors)]).toEqual([400, ["customerPhone"]]);
+    expect((await save(token, { customerName: { $ne: 1 } })).status).toBe(400);
+  });
+
+  it("doesn't change the number someone signs in with", async () => {
+    const customer = await createCustomer({ customerPhone: "+919876543210" });
+    const token = tokenFor(customer.firebaseUid, { phone_number: "+919876543210" });
+    expect((await save(token, { customerName: "New Name", customerPhone: "9000000000" })).body.errors).toHaveProperty("customerPhone");
+    expect((await save(token, { customerName: "New Name", customerPhone: "98765 43210" })).status).toBe(200);
+    expect((await Customer.findById(customer._id).lean()).customerPhone).toBe("+919876543210");
+  });
+
+  it("refuses a suspended customer", async () => {
+    const customer = await createCustomer({ isActive: false });
+    expect((await save(tokenFor(customer.firebaseUid), { customerName: "New Name" })).status).toBe(403);
+  });
+});
+
 describe("GET /api/customers/me", () => {
   it("returns createdAt and emailVerified alongside the existing fields", async () => {
     const customer = await createCustomer({ emailVerified: true });
