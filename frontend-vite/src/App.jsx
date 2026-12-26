@@ -9,8 +9,6 @@ import
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 // import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 
-import PrivacyPolicy from "./shared/Documents/Privacypolicy";
-import Terms from "./shared/Documents/Terms";
 import Disclaimer from "./shared/Documents/Disclaimer";
 
 import CompareSync from "./components/CompareSync";
@@ -18,7 +16,7 @@ import CompareSync from "./components/CompareSync";
 // For Disclaimer — add <Disclaimer /> in your App.jsx layout (outside the Router
 // Switch but inside the Router) so it shows on every page:
 
-import { Toaster } from 'react-hot-toast';
+import Toasts from './shared/Toasts/Toasts';
 
  
 import { HeadProvider  } from "react-head";
@@ -46,10 +44,16 @@ import { CityProvider } from "./contexts/CityContext";
 
 // import useCompareList from "./hooks/useCompareList";
 
-const Home = lazy(() => import('./pages/Home/Home'));
-const Properties = lazy(() => import('./pages/Properties/Properties'));
+const loadHome = () => import('./pages/Home/Home');
+const loadProperties = () => import('./pages/Properties/Properties');
+const loadPropertyPage = () => import('./pages/PropertyPage/PropertyPage');
+const Home = lazy(loadHome);
+const Properties = lazy(loadProperties);
+// File is not named "Privacypolicy": ad blockers (Brave Shields, uBlock) block that URL in `vite dev`, which white-screens the app.
+const PrivacyPolicy = lazy(() => import("./shared/Documents/DataPolicy"));
+const Terms = lazy(() => import("./shared/Documents/Terms"));
 const Compare = lazy(() => import('./pages/Compare/Compare'));
-const PropertyPage = lazy(() => import('./pages/PropertyPage/PropertyPage'));
+const PropertyPage = lazy(loadPropertyPage);
 const SupportHelp = lazy(() => import('./pages/SupportAndHelp/SupportHelp'));
 const Interiors = lazy(() => import('./pages/HomeInteriors/Interiors'));
 const UpnaLoan = lazy(() => import('./pages/UupnaLoans/UpnaLoansHome'));
@@ -63,6 +67,13 @@ const CustomerProfilePage = lazy(() => import('./pages/CustomerProfileDashboard/
 const PostProperty = lazy(() => import('./pages/PostProperty/PostProperty'));
 const Dashboard = lazy(() => import('./pages/DeveloperDashboard/Dashboard'));
 const AdminDashboard = lazy(() => import('./pages/Admin/AdminDashboard'));
+
+// AuthProvider shows nothing until the login check is done, and lazy() only starts
+// downloading a page when it is shown. Start the main landing pages right away.
+const { pathname } = window.location;
+if (pathname === "/") loadHome().catch(() => {}); // lazy() retries and reports a real failure
+else if (pathname === "/properties") loadProperties().catch(() => {});
+else if (pathname.startsWith("/property/")) loadPropertyPage().catch(() => {});
 
 // Create a query client
 const queryClient = new QueryClient({
@@ -78,29 +89,6 @@ const queryClient = new QueryClient({
 const AppContent = () => {   
   const { compareList, setCompareList, addToCompare, removeFromCompare } = useCompare();
   const location = useLocation();
-
-  const hideNavRoutes = [
-  "/properties",
-  "/login",
-  "/dashboard",
-  "/admin",
-  "/customer-signup",
-  "/customer-login",
-  "/agent-signup",
-  "/agent-login",
-  "/customer-profile",
-];
-
-//  const isPropertyPage = Boolean(
-//     matchPath("/property/:id", location.pathname)
-//   );
-
-  const showNavigationBar =
-    // !isPropertyPage &&
-    !hideNavRoutes.some((path) =>
-      location.pathname.startsWith(path)
-    );
-
 
 const hideBreadcrumbRoutes = [
   "/login",
@@ -123,9 +111,9 @@ const showBreadcrumbs = !hideBreadcrumbRoutes.some((path) =>
     <>
       <Header compareCount={compareList.length} />
       <CompareSync />
-      {showNavigationBar && <NavigationBar />}
+      {location.pathname === "/" && <NavigationBar />}
 
-      {showBreadcrumbs && <Breadcrumbs hasNavbar={showNavigationBar} />}
+      {showBreadcrumbs && <Breadcrumbs />}
 
         <Suspense fallback={
           <div>
@@ -198,28 +186,11 @@ const showBreadcrumbs = !hideBreadcrumbRoutes.some((path) =>
 
       </Suspense>
 
-      <Footer />
+      {/* Admin and customer profile are work screens: no marketing footer */}
+      {!["/admin", "/customer-profile"].some((path) => location.pathname.startsWith(path)) && <Footer />}
       <Disclaimer />
 
-      <Toaster
-        position="top-right"
-        toastOptions={{
-          duration: 4000,
-          style: {
-            fontFamily: 'inherit',
-            fontSize: '14px',
-          },
-          success: {
-            iconTheme: {
-              primary: '#2457ff',  // brand blue (MUI needs a real hex; keep in sync with --color-primary)
-              secondary: '#fff',
-            },
-          },
-          error: {
-            duration: 5000,  // errors stay longer
-          },
-        }}
-      />
+      <Toasts />
 
     </>
   );
