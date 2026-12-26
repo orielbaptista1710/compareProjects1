@@ -3,10 +3,11 @@
 .rec-slot {
   display: flex;
   flex-direction: column;
+  box-sizing: border-box;
   height: 100%;
-  border: 1.5px dashed var(--color-surface-tint-strong);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface);
+  border: 1.5px dashed var(--color-line-strong);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-tint);
   overflow: hidden;
 }
 
@@ -14,13 +15,12 @@
   min-height: 240px;
   border-style: solid;
   border-color: var(--color-ink-fill);
-  background: linear-gradient(90deg, var(--color-ink-fill) 25%, var(--color-surface-subtle) 50%, var(--color-ink-fill) 75%);
-  background-size: 200% 100%;
-  animation: rec-slot-shimmer 1.2s linear infinite;
+  background: var(--color-ink-fill);
+  animation: rec-slot-shimmer 0.75s ease-in-out infinite alternate;
 }
 
 @keyframes rec-slot-shimmer {
-  to { background-position: -200% 0; }
+  to { opacity: 0.5; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -61,6 +61,7 @@
 }
 
 .rec-slot__body {
+  flex: 1;
   display: flex;
   flex-direction: column;
   gap: 0.15rem;
@@ -99,10 +100,10 @@
   align-items: center;
   justify-content: center;
   gap: 0.3rem;
-  min-height: 36px;
-  margin-top: 0.4rem;
+  min-height: 40px;
+  margin-top: auto;
   border: 1.5px solid var(--color-primary);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-full);
   background: var(--color-surface);
   color: var(--color-primary);
   font-family: inherit;
@@ -128,9 +129,9 @@
   height: 100%;
   min-height: 240px;
   padding: 1.5rem;
-  border: 1.5px dashed var(--color-line);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface-subtle);
+  border: 1.5px dashed var(--color-line-strong);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-tint);
   font-family: inherit;
   cursor: pointer;
   transition: background var(--dur-fast) var(--ease-out);

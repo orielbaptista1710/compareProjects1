@@ -1,9 +1,9 @@
-import { X, MapPin, Camera } from "lucide-react";
+import { Crown, X, MapPin, Camera } from "lucide-react";
 import { getOptimizedPropertyImage, getPropertyLocation } from "../../../../utils/propertyHelpers";
 import { formatCurrencyShort } from "../../../../utils/formatters";
 import { getPricePerSqft } from "../../config/compareSections";
 
-const HeaderCard = ({ property, onRemove, onView }) => {
+const HeaderCard = ({ property, isBest, onRemove, onView }) => {
   const location = getPropertyLocation(property);
   const photoCount = property.galleryImages?.length ?? 0;
   const pricePerSqft = getPricePerSqft(property);
@@ -19,6 +19,11 @@ const HeaderCard = ({ property, onRemove, onView }) => {
           height="360"
           className="header-card__img"
         />
+        {isBest && (
+          <span className="header-card__best">
+            <Crown size={16} strokeWidth={2} aria-hidden="true" /> Best pick
+          </span>
+        )}
         {photoCount > 1 && (
           <span className="header-card__photos">
             <Camera size={12} strokeWidth={1.5} aria-hidden="true" /> {photoCount} Photos

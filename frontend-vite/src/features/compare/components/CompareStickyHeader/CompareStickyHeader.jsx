@@ -1,22 +1,21 @@
 import { useEffect, useRef, useState } from "react";
+import { Crown } from "lucide-react";
 import { getOptimizedPropertyImage } from "../../../../utils/propertyHelpers";
 
 // Slim, one-line copy of the property headers that appears once the big
 // header cards scroll out of view. Styles live in CompareTable.css because
 // the columns must match the table's.
-const CompareStickyHeader = ({ properties, slotCount = 0, scrollRef, headRef }) => {
+const CompareStickyHeader = ({ properties, bestId, slotCount = 0, scrollRef, headRef }) => {
   const [visible, setVisible] = useState(false);
   const trackRef = useRef(null);
 
-  // Show once the table's header row has scrolled up under the sticky bars.
+  // Show once the property cards have scrolled up under the site header; the
+  // section row, which follows them, sticks at the same moment.
   useEffect(() => {
     const head = headRef.current;
     if (!head || typeof IntersectionObserver === "undefined") return;
 
-    const styles = getComputedStyle(head);
-    const top =
-      (parseFloat(styles.getPropertyValue("--chrome-h")) || 0) +
-      (parseFloat(styles.getPropertyValue("--nav-h")) || 0);
+    const top = parseFloat(getComputedStyle(head).getPropertyValue("--chrome-h")) || 0;
 
     // The root extends far below the viewport, so the header only stops
     // "intersecting" by going above the sticky bars. Otherwise a fast jump
@@ -54,6 +53,7 @@ const CompareStickyHeader = ({ properties, slotCount = 0, scrollRef, headRef }) 
             {properties.map((p) => (
               <div key={p._id} className="ct-mini__cell">
                 <img src={getOptimizedPropertyImage(p, { width: 48, height: 48 })} alt="" width="24" height="24" />
+                {p._id === bestId && <Crown size={16} strokeWidth={2} />}
                 <span>{p.title || "Untitled"}</span>
               </div>
             ))}

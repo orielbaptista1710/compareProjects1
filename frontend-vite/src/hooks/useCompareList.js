@@ -3,6 +3,7 @@
 
 //frontend-vite/src/hooks/useCompareList.js
 import { useState, useEffect, useCallback } from "react";
+import toast from "react-hot-toast";
 
 export const MAX_COMPARE = 4;
 
@@ -31,8 +32,15 @@ export default function useCompareList() {
 
   // Add property (max MAX_COMPARE)
   const addToCompare = (property) => {
-  if (compareList.find((p) => p._id === property._id)) return "duplicate";
-  if (compareList.length >= MAX_COMPARE) return "limit";
+  // No toast when it is added: the compare bar opens and shows it.
+  if (compareList.find((p) => p._id === property._id)) {
+    toast("This property is already in your compare list.", { id: "compare" });
+    return "duplicate";
+  }
+  if (compareList.length >= MAX_COMPARE) {
+    toast.error(`You can compare up to ${MAX_COMPARE} properties. Remove one first.`, { id: "compare" });
+    return "limit";
+  }
   setCompareList((prev) => [...prev, property]);
   return "added";
 };

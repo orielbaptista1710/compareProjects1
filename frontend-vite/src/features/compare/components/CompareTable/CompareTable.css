@@ -3,106 +3,227 @@
    label column stays pinned (position: sticky). */
 
 /* Column sizes shared by the table and the sticky mini header.
-   --cols-filled / --cols-all are set inline by CompareTable; empty-slot
+   --cols-filled / --slots are set inline by CompareTable; empty-slot
    columns only exist from 768px (phones get a strip under the table). */
 .ct-wrap {
   --label-w: 11rem;
-  --col-min: 11rem;
-  --cols: var(--cols-all);
+  --col-min: 13rem;
+  --slot-w: 12rem;
+  --slot-cols: var(--slots);
+  --table-min: calc(var(--label-w) + var(--cols-filled) * var(--col-min) + var(--slot-cols) * var(--slot-w));
 }
 
 @media (max-width: 767px) {
-  .ct-wrap { --cols: var(--cols-filled); }
+  .ct-wrap { --slot-cols: 0; }
   .ct-wrap .ct-slot,
   .ct-corner__slots { display: none; }
 }
 
-/* Empty-slot columns */
-/* Data rows only, so the purple section bands still run full width */
-.ct .ct-row td.ct-slot { background: var(--color-surface-subtle); }
+/* ── Property cards: the lower part of the blue panel ────────── */
+.ct-cards {
+  overflow-x: auto;
+  scrollbar-width: none; /* the table below shows the scrollbar */
+  background: var(--stage-bg);
+}
 
-.ct .ct-corner { vertical-align: top; }
+.ct-cards::-webkit-scrollbar { display: none; }
+
+.ct-cards__row {
+  display: flex;
+  box-sizing: border-box;
+  min-width: var(--table-min);
+  padding: var(--space-3) 0 var(--space-2);
+}
+
+/* Same widths as the table columns below */
+.ct-card {
+  flex: 1 1 0;
+  display: grid;
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 0 var(--space-2);
+}
+
+.ct-card.ct-slot { flex: 0 0 var(--slot-w); }
+
+.ct-corner {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  flex: 0 0 var(--label-w);
+  box-sizing: border-box;
+  padding: 0 var(--space-4);
+  background: var(--stage-bg);
+}
 
 .ct-corner__slots {
-  margin: 0.25rem 0 0;
-  font-size: var(--text-help);
+  margin: 0;
+  font-size: var(--text-sm);
   color: var(--color-ink-muted);
 }
 
 .ct-corner__slots strong {
-  font-size: var(--text-lg);
-  color: var(--color-primary);
+  display: block;
+  font-family: var(--font-heading);
+  font-size: var(--text-3xl);
+  line-height: 1.1;
+  color: var(--color-primary-deep);
 }
 
+/* ── Table: every section is its own white card ──────────────── */
 .ct-scroll {
   overflow-x: auto;
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
   -webkit-overflow-scrolling: touch;
 }
 
 .ct {
   width: 100%;
-  min-width: calc(var(--label-w) + var(--cols) * var(--col-min));
+  min-width: var(--table-min);
   table-layout: fixed;
   border-collapse: separate;
   border-spacing: 0;
-  font-size: var(--text-sm);
+  font-size: var(--text-body);
 }
 
 .ct-col-label { width: var(--label-w); }
+.ct-col-slot { width: var(--slot-w); }
 
-.ct th,
-.ct td {
-  padding: 0.5rem 0.75rem;
+/* Takes no space; the text is for screen readers */
+.ct .ct-names td,
+.ct .ct-names th {
+  position: relative;
+  height: 0;
+  padding: 0;
+  border: none;
+}
+
+.ct-names span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Gap above each section card */
+.ct-section::before {
+  content: "";
+  display: block;
+  height: var(--space-4);
+}
+
+.ct-section th,
+.ct-section td {
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--color-line);
+  background: var(--color-surface);
   text-align: left;
   vertical-align: middle;
   overflow-wrap: anywhere;
-  border-bottom: 1px solid var(--color-ink-fill);
 }
 
-/* Pinned label column */
-.ct th[scope="row"],
-.ct-corner,
-.ct-section__head th {
+.ct-section tr > :first-child { border-left: 1px solid var(--color-line); }
+.ct-section tr > :last-child { border-right: 1px solid var(--color-line); }
+
+/* Label column stays in place while the columns scroll sideways */
+.ct-section th {
   position: sticky;
   left: 0;
   z-index: 1;
-  background: var(--color-surface);
 }
 
-.ct th[scope="row"] {
+.ct-row th {
+  font-size: var(--text-sm);
   font-weight: var(--weight-regular);
   color: var(--color-ink-muted);
 }
 
-.ct td { color: var(--color-ink); }
+/* Rows that differ stand out; identical rows stay quiet */
+.ct-row td { color: var(--color-ink-muted); }
 
-.ct .ct-head {
-  vertical-align: top;
-  padding: 0.75rem 0.5rem;
-  font-weight: var(--weight-regular);
-}
-
-/* Section header rows */
-.ct-section__head th,
-.ct-section__head td {
-  background: var(--color-primary-tint);
-  border-bottom: none;
-  padding: 0.6rem 0.75rem;
-}
-
-.ct-section__head th {
-  font-size: var(--text-sm);
+.ct-row.is-diff td {
   font-weight: var(--weight-semibold);
   color: var(--color-ink);
 }
 
-.ct-count {
+.ct-row.is-diff th {
   font-weight: var(--weight-medium);
   color: var(--color-ink);
 }
+
+.ct-row:hover th,
+.ct-row:hover td { background: var(--color-bg-page); }
+
+/* Best value in the row */
+.ct-best {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  /* Negative margins: same row height, text close to the column's edge */
+  margin: calc(-1 * var(--space-1)) 0 calc(-1 * var(--space-1)) calc(-1 * var(--space-2));
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--color-success) 14%, var(--color-surface));
+}
+
+.ct-best svg {
+  flex: none;
+  color: var(--color-success);
+}
+
+/* Section title row */
+.ct-section .ct-section__head th,
+.ct-section .ct-section__head td {
+  padding-block: var(--space-4);
+  border-top: 1px solid var(--color-line);
+  background: color-mix(in srgb, var(--color-primary) 8%, var(--color-surface));
+}
+
+.ct-section__head th {
+  font-family: var(--font-heading);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+  color: var(--color-primary-deep);
+}
+
+.ct-section__head .ct-count {
+  font-weight: var(--weight-semibold);
+  color: var(--color-ink);
+}
+
+.ct-diffs {
+  display: inline-block;
+  margin-left: var(--space-3);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  font-family: var(--font-body);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  color: var(--color-primary);
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.ct-section__head:has(.ct-count) .ct-diffs {
+  display: block;
+  width: fit-content;
+  margin: var(--space-2) 0 0;
+}
+
+/* Rounded card corners. The last visible row is the last differing one in
+   "Only differences" mode, and the title row when nothing differs. */
+.ct-section__head > :first-child { border-top-left-radius: var(--radius-lg); }
+.ct-section__head > :last-child { border-top-right-radius: var(--radius-lg); }
+
+.ct-row:last-child > :first-child,
+[data-diff-only] .ct-row:nth-last-child(1 of .is-diff) > :first-child,
+[data-diff-only] .ct-section:not(.has-diff) .ct-section__head > :first-child { border-bottom-left-radius: var(--radius-lg); }
+
+.ct-row:last-child > :last-child,
+[data-diff-only] .ct-row:nth-last-child(1 of .is-diff) > :last-child,
+[data-diff-only] .ct-section:not(.has-diff) .ct-section__head > :last-child { border-bottom-right-radius: var(--radius-lg); }
 
 .ct-yes {
   display: inline-flex;
@@ -130,16 +251,44 @@
 
 .ct-link:hover { text-decoration: underline; }
 
+/* Line the labels up with the blue panel's text above */
+@media (min-width: 768px) {
+  .ct-wrap { --label-w: 12.5rem; }
+
+  .ct-corner,
+  .ct-section tr > :first-child { padding-left: var(--space-6); }
+}
+
 /* ── Header card ────────────────────────────────────────────── */
 .header-card {
+  box-sizing: border-box;
+  height: 100%;
+  padding: var(--space-2);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
   cursor: pointer;
+}
+
+.header-card__best {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-full);
+  background: var(--color-primary);
+  color: var(--color-on-dark);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
 }
 
 .header-card__img-wrap {
   position: relative;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 16 / 10;
   overflow: hidden;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   background: var(--color-ink-fill);
 }
 
@@ -148,6 +297,8 @@
   height: 100%;
   object-fit: cover;
 }
+
+.header-card__loc svg { flex: none; }
 
 .header-card__photos {
   position: absolute;
@@ -167,21 +318,26 @@
   position: absolute;
   top: 0.4rem;
   right: 0.4rem;
-  display: inline-flex;
-  padding: 0.3rem;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
   border: none;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--color-ink) 70%, transparent);
-  color: var(--color-on-dark);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  box-shadow: var(--shadow-sm);
   cursor: pointer;
 }
 
-.header-card__remove:hover { background: var(--color-error-text); }
+.header-card__remove:hover { color: var(--color-primary); }
 
-.header-card__body { padding-top: 0.5rem; }
+.header-card__body { padding: var(--space-3) var(--space-2) var(--space-2); }
 
 .header-card__title {
   margin: 0;
+  font-family: var(--font-heading);
   font-size: var(--text-md);
   font-weight: var(--weight-semibold);
   color: var(--color-ink);
@@ -207,14 +363,20 @@
 }
 
 .header-card__price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--space-2);
   margin: 0.35rem 0 0;
+  font-family: var(--font-heading);
   font-size: var(--text-xl);
   font-weight: var(--weight-bold);
   color: var(--color-primary);
 }
 
 .header-card__ppsf {
-  margin-left: 0.35rem;
+  white-space: nowrap;
+  font-family: var(--font-body);
   font-size: var(--text-xs);
   font-weight: var(--weight-regular);
   color: var(--color-ink-muted);
@@ -245,11 +407,15 @@
 
 .ct-mini__bar {
   display: flex;
-  height: var(--mini-h);
-  border: 1px solid var(--color-line);
-  border-top: none;
+  /* Starts behind the section row, to fill in under its rounded corners */
+  height: calc(var(--mini-h) + var(--stage-radius));
+  position: relative;
+  top: calc(-1 * var(--stage-radius));
+  padding-top: var(--stage-radius);
+  box-sizing: border-box;
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
   background: var(--color-surface);
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--shadow-md);
   opacity: 0;
   visibility: hidden;
   transition: opacity var(--dur-fast) var(--ease-out), visibility var(--dur-fast) var(--ease-out);
@@ -271,29 +437,36 @@
 }
 
 .ct-mini__track {
-  display: grid;
-  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  display: flex;
   width: 100%;
-  min-width: calc(var(--cols) * var(--col-min));
+  min-width: calc(var(--table-min) - var(--label-w));
   height: 100%;
   will-change: transform;
 }
 
 .ct-mini__cell {
+  flex: 1 1 0;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   gap: 0.4rem;
   min-width: 0;
-  padding: 0 0.5rem;
-  font-size: var(--text-xs);
+  padding: 0 var(--space-4);
+  font-size: var(--text-help);
   font-weight: var(--weight-semibold);
   color: var(--color-ink);
 }
 
 .ct-mini__cell--empty {
+  flex: 0 0 var(--slot-w);
   font-weight: var(--weight-regular);
   font-style: italic;
   color: var(--color-ink-muted);
+}
+
+.ct-mini__cell svg {
+  flex: none;
+  color: var(--color-primary);
 }
 
 .ct-mini__cell img {
@@ -317,13 +490,16 @@
   .header-card__title { font-size: var(--text-body); }
   .header-card__price { font-size: var(--text-lg); }
 
-  .ct { font-size: var(--text-help); }
+  .ct { font-size: var(--text-sm); }
 
-  .header-card__ppsf {
-    display: block;
-    margin-left: 0;
-  }
+  .ct-corner { padding: 0 var(--space-2); }
 
-  .ct th,
-  .ct td { padding: 0.45rem 0.5rem; }
+  .ct-section th,
+  .ct-section td { padding: var(--space-3) var(--space-2); }
+
+  .ct-row th { font-size: var(--text-help); }
+
+  .ct-section__head th { font-size: var(--text-md); }
+
+  .header-card__best { padding-inline: var(--space-2); }
 }

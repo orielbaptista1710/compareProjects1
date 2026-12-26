@@ -4,67 +4,112 @@
    All colours, fonts and sizes come from styles/tokens.css.
    ============================================================ */
 
-/* ── Page shell ─────────────────────────────────────────────── */
+/* ── Page shell: same background as /properties, same width as the footer ── */
+html:has(.compare-page) {
+  background:
+    radial-gradient(ellipse 45% 40% at 95% 5%, color-mix(in srgb, var(--color-primary-light) 20%, transparent), transparent) fixed,
+    radial-gradient(ellipse 45% 45% at 5% 95%, color-mix(in srgb, var(--color-primary) 12%, transparent), transparent) fixed,
+    var(--color-surface-subtle);
+}
+
+html:has(.compare-page) body { background: none; }
+
+.compare-page button { font-family: inherit; }
+
 .compare-page {
   /* Heights of the fixed site chrome above us and of our own sticky bars.
-     Must match Header.css / NavigationBar.css; read by CSS and by the nav's
+     Must match Header.css; read by CSS and by the nav's
      jump-to-section offset. */
-  --chrome-h: 130px; /* header 70 + navigation bar 60 */
-  --nav-h: 0px;      /* section chip row (sidebar mode: 0) */
-  --mini-h: 32px;    /* sticky property mini header */
+  --chrome-h: var(--site-header-height);
+  --nav-h: 52px;     /* sticky section row */
+  /* Pale brand blue behind the title, the cards and the section row */
+  --stage-bg: color-mix(in srgb, var(--color-primary) 14%, var(--color-surface));
+  --stage-radius: calc(var(--radius-lg) + var(--space-3));
+  --mini-h: 36px;    /* sticky property mini header */
 
   font-family: var(--font-body);
   color: var(--color-ink);
-  max-width: 1440px;
+  box-sizing: border-box;
+  max-width: calc(1400px + 2 * var(--page-gutter));
   margin: 0 auto;
-  padding: 1rem 1rem 3.5rem;
+  padding: 0 var(--page-gutter) var(--space-7);
 }
 
-@media (max-width: 1199px) { .compare-page { --chrome-h: 70px; } }  /* nav bar hidden */
-@media (max-width: 1099px) { .compare-page { --nav-h: 48px; } }     /* chips instead of sidebar */
-@media (max-width: 480px)  { .compare-page { --chrome-h: 64px; } }  /* shorter header */
-
-.compare-page__body { margin-top: 1.5rem; }
-
-@media (min-width: 1100px) {
-  .compare-page__body {
-    display: grid;
-    grid-template-columns: 180px minmax(0, 1fr);
-    gap: 1.25rem;
-    align-items: start;
-  }
-}
+@media (max-width: 480px) { .compare-page { --chrome-h: 64px; } }  /* shorter header */
 
 .compare-page__main { min-width: 0; }
+
+/* ── Blue panel: title, key numbers, our pick. With properties it runs on
+   into the property cards and the section row below. ── */
+.compare-stage {
+  position: relative;
+  isolation: isolate; /* the skyline (z-index -1) stays inside */
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  overflow: hidden;
+  margin-bottom: var(--space-4);
+  padding: var(--space-5) var(--space-6);
+  border-radius: var(--stage-radius);
+  background: var(--stage-bg);
+  color: var(--color-ink);
+}
+
+.compare-stage--joined {
+  margin-bottom: 0;
+  padding-bottom: var(--space-3);
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+/* Fades out on the left, behind the title */
+.compare-stage .hero-skyline {
+  height: 100%;
+  opacity: 0.6;
+  mask-image: linear-gradient(to right, transparent 25%, var(--color-ink) 65%);
+}
 
 .compare-topbar {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  margin-bottom: 1rem;
+  flex-wrap: wrap;
+  gap: var(--space-4);
 }
 
 .compare-topbar__back {
-  display: inline-flex;
-  padding: 0.4rem;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--control-height);
+  height: var(--control-height);
+  padding: 0;
   border: none;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--color-ink);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-primary-deep);
   cursor: pointer;
+  transition: background var(--dur-fast) var(--ease-out);
 }
 
-.compare-topbar__back:hover { background: var(--color-ink-fill); }
+.compare-topbar__back:hover { background: var(--color-surface-tint-strong); }
+
+.compare-topbar__text {
+  flex: 1;
+  min-width: 0;
+}
 
 .compare-topbar__title {
   margin: 0;
   font-family: var(--font-heading);
-  font-size: var(--text-xl);
-  font-weight: var(--weight-semibold);
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-display);
+  line-height: 1.2;
+  color: var(--color-primary-deep);
 }
 
 .compare-topbar__sub {
-  margin: 0.15rem 0 0;
+  margin: var(--space-1) 0 0;
   font-size: var(--text-sm);
   color: var(--color-ink-muted);
 }
@@ -89,8 +134,8 @@
   .compare-recs__list {
     display: flex;
     gap: 0.6rem;
-    margin: 0 -1rem;
-    padding: 0 1rem 0.25rem;
+    margin: 0 calc(-1 * var(--page-gutter));
+    padding: 0 var(--page-gutter) var(--space-1);
     overflow-x: auto;
     scroll-snap-type: x mandatory;
     scrollbar-width: none;
@@ -111,59 +156,57 @@
   }
 }
 
-/* ── Actions ────────────────────────────────────────────────── */
+/* ── Banner buttons ─────────────────────────────────────────── */
 .compare-actions {
   display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 0.75rem;
-  padding-top: 1.25rem;
+  gap: var(--space-2);
 }
 
-.compare-btn {
+.compare-page .compare-btn {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  padding: 0.55rem 1.1rem;
-  border-radius: var(--radius-sm);
+  justify-content: center;
+  gap: var(--space-2);
+  height: var(--control-height);
+  padding: 0 var(--space-5);
+  border: 1px solid transparent;
+  border-radius: var(--radius-full);
   font-family: var(--font-heading);
   font-size: var(--text-sm);
   font-weight: var(--weight-semibold);
+  white-space: nowrap;
   cursor: pointer;
-  transition: all var(--dur-fast) var(--ease-out);
-  border: 1.5px solid transparent;
+  transition: background var(--dur-fast) var(--ease-out);
 }
 
-.compare-btn--ghost {
-  background: transparent;
-  border-color: var(--color-line);
-  color: var(--color-ink-muted);
+.compare-page .compare-btn--ghost {
+  background: var(--color-surface);
+  border-color: var(--color-primary);
+  color: var(--color-primary);
 }
 
-.compare-btn--ghost:hover {
-  border-color: var(--color-error-text);
-  color: var(--color-error-text);
-  background: var(--color-error-bg);
-}
+.compare-page .compare-btn--ghost:hover { background: var(--color-surface-tint-strong); }
 
 .compare-btn--primary {
   background: var(--color-primary);
   color: var(--color-on-dark);
-  border-color: var(--color-primary);
 }
 
-.compare-btn--primary:hover:not(:disabled) {
-  background: var(--color-primary-dark);
-  border-color: var(--color-primary-dark);
-}
+.compare-btn--primary:hover:not(:disabled) { background: var(--color-primary-dark); }
 
 .compare-btn:disabled {
-  opacity: 0.5;
+  opacity: 0.6;
   cursor: not-allowed;
 }
 
-@media (max-width: 600px) {
-  .compare-topbar__title { font-size: var(--text-lg); }
-  .compare-actions { justify-content: stretch; }
-  .compare-actions .compare-btn { flex: 1; justify-content: center; }
+.compare-topbar button:focus-visible {
+  outline: 2px solid var(--color-primary-deep);
+  outline-offset: 2px;
+}
+
+@media (max-width: 767px) {
+  .compare-stage { gap: var(--space-4); padding: var(--space-4); }
+  .compare-topbar__title { font-size: var(--text-xl); }
+  .compare-actions { flex: 1 0 100%; }
+  .compare-page .compare-btn { flex: 1; padding: 0 var(--space-3); }
 }

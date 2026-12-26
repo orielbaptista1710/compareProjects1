@@ -22,7 +22,10 @@ describe("CompareTable", () => {
     renderTable([skyline, greenValley]);
 
     const cells = within(rowFor("Possession")).getAllByRole("cell");
-    expect(cells.map((c) => c.textContent)).toEqual(["Ready to Move", "Under Construction"]);
+    expect(cells.map((c) => c.textContent.trim())).toEqual(["Ready to Move", "Under Construction"]);
+    // Only the better value carries the crown
+    expect(within(cells[0]).getByRole("img", { name: "Best" })).toBeInTheDocument();
+    expect(within(cells[1]).queryByRole("img")).not.toBeInTheDocument();
     expect(screen.getAllByRole("columnheader")).toHaveLength(2);
   });
 
@@ -78,6 +81,29 @@ describe("CompareTable", () => {
     expect(mini).toHaveAttribute("aria-hidden", "true");
     expect(within(mini).getByText("Skyline Heights")).toBeInTheDocument();
     expect(within(mini).getByText("Green Valley")).toBeInTheDocument();
+  });
+
+  it("marks only the recommended property, and none when there is one property", () => {
+    const { unmount } = renderTable([skyline, greenValley]);
+    expect(screen.getAllByText("Best pick")).toHaveLength(1);
+    unmount();
+
+    renderTable([skyline]);
+    expect(screen.queryByText("Best pick")).not.toBeInTheDocument();
+  });
+
+  it("scrolls the cards and the table sideways together", () => {
+    const { container } = renderTable([skyline, greenValley]);
+    const cards = container.querySelector(".ct-cards");
+    const table = container.querySelector(".ct-scroll");
+
+    table.scrollLeft = 80;
+    fireEvent.scroll(table);
+    expect(cards.scrollLeft).toBe(80);
+
+    cards.scrollLeft = 20;
+    fireEvent.scroll(cards);
+    expect(table.scrollLeft).toBe(20);
   });
 
   it("removes a property without opening it", () => {
