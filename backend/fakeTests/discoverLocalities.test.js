@@ -318,4 +318,23 @@ describe("GET /api/discover/localities (footer popular searches)", () => {
 
     expect(logSpy).not.toHaveBeenCalled();
   });
+
+  it("keeps only the asked city's links, and falls back to all of India for a city without listings", async () => {
+    const developer = await createUser();
+    await approved(developer, { city: "Mumbai", locality: "Powai" });
+    await approved(developer, { city: "Hyderabad", locality: "Kokapet" });
+    await approved(developer, { city: "North Goa", locality: "Calangute" });
+    const ask = async (city) => (await request(app).get("/api/discover/localities").query({ city })).body;
+
+    const mumbai = await ask("mumbai");
+    expect(mumbai.city).toBe("mumbai");
+    expect(allLabels(mumbai.data)).toEqual(expect.arrayContaining(["Villas in Mumbai", "Villas in Powai"]));
+    expect(allLabels(mumbai.data).some((l) => /Kokapet|Hyderabad|Goa/.test(l))).toBe(false);
+    expect(allLabels((await ask("Goa")).data)).toContain("Villas in Calangute");
+
+    const none = await ask("Atlantis");
+    expect(none.city).toBeNull();
+    expect(allLabels(none.data)).toEqual(expect.arrayContaining(["Villas in Powai", "Villas in Kokapet"]));
+    expect(allLabels((await ask(["Mumbai", "Pune"])).data)).toContain("Villas in Kokapet"); // repeated param: ignored
+  });
 });
