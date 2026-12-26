@@ -1,5 +1,5 @@
 // frontend-vite/src/pages/Admin/AdminDashboard.jsx
-// Admin shell: banner with the signed-in admin + Listings / Agents / Notifications tabs. The active tab is in
+// Admin shell: banner with the signed-in admin + Listings / Agents / Developers / Notifications tabs. The active tab is in
 // the URL (?tab=agents) so a refresh or shared link opens the same tab.
 import { lazy, Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
@@ -17,10 +17,11 @@ import "./AdminDashboard.css";
 
 // Only loaded when an admin opens the tab.
 const AgentApplications = lazy(() => import("../../features/admin/agents/AgentApplications"));
+const DeveloperAccounts = lazy(() => import("../../features/admin/developers/DeveloperAccounts"));
 const AdminNotifications = lazy(() => import("../../features/admin/notifications/AdminNotifications"));
 
 const TAB_SLIDE_MS = 320; // Material UI moves the tab highlight in 300ms
-const TABS = { LISTINGS: "listings", AGENTS: "agents", NOTIFICATIONS: "notifications" };
+const TABS = { LISTINGS: "listings", AGENTS: "agents", DEVELOPERS: "developers", NOTIFICATIONS: "notifications" };
 
 export default function AdminDashboard() {
   const queryClient = useQueryClient();
@@ -110,6 +111,7 @@ export default function AdminDashboard() {
             }
           />
           <Tab value={TABS.AGENTS} label="Agents" />
+          <Tab value={TABS.DEVELOPERS} label="Developers" />
           <Tab value={TABS.NOTIFICATIONS} label="Notifications" />
         </Tabs>
 
@@ -117,7 +119,7 @@ export default function AdminDashboard() {
           <AdminListings />
         ) : (
           <Suspense fallback={loading}>
-            {tab === TABS.AGENTS ? <AgentApplications /> : <AdminNotifications />}
+            {tab === TABS.AGENTS ? <AgentApplications /> : tab === TABS.DEVELOPERS ? <DeveloperAccounts /> : <AdminNotifications />}
           </Suspense>
         )}
       </main>

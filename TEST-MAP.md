@@ -80,6 +80,10 @@ Auth column: `none` = no auth middleware. Mount points are in `backend/server.js
 | PUT | /api/admin/bulk-reject | routes/adminRoutes.js:33 | protect + isAdmin | admin | body | Property | yes |
 | GET | /api/admin/agents | routes/adminRoutes.js:36 | protect + isAdmin | admin | query | Customer | no |
 | PUT | /api/admin/agents/:id/:action | routes/adminRoutes.js:37 | protect + isAdmin | admin | params, body (rejectionReason) | Customer (findOneAndUpdate, agentAdminService.js:68) | yes |
+| GET | /api/admin/developers | routes/adminRoutes.js:45 | protect + isAdmin | admin | query (status, search, page, limit) | User | no |
+| POST | /api/admin/developers | routes/adminRoutes.js:46 | protect + isAdmin | admin | body (displayName, username, companyName, email, phone) | User; the password is only in this answer | yes |
+| POST | /api/admin/developers/:id/password | routes/adminRoutes.js:47 | protect + isAdmin | admin | params | User (signs them out everywhere) | yes |
+| PUT | /api/admin/developers/:id/active | routes/adminRoutes.js:48 | protect + isAdmin | admin | params, body (active) | User, Property (hides or restores their live listings) | yes |
 | GET | /api/admin/broadcasts | routes/adminRoutes.js | protect + isAdmin | admin | query (page) | Broadcast, User (populate) | no |
 | GET | /api/admin/broadcasts/audience | routes/adminRoutes.js | protect + isAdmin | admin | query (city, at) | Device (counts, cities), Broadcast (same day) | no |
 | POST | /api/admin/broadcasts | routes/adminRoutes.js | protect + isAdmin | admin | body (title, body, link, audience, city, sendAt, showPhoto, requestId) | Broadcast, Device, Property (photo); sends push now or at sendAt | yes |
@@ -118,7 +122,7 @@ Routes: `frontend-vite/src/App.jsx`. Guards: `ProtectedRoute` (developer/admin) 
 | `/customer-login`, `/agent-login` | App.jsx:170,173; pages/Auth/CustomerAuth/CustomerLoginPage.jsx:71 | POST /api/customers/firebase-login | via AuthContext |
 | `/post-property` | App.jsx:176 (lazy, :63); features/listings/media/uploadMedia.js:12 | POST /api/properties/media/sign or /api/customers/listings/media/sign (by role); create via useMyListings.js:17,27 | no route guard (MISSING: confirm whether PostProperty itself checks login) |
 | `/dashboard` (developer) | App.jsx:179 `ProtectedRoute roles=DEVELOPER_ROLES`; pages/DeveloperDashboard/Dashboard.jsx:32,49; components/ProtectedRoute.jsx:17 | GET /api/auth/me, POST /api/auth/logout; /api/properties/my-properties, add, update/:id, delete/:id (useMyListings.js:16–19) | **yes** (ProtectedRoute, local fetch of /api/auth/me) |
-| `/admin` | App.jsx:184 `ProtectedRoute roles=[ADMIN]`; pages/Admin/AdminDashboard.jsx:28,42; features/admin/listings/AdminListings.jsx:42,52,57,62,67,251,261,375; features/admin/hooks/useAdminStatusCounts.js:18; features/admin/agents/AgentApplications.jsx:59,66 | /api/auth/me, /api/auth/logout, /api/admin/* | **yes** (ProtectedRoute) |
+| `/admin` | App.jsx:184 `ProtectedRoute roles=[ADMIN]`; pages/Admin/AdminDashboard.jsx:28,42; features/admin/listings/AdminListings.jsx:42,52,57,62,67,251,261,375; features/admin/hooks/useAdminStatusCounts.js:18; features/admin/agents/AgentApplications.jsx:59,66; features/admin/developers/DeveloperAccounts.jsx | /api/auth/me, /api/auth/logout, /api/admin/* | **yes** (ProtectedRoute) |
 | `/customer-profile` | App.jsx:189 `ProtectedCustomerRoute`; components/ProtectedCustomerRoute.jsx:9 | GET /api/customers/me (AuthContext.jsx:69,171); GET /api/customerActivity/my-activity, POST toggle-heart, PUT compare (CustomerActivityContext.jsx:56,88,119,136); GET /api/customers/enquiries (useMyEnquiries.js:15); customer listings (useMyListings.js:26–29) | **yes** (AuthContext: `currentUser`, `loading`, `syncingProfile`) |
 | `*` ErrorPage | App.jsx:196 | none | no |
 

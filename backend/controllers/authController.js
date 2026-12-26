@@ -9,6 +9,8 @@ import jwt from 'jsonwebtoken';
 import asyncHandler from 'express-async-handler';
 import { randomUUID } from 'crypto';
 import { loginSchema } from '../validators/requestValidators.js';
+import { recordSourceOf } from '../utils/recordSource.js';
+import { RECORD_SOURCE } from '../constants/roles.js';
 
 // Must be identical between the cookie set on login and the cookie cleared on
 // logout — a mismatch (e.g. SameSite=None without Secure) makes the browser
@@ -68,18 +70,25 @@ export const login = asyncHandler(async (req, res) => {
     { expiresIn: '2h' }
   );
 
-  // Send JWT as HTTP-only cookie
-  res.cookie('token', token, {
-    ...AUTH_COOKIE_OPTIONS,
-    maxAge: 2 * 60 * 60 * 1000
-  });
-
   const userData = {
     _id: user._id,
     displayName: user.displayName,
     username: user.username,
     role: user.role
   };
+
+  // The mobile app has no cookies: it keeps the token in the phone's secure
+  // storage and sends it as a Bearer header, which protect.js accepts too.
+  if (recordSourceOf(req) === RECORD_SOURCE.MOBILE) {
+    res.set('Cache-Control', 'no-store');
+    return res.json({ user: userData, token });
+  }
+
+  // Send JWT as HTTP-only cookie
+  res.cookie('token', token, {
+    ...AUTH_COOKIE_OPTIONS,
+    maxAge: 2 * 60 * 60 * 1000
+  });
 
   res.json({ user: userData });
 })

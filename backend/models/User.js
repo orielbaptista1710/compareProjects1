@@ -37,6 +37,8 @@ const userSchema = new mongoose.Schema({
 
       // Never returned by queries unless asked for with .select('+password') (AUTH-13).
       password: { type: String, required: true, select: false },
+      // Set below when a password is replaced: protect.js refuses sign-ins from before it.
+      passwordChangedAt: { type: Date },
 
   // --- Role & Permissions ---
     // role is source of truth here for your app logic
@@ -86,6 +88,7 @@ const userSchema = new mongoose.Schema({
 userSchema.pre('save', async function () {
   if (!this.isModified('password')) return;
   this.password = await bcrypt.hash(this.password, 12);
+  if (!this.isNew) this.passwordChangedAt = new Date();
 });
 
 userSchema.index({ role: 1 });

@@ -10,7 +10,7 @@ User types:
 
 - **Customers** (homebuyers and owners): sign in with Firebase; browse, shortlist and compare properties, and post their own property (owner listings).
 - **Agents**: sign up separately at `/agent-signup` (same Firebase login); can post listings once an admin approves them.
-- **Developers / Admins**: sign in with our own JWT system (no public signup, accounts are created with `npm run create-user`). Developers manage project listings; admins approve listings and agents.
+- **Developers / Admins**: sign in with our own JWT system (no public signup, developer accounts are created in the admin dashboard under **Developers**, admin accounts with `npm run create-user`). Developers manage project listings; admins approve listings and agents.
 
 **Startup checks:** the backend refuses to start when its configuration is unsafe: missing `MONGO_URI` / `DATABASE_URL` / `JWT_SECRET`, `JWT_SECRET` shorter than 32 chars, `NODE_ENV` not `production` on Render, or (in production) a missing `FIREBASE_SERVICE_ACCOUNT` or a non-https `REACT_APP_FRONTEND_URL`.
 

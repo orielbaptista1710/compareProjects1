@@ -24,7 +24,7 @@ dotenv.config({ path: path.join(__dirname, '../.env') });
 
 import User from '../models/User.js';
 import { USER_ROLES } from '../constants/roles.js';
-import { generatePassword, checkPassword } from './lib/passwords.js';
+import { generatePassword, checkPassword } from '../utils/passwords.js';
 
 const ROLE_VALUES = {
   developer: USER_ROLES.DEVELOPER,

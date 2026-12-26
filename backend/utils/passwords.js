@@ -1,6 +1,7 @@
-// backend/scripts/lib/passwords.js
+// backend/utils/passwords.js
 //
-// Shared password rules for the account scripts (createUser, resetPassword).
+// Shared password rules for developer and admin accounts: the admin's
+// Developers tab and the account scripts (createUser, resetPassword).
 
 import { randomBytes } from 'crypto';
 

@@ -7,6 +7,7 @@ import isAdmin from '../middleware/isAdmin.js';
 import { adminActionLimiter } from '../middleware/rateLimiters.js';
 import * as adminController from '../controllers/adminController.js';
 import * as agentAdminController from '../controllers/agentAdminController.js';
+import * as developerAdminController from '../controllers/developerAdminController.js';
 import * as broadcastController from '../controllers/broadcastController.js';
 
 router.use(adminActionLimiter);
@@ -39,6 +40,12 @@ router.put('/bulk-reject', protect, isAdmin, adminController.bulkRejectPropertie
 // Agent applications: list by status, then approve / reject / suspend
 router.get('/agents', protect, isAdmin, agentAdminController.getAgents);
 router.put('/agents/:id/:action', protect, isAdmin, agentAdminController.reviewAgent);
+
+// Developer accounts: list, create, new password, deactivate / reactivate
+router.get('/developers', protect, isAdmin, developerAdminController.getDevelopers);
+router.post('/developers', protect, isAdmin, developerAdminController.addDeveloper);
+router.post('/developers/:id/password', protect, isAdmin, developerAdminController.resetPassword);
+router.put('/developers/:id/active', protect, isAdmin, developerAdminController.setActive);
 
 // Messages to everyone, and the audit list of personal ones
 router.get('/broadcasts', protect, isAdmin, broadcastController.getBroadcasts);

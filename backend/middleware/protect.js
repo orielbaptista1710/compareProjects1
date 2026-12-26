@@ -40,6 +40,12 @@ const protect = asyncHandler(async (req, res, next) => {
     throw new Error('Not authorised — user account no longer exists.');
   }
 
+  // iat is in whole seconds, so a login right after the change still counts.
+  if (user.passwordChangedAt && decoded.iat < Math.floor(user.passwordChangedAt.getTime() / 1000)) {
+    res.status(401);
+    throw new Error('Not authorised — the password was changed.');
+  }
+
   if (!user.isActive) {
     res.status(403);
     throw new Error('Account has been deactivated. Contact support.');
