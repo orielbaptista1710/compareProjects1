@@ -5,6 +5,7 @@
 // property page), not the backend (covered by the backend fakeTests).
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import { skipFirstVisitPopups } from "./popups.js";
 
 const CARD = {
   _id: "64b000000000000000000001",
@@ -24,6 +25,7 @@ const CARD = {
 };
 
 async function mockApi(page) {
+  await skipFirstVisitPopups(page);
   const listRequests = [];
   await page.route(/\/api\/properties\/filters/, (route) =>
     route.fulfill({ json: { cities: ["Pune"], propertyTypeOptions: ["Apartment"], amenitiesOptions: [] } })
