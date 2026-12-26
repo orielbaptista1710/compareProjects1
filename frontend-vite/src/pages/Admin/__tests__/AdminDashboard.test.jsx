@@ -267,6 +267,14 @@ describe("AdminDashboard - tabs", () => {
     expect(API.get).not.toHaveBeenCalledWith("/api/admin/properties", expect.anything());
   });
 
+  it("opens the Developers tab from ?tab=developers", async () => {
+    setupApiMocks();
+    renderDashboard({ initialEntries: ["/admin?tab=developers"] });
+
+    expect(await screen.findByRole("tab", { name: "Developers", selected: true })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Add developer" })).toBeInTheDocument();
+  });
+
   it("switches from Listings to Agents", async () => {
     setupApiMocks();
     renderDashboard();

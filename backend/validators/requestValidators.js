@@ -5,6 +5,7 @@ import mongoose from 'mongoose';
 import { z } from 'zod';
 import { readReason } from '../utils/readReason.js';
 import { readVersion } from '../utils/contentVersion.js';
+import { toPlainText } from '../utils/sanitizeInput.js';
 
 const isId = (value) => mongoose.Types.ObjectId.isValid(value);
 
@@ -42,6 +43,18 @@ export const deviceSchema = z.discriminatedUnion('platform', [
 const version = z.unknown().optional().transform(readVersion);
 export const versionSchema = z.object({ version: version.refine((value) => value !== null) });
 export const verifiedSchema = z.object({ verified: z.boolean() });
+
+// ── Developer accounts, created by an admin ──
+const optionalText = (schema) => z.union([z.literal('').transform(() => undefined), schema]).optional();
+export const newDeveloperSchema = z.object({
+  displayName: z.string().transform(toPlainText).pipe(z.string().min(2, 'Enter a name of 2 to 100 characters').max(100, 'Enter a name of 2 to 100 characters')),
+  username: z.string().trim().toLowerCase().regex(/^[a-z0-9._-]{3,50}$/, 'Use 3 to 50 letters, numbers, dots, dashes or underscores'),
+  companyName: optionalText(z.string().transform(toPlainText).pipe(z.string().max(200, 'Company name is too long'))),
+  email: optionalText(z.string().trim().toLowerCase().max(254).pipe(z.email('Enter a valid email address'))),
+  phone: optionalText(z.string().trim().regex(/^[6-9]\d{9}$/, 'Enter a 10-digit mobile number').transform((digits) => `+91${digits}`)),
+});
+export const activeSchema = z.object({ active: z.boolean() });
+
 export const reasonSchema = z.object({ rejectionReason: z.unknown().optional().transform(readReason) });
 // Bulk: { [id]: version }. Anything malformed is dropped, so that listing is
 // skipped as "changed" rather than decided blind.

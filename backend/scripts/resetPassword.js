@@ -24,7 +24,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 dotenv.config({ path: path.join(__dirname, '../.env') });
 
 import User from '../models/User.js';
-import { generatePassword, checkPassword } from './lib/passwords.js';
+import { generatePassword, checkPassword } from '../utils/passwords.js';
 
 const fail = (msg) => {
   console.error(`❌ ${msg}`);

@@ -67,6 +67,15 @@ export const developerLoginSchema = z.object({
   password: z.string().min(1, bothLogin),
 });
 
+// Admin's Developers tab. The backend has the same rules (requestValidators.js).
+export const newDeveloperSchema = z.object({
+  displayName: z.string().trim().min(2, "Enter a name of 2 to 100 characters").max(100, "Enter a name of 2 to 100 characters"),
+  username: z.string().trim().toLowerCase().regex(/^[a-z0-9._-]{3,50}$/, "Use 3 to 50 letters, numbers, dots, dashes or underscores"),
+  companyName: z.string().trim().max(200, "Company name is too long"),
+  email: z.string().trim().refine((value) => !value || isValidEmail(value), "Enter a valid email address"),
+  phone: z.string().trim().regex(/^([6-9]\d{9})?$/, "Enter a 10-digit mobile number"),
+});
+
 const nameAndPhone = "Please enter your username and phone number.";
 export const passwordResetSchema = z.object({
   username: z.string().trim().min(1, nameAndPhone).max(50, "Username is too long"),
