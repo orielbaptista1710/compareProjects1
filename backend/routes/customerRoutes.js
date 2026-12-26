@@ -7,7 +7,7 @@ import Customer from '../models/Customer.js';
 import prisma from '../config/prisma.js';
 import protectCustomer from '../middleware/protectCustomer.js';
 import customerAdminFire from '../config/firebaseAdmin.js';
-import { customerAuthLimiter, customerActionLimiter, deviceLimiter, notificationLimiter } from '../middleware/rateLimiters.js';
+import { customerAuthLimiter, customerActionLimiter, deviceLimiter, leadLimiter, leadPhoneLimiter, notificationLimiter } from '../middleware/rateLimiters.js';
 import logger from '../utils/logger.js';
 import { safeErrorMeta } from '../utils/safeError.js';
 import { agentApplicationSchema } from '../validators/agentApplicationValidator.js';
@@ -16,6 +16,8 @@ import { AGENT_STATUS, LISTED_BY, OWNER_MODEL } from '../constants/roles.js';
 import { CONSENT_VERSION_BUYER } from '../services/leadIngestService.js';
 import notificationRoutes from './notificationRoutes.js';
 import { registerDevice } from '../controllers/deviceController.js';
+import { createAppCustomerLead } from '../controllers/leadController.js';
+import requireFirebaseUser from '../middleware/requireFirebaseUser.js';
 
 // Any Firebase token problem (expired, revoked, malformed, wrong project) is the
 // client's to fix by signing in again — a 401, not a 500. Mongo errors also have
@@ -283,6 +285,11 @@ router.get('/enquiries', customerActionLimiter, protectCustomer, async (req, res
     next(err);
   }
 });
+
+// ─── SEND AN ENQUIRY (mobile app) ────────────────────────────
+// Same lead as POST /api/leads/customer. A phone app can't show the Turnstile
+// check, so a Firebase sign-in takes its place; the lead limits still apply.
+router.post('/leads', leadLimiter, requireFirebaseUser, leadPhoneLimiter, createAppCustomerLead);
 
 // ─── NOTIFICATIONS (protected) ───────────────────────────────
 const recipientOf = (req) => ({

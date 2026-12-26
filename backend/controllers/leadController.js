@@ -13,7 +13,8 @@ const clientMeta = (req) => ({
 });
 
 //    CUSTOMER LEAD CONTROLLER
-export const createCustomerLead = async (req, res, next) => {
+// channel: 'web' for the website's forms, 'app' for the mobile app.
+const customerLeadFrom = (channel) => async (req, res, next) => {
   try {
     const parsed = customerLeadValidator.safeParse(req.body);
 
@@ -41,7 +42,7 @@ export const createCustomerLead = async (req, res, next) => {
     } = cleanData;
 
     const result = await ingestEnquiry({
-      channel: "web",
+      channel,
       source,
       category: "buyer",
       person: { name: customerName, phone: customerPhone, email: customerEmail },
@@ -66,6 +67,9 @@ export const createCustomerLead = async (req, res, next) => {
     next(error);
   }
 };
+
+export const createCustomerLead = customerLeadFrom("web");
+export const createAppCustomerLead = customerLeadFrom("app");
 
 
 //    DEVELOPER LEAD CONTROLLER
