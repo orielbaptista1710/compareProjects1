@@ -22,6 +22,9 @@ vi.mock("../config/prisma.js", () => ({ default: prismaMock }));
 const propertyMock = vi.hoisted(() => ({ findOne: vi.fn() }));
 vi.mock("../models/Property.js", () => ({ default: propertyMock }));
 
+const notifyNewEnquiry = vi.hoisted(() => vi.fn());
+vi.mock("../services/notificationService.js", () => ({ notifyNewEnquiry }));
+
 // The Cloudflare bot check has its own tests (turnstile.test.js).
 vi.mock("../middleware/verifyTurnstile.js", () => ({ default: (req, res, next) => next() }));
 
@@ -79,6 +82,36 @@ beforeEach(() => {
   prismaMock.lead.update.mockReset().mockResolvedValue(LEAD_ROW);
   prismaMock.zoneArea.findUnique.mockReset().mockResolvedValue(null);
   mongoReturns(PROPERTY);
+  notifyNewEnquiry.mockReset();
+});
+
+describe("new-enquiry notification", () => {
+  it("goes to the owner stored on the listing, not in the response", async () => {
+    mongoReturns({ ...PROPERTY, ownerModel: "Customer" });
+    const res = await request(app).post("/api/leads/customer").send({ ...CUSTOMER, ownerId: "attacker" });
+
+    expect(res.body).toEqual({ success: true, id: STORED_ROW.id });
+    expect(notifyNewEnquiry).toHaveBeenCalledExactlyOnceWith({
+      ownerId: PROPERTY.userId,
+      ownerModel: "Customer",
+      title: PROPERTY.title,
+      propertyId: CUSTOMER.propertyId,
+    });
+  });
+
+  it("treats a listing without ownerModel as a developer's", async () => {
+    await request(app).post("/api/leads/customer").send(CUSTOMER);
+    expect(notifyNewEnquiry.mock.calls[0][0].ownerModel).toBe("User");
+  });
+
+  it("isn't sent for a duplicate, or when the listing isn't live", async () => {
+    prismaMock.enquiry.findFirst.mockResolvedValueOnce({ id: "earlier" });
+    await request(app).post("/api/leads/customer").send(CUSTOMER);
+    mongoReturns(null);
+    await request(app).post("/api/leads/customer").send(CUSTOMER);
+
+    expect(notifyNewEnquiry).not.toHaveBeenCalled();
+  });
 });
 
 describe("customer lead consent (SEC-07)", () => {

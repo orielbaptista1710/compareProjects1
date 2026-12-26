@@ -9,7 +9,7 @@ import Property from "../models/Property.js";
 import logger from "../utils/logger.js";
 import { safeErrorMeta } from "../utils/safeError.js";
 import { isValidObjectId } from "mongoose";
-import { LISTED_BY, LISTING_STATUS } from "../constants/roles.js";
+import { LISTED_BY, LISTING_STATUS, OWNER_MODEL } from "../constants/roles.js";
 
 const ONE_DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -27,7 +27,7 @@ async function snapshotProperty(propertyId) {
     // Only live listings: an enquiry naming a pending, rejected or suspended
     // listing's id is stored without a lister, so it never reaches that poster.
     const p = await Property.findOne({ _id: propertyId, status: LISTING_STATUS.APPROVED })
-      .select("title city locality pincode listedBy userId")
+      .select("title city locality pincode listedBy userId ownerModel")
       .lean();
     if (!p) return {};
     return {
@@ -35,6 +35,8 @@ async function snapshotProperty(propertyId) {
       // Listings saved before listedBy existed are developer listings.
       listerType: p.listedBy || LISTED_BY.DEVELOPER,
       listerId: p.userId ? String(p.userId) : null,
+      // Listings saved before ownerModel existed are developer listings.
+      ownerModel: p.ownerModel ?? OWNER_MODEL.USER,
       city: p.city,
       locality: p.locality,
       pincode: p.pincode,
@@ -45,8 +47,9 @@ async function snapshotProperty(propertyId) {
   }
 }
 
-// person.phone is the validated 10-digit mobile. Returns { status: "created", id }
-// or { status: "duplicate" }.
+// person.phone is the validated 10-digit mobile. Returns { status: "created", id, listing }
+// or { status: "duplicate" }. listing = { ownerId, ownerModel, title, propertyId } of the live
+// listing the enquiry is about, or null.
 export async function ingestEnquiry({
   channel,
   source,
@@ -137,5 +140,8 @@ export async function ingestEnquiry({
     if (err?.code !== "P2002") throw err;
     enquiry = await save();
   }
-  return { status: "created", id: enquiry.id };
+  const listing = snap.listerId
+    ? { ownerId: snap.listerId, ownerModel: snap.ownerModel, title: snap.propertyTitle, propertyId }
+    : null;
+  return { status: "created", id: enquiry.id, listing };
 }

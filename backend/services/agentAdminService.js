@@ -8,6 +8,7 @@ import Property from '../models/Property.js';
 import { AGENT_STATUS, OWNER_MODEL } from '../constants/roles.js';
 import logger from '../utils/logger.js';
 import { invalidatePropertyCaches } from '../utils/propertyCache.js';
+import { notifyAgentReviewed } from './notificationService.js';
 
 const AGENT_LIST_FIELDS =
   'customerName customerEmail customerPhone emailVerified isActive agent createdAt';
@@ -103,5 +104,6 @@ export const reviewAgent = async (customerId, action, adminId, reason) => {
     customerId: String(customerId),
     listingsChanged,
   });
+  await notifyAgentReviewed(customer._id, action, adminId);
   return { customer };
 };

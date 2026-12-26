@@ -7,13 +7,15 @@ import Customer from '../models/Customer.js';
 import prisma from '../config/prisma.js';
 import protectCustomer from '../middleware/protectCustomer.js';
 import customerAdminFire from '../config/firebaseAdmin.js';
-import { customerAuthLimiter, customerActionLimiter } from '../middleware/rateLimiters.js';
+import { customerAuthLimiter, customerActionLimiter, deviceLimiter, notificationLimiter } from '../middleware/rateLimiters.js';
 import logger from '../utils/logger.js';
 import { safeErrorMeta } from '../utils/safeError.js';
 import { agentApplicationSchema } from '../validators/agentApplicationValidator.js';
 import { customerSignupSchema } from '../validators/customerSignupValidator.js';
-import { AGENT_STATUS, LISTED_BY } from '../constants/roles.js';
+import { AGENT_STATUS, LISTED_BY, OWNER_MODEL } from '../constants/roles.js';
 import { CONSENT_VERSION_BUYER } from '../services/leadIngestService.js';
+import notificationRoutes from './notificationRoutes.js';
+import { registerDevice } from '../controllers/deviceController.js';
 
 // Any Firebase token problem (expired, revoked, malformed, wrong project) is the
 // client's to fix by signing in again — a 401, not a 500. Mongo errors also have
@@ -281,6 +283,14 @@ router.get('/enquiries', customerActionLimiter, protectCustomer, async (req, res
     next(err);
   }
 });
+
+// ─── NOTIFICATIONS (protected) ───────────────────────────────
+const recipientOf = (req) => ({
+  recipientId: req.customer._id,
+  recipientModel: OWNER_MODEL.CUSTOMER,
+});
+router.use('/notifications', notificationLimiter, protectCustomer, notificationRoutes(recipientOf));
+router.post('/devices', deviceLimiter, protectCustomer, registerDevice(recipientOf));
 
 // ─── AGENT RE-APPLICATION (protected) ────────────────────────
 // The first application is made at /agent-signup (firebase-signup above). This

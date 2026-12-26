@@ -9,6 +9,7 @@ import { invalidatePropertyCaches } from '../utils/propertyCache.js';
 import { withCache } from '../utils/withCache.js';
 import logger from '../utils/logger.js';
 import { currentVersion, versionMatch } from '../utils/contentVersion.js';
+import { notifyListingsReviewed } from './notificationService.js';
 /**
  * Fetch paginated properties for Admin Dashboard
  * - Safe pagination
@@ -367,6 +368,7 @@ export const updatePropertyStatus = async (
 
   invalidatePropertyCaches();
   logger.info("Listing reviewed", { action: status, adminId: String(adminId), propertyIds: [String(id)] });
+  await notifyListingsReviewed([property], status, adminId);
   return { property };
 };
 
@@ -454,13 +456,14 @@ export const bulkUpdatePropertyStatus = async (
     // Log the listings that actually changed, not every id that was eligible:
     // another admin may have decided some between the read and the update.
     const changed = await Property.find({ _id: { $in: reviewableIds }, reviewedBy: adminId, reviewedAt: at })
-      .select("_id")
+      .select("title status userId ownerModel")
       .lean();
     logger.info("Listings bulk-reviewed", {
       action: status,
       adminId: String(adminId),
       propertyIds: changed.map((p) => String(p._id)),
     });
+    await notifyListingsReviewed(changed, status, adminId);
   }
 
   // Edited between the read above and the update: not decided either

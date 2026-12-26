@@ -5,6 +5,7 @@ import { customerLeadValidator } from "../validators/customerFormLeadValidator.j
 import { developerLeadValidator } from "../validators/developerFormLeadValidator.js";
 import { sanitizeObject } from "../utils/sanitizeInput.js";
 import { ingestEnquiry } from "../services/leadIngestService.js";
+import { notifyNewEnquiry } from "../services/notificationService.js";
 
 const clientMeta = (req) => ({
   ip: req.ip, // trust proxy is set in server.js
@@ -56,6 +57,8 @@ export const createCustomerLead = async (req, res, next) => {
         message: "Lead already submitted recently",
       });
     }
+
+    if (result.listing) await notifyNewEnquiry(result.listing);
 
     // Only the id: never echo stored fields (ip, userAgent, CRM state).
     return res.status(201).json({ success: true, id: result.id });
