@@ -1,69 +1,73 @@
-.error-boundary-container {
+/* Every value comes from src/styles/tokens.css. */
+.error-page {
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  width: 100%;
   min-height: 100vh;
+  padding: var(--space-6) var(--page-gutter);
+  background: var(--color-surface-muted);
+  font-family: var(--font-body);
   text-align: center;
-  background-color: var(--color-surface-muted); /* light gray background */
-  padding: 2rem;
-  animation: fadeIn 0.4s ease-in-out;
 }
 
-.error-boundary-title {
+.error-page-art { width: min(520px, 100%); height: auto; margin-bottom: var(--space-6); }
+.error-page-building { fill: var(--color-primary-deep); }
+.error-page-window { fill: var(--color-primary-light); opacity: 0.55; }
+.error-page-gap { fill: none; stroke: var(--color-primary); stroke-width: 2; stroke-dasharray: 7 7; }
+.error-page-ground { stroke: var(--color-primary-deep); stroke-width: 3; }
+
+.error-page h1 {
+  margin: 0 0 var(--space-3);
+  color: var(--color-ink);
+  font-family: var(--font-heading);
   font-size: var(--text-3xl);
   font-weight: var(--weight-bold);
-  color: var(--color-error-text); /* Tailwind red-600 */
-  margin-bottom: 0.75rem;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  text-wrap: balance;
 }
 
-.error-boundary-message {
-  font-size: var(--text-lg);
-  color: var(--color-ink-muted); /* Tailwind gray-600 */
-  margin-bottom: 1.5rem;
+.error-page p {
+  max-width: 46ch;
+  margin: 0 0 var(--space-5);
+  color: var(--color-ink-muted);
+  font-size: var(--text-md);
+  line-height: 1.6;
 }
 
-.error-boundary-actions {
-  display: flex;
-  gap: 1rem;
-  flex-wrap: wrap;
+.error-page-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3); }
+
+.error-page-button {
+  display: inline-flex;
+  align-items: center;
   justify-content: center;
-}
-
-.error-boundary-button {
-  background-color: var(--color-primary); /* purple */
-  color: white;
-  border: none;
-  padding: 0.75rem 1.5rem;
-  border-radius: var(--radius-sm);
+  box-sizing: border-box;
+  min-height: 48px;
+  padding: 0 var(--space-5);
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-full);
+  background: var(--color-primary);
+  color: var(--color-on-dark);
+  font-family: var(--font-heading);
   font-size: var(--text-md);
   font-weight: var(--weight-semibold);
+  text-decoration: none;
   cursor: pointer;
-  transition: background-color 0.25s ease, transform 0.25s ease;
+  transition: background var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
 }
 
-.error-boundary-button:hover {
-  background-color: var(--color-primary-dark);
-  transform: translateY(-2px);
-}
+.error-page-button:hover { border-color: var(--color-primary-dark); background: var(--color-primary-dark); }
 
-.error-boundary-button.secondary {
-  background-color: var(--color-border); /* Tailwind gray-200 */
-  color: var(--color-ink); /* Tailwind gray-700 */
-}
+.error-page-button.secondary { border-color: var(--color-line-strong); background: var(--color-surface); color: var(--color-ink); }
+.error-page-button.secondary:hover { border-color: var(--color-primary); }
 
-.error-boundary-button.secondary:hover {
-  background-color: var(--color-text-disabled); /* Tailwind gray-300 */
-  transform: translateY(-2px);
-}
+.error-page-button:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; }
 
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+@media (max-width: 480px) {
+  .error-page h1 { font-size: var(--text-2xl); }
+  .error-page-actions { width: 100%; }
+  .error-page-button { width: 100%; }
 }
