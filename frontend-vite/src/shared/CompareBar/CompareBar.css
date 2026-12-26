@@ -265,9 +265,21 @@ body {
     display: none;
   }
 
+  .cbar-slots {
+    grid-template-columns: repeat(4, minmax(0, 34px)); /* MAX_COMPARE */
+    gap: var(--space-2);
+  }
+
+  .cbar-slot .cbar-icon-btn {
+    right: -6px;
+    width: 20px;
+    height: 20px;
+  }
+
   .cbar-compare {
+    height: 34px;
     padding: 0 var(--space-3);
-    font-size: var(--text-sm);
+    font-size: var(--text-help);
   }
 
   .cbar-close {
@@ -277,21 +289,10 @@ body {
   }
 }
 
-/* Very narrow phones: photos on their own row so they stay tappable */
+/* Very narrow phones: the button says "Compare", so everything stays on one row */
 @media (max-width: 359px) {
-  .cbar {
-    flex-wrap: wrap;
-    padding: var(--space-3);
-    border-radius: var(--radius-lg);
-  }
-
-  .cbar-slots {
-    flex-basis: 100%;
-    justify-content: space-between;
-  }
-
-  .cbar-compare {
-    flex: 1;
+  .cbar-compare-now {
+    display: none;
   }
 }
 

@@ -148,3 +148,11 @@
   .csn__link,
   .csn__diff { font-size: var(--text-help); }
 }
+
+@media (max-width: 600px) {
+  .csn__only { display: none; }
+  .csn__text { text-transform: capitalize; }
+  .csn__pill,
+  .csn__link { height: 32px; }
+  .csn__diff { gap: var(--space-1); }
+}

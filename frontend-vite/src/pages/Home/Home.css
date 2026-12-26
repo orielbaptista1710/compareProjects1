@@ -1,0 +1,36 @@
+/* Phones: every Home section is more compact. The sections size themselves with
+   the tokens below, so making those smaller here shrinks them all together.
+   Only fixed heights need their own rule. */
+@media (max-width: 480px) {
+  .home-page {
+    --space-5: 16px;
+    --space-6: 20px;
+    --space-7: 28px;
+    --text-md: 0.9375rem;
+    --text-xl: 1.1875rem;
+    --text-2xl: 1.375rem;
+    --text-3xl: 1.5rem;
+    --text-display: 1.875rem;
+    --control-height: 38px;
+  }
+
+  /* As tall as its content, with room for the skyline under the search card */
+  .home-page .home-hero { min-height: 0; padding-bottom: 72px; }
+
+  .home-page .dfp-cards { grid-template-rows: 190px; }
+
+  .home-page .ra-card { height: 300px; }
+  .home-page .ra-cards { grid-auto-columns: min(240px, 68%); }
+
+  .home-page .ra-nav,
+  .home-page .gal-round { width: 36px; height: 36px; }
+
+  .home-page .ra-all,
+  .home-page .gal-cta { height: 36px; padding-inline: var(--space-4); }
+
+  .home-page .gal-card { height: 180px; }
+
+  .home-page .ppi-card { min-height: 180px; }
+
+  .home-page .home-shortlist__img { height: 140px; }
+}
