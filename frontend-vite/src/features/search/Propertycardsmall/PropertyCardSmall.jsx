@@ -101,8 +101,8 @@ const PropertyCardSmall = ({ property, disableNavigation = false }) => {
           title={compareFull ? `You can compare up to ${MAX_COMPARE} properties. Remove one first.` : undefined}
           onClick={(e) => {
             e.stopPropagation(); // prevent card click / parent click
-            if (inCompare || compareFull) return;
-            addToCompare(property);
+            if (inCompare) return;
+            addToCompare(property); // says so when the list is full
           }}
         >
           {inCompare ? <Check size={14} aria-hidden="true" /> : <Plus size={14} aria-hidden="true" />}

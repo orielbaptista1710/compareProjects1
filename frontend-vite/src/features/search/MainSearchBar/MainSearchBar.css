@@ -1,6 +1,7 @@
 /* src/features/search/MainSearchBar/MainSearchBar.css
-   Home hero search card: Buy / Projects tabs, then Location | Property type | Search,
-   "or describe it", then the quick property lookup (ExpandableSearch). */
+   Home hero search, all in one white card: Buy / Rent / Projects switch with the
+   post-property link, then a rounded bar (Location | Property type | round
+   Search button), then "or describe it" and the quick lookup (ExpandableSearch). */
 
 .mainsearch-bar {
   width: 100%;
@@ -8,22 +9,23 @@
   margin: 0 auto;
 }
 
+/* One card holds everything */
 .mainsearch-card {
   position: relative; /* the quick-search results open from the whole card */
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  padding: var(--space-2) var(--space-4) var(--space-4);
+  padding: var(--space-3);
   background: var(--color-surface);
   border: 1px solid var(--color-line);
-  border-radius: var(--radius-md);
+  border-radius: calc(var(--radius-md) * 2);
   box-shadow: var(--shadow-pop);
   font-family: var(--font-body);
   color: var(--color-ink);
   text-align: left; /* the hero centres its text; the card shouldn't */
 }
 
-/* ---------- Buy / Projects tabs ---------- */
+/* ---------- Buy / Rent / Projects: segmented switch ---------- */
 
 .mainsearch-tabs {
   display: flex;
@@ -31,35 +33,69 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: var(--space-2) var(--space-4);
-  border-bottom: 1px solid var(--color-line);
+  padding-right: var(--space-2);
 }
 
+/* Three equal tabs, so the indicator can slide by exactly one tab width */
 .mainsearch-scopes {
-  display: flex;
-  gap: var(--space-5);
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-1);
+  padding: var(--space-1);
+  background: var(--color-ink-fill);
+  border-radius: var(--radius-full);
+}
+
+.mainsearch-scope-indicator {
+  position: absolute;
+  top: var(--space-1);
+  bottom: var(--space-1);
+  left: var(--space-1);
+  width: calc((100% - 4 * var(--space-1)) / 3);
+  border-radius: var(--radius-full);
+  background: var(--color-primary);
+  box-shadow: var(--shadow-brand);
+  transition: transform var(--dur-medium) var(--ease-spring);
+}
+
+.mainsearch-scopes[data-active="1"] .mainsearch-scope-indicator {
+  transform: translateX(calc(100% + var(--space-1)));
+}
+
+.mainsearch-scopes[data-active="2"] .mainsearch-scope-indicator {
+  transform: translateX(calc(200% + 2 * var(--space-1)));
 }
 
 .mainsearch-scope {
-  padding: var(--space-2) 0 var(--space-3);
-  margin-bottom: -1px; /* the active underline sits over the row's border */
+  position: relative; /* text sits above the sliding indicator */
+  height: 36px;
+  padding: 0 var(--space-5);
   background: none;
   border: none;
-  border-bottom: 2px solid transparent;
+  border-radius: var(--radius-full);
   font-family: var(--font-heading);
-  font-size: var(--text-md);
+  font-size: var(--text-body);
   font-weight: var(--weight-semibold);
   color: var(--color-ink-muted);
   cursor: pointer;
-  transition: color var(--dur-fast) var(--ease-out);
+  transition: color var(--dur-medium) var(--ease-out);
 }
 
 .mainsearch-scope:hover {
   color: var(--color-ink);
 }
 
-.mainsearch-scope[aria-pressed="true"] {
-  color: var(--color-primary);
-  border-bottom-color: var(--color-primary);
+.mainsearch-scope[aria-pressed="true"],
+.mainsearch-scope[aria-pressed="true"]:hover {
+  color: var(--color-surface);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mainsearch-scope-indicator,
+  .mainsearch-scope {
+    transition: none;
+  }
 }
 
 .mainsearch-scope:focus-visible,
@@ -80,23 +116,38 @@
   text-decoration: underline;
 }
 
-/* ---------- Top row ---------- */
+/* ---------- The pill bar: Location | Property type | Search ---------- */
 
 .mainsearch-row {
   display: flex;
   align-items: stretch;
   gap: var(--space-3);
+  padding: var(--space-2);
+  background: var(--color-surface);
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-full);
+  transition: box-shadow var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
 }
 
+.mainsearch-row:focus-within {
+  border-color: color-mix(in srgb, var(--color-primary) 40%, transparent);
+  box-shadow: 0 0 0 4px var(--color-primary-tint);
+}
+
+/* Each field: an icon tile, then a small label over the input/hint line */
 .mainsearch-field {
-  position: relative; /* anchors the icon and the field's dropdown */
+  position: relative; /* anchors the field's dropdown */
   display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: var(--space-1);
+  align-items: center;
+  gap: var(--space-3);
   min-width: 0;
-  /* the top is the room the floated label sits in */
-  padding: var(--space-5) var(--space-2) var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-full);
+  transition: background var(--dur-fast) var(--ease-out);
+}
+
+.mainsearch-field:hover {
+  background: var(--color-ink-fill);
 }
 
 .mainsearch-field-location {
@@ -104,50 +155,49 @@
 }
 
 .mainsearch-field-type {
-  flex: 0 1 260px;
+  flex: 0 1 280px;
 }
 
-/* Floating label. At rest (field empty and not in use) it is the placeholder:
-   larger, down on the value line. When the field is focused, open or holds a
-   value it shrinks and rises to the top. Only transform and opacity animate, so
-   it runs on the compositor with no layout work and no JavaScript. */
+.mainsearch-field-icon {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-full);
+  background: var(--color-primary-tint);
+  color: var(--color-primary);
+}
+
+.mainsearch-field-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
 .mainsearch-field-label {
-  position: absolute;
-  top: var(--space-1);
-  left: var(--space-2);
-  font-size: var(--text-xs);
-  font-weight: var(--weight-medium);
-  color: var(--color-ink-muted);
-  line-height: 1.2;
-  white-space: nowrap;
-  pointer-events: none; /* clicks reach the field underneath */
-  transform-origin: left top;
-  transition: transform var(--dur-fast) var(--ease-out);
+  font-family: var(--font-heading);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--color-ink);
+  line-height: 1.3;
 }
 
-/* "At rest" for each field. Location rests when it has no focus, no chip and
-   no typed text; Property type rests until its button is open or has a value
-   (PropertyTypePills sets data-floated). */
-.mainsearch-field-location:not(:focus-within):not(:has(.lsb-chip)):not(:has(.lsb-input:not(:placeholder-shown))) .mainsearch-field-label,
-.mainsearch-field-type:not(:has([data-floated])) .mainsearch-field-label {
-  transform: translateY(var(--space-5)) scale(1.25);
+/* Hint line under the label: the input placeholder / "Any type" */
+.mainsearch-field .lsb-input,
+.mainsearch-field .ptp-trigger {
+  font-size: var(--text-sm);
 }
 
-/* While at rest the label stands in for the placeholder, so the real one is
-   invisible (still in the DOM, so the accessible name is unchanged). */
-.mainsearch-field-location:not(:focus-within):not(:has(.lsb-chip)) .lsb-input:placeholder-shown::placeholder,
-.mainsearch-field-type .ptp-trigger:not([data-floated]) .ptp-trigger-label {
-  opacity: 0;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .mainsearch-field-label {
-    transition: none;
-  }
+.mainsearch-field .ptp-trigger:not([data-floated]) .ptp-trigger-label {
+  color: var(--color-placeholder);
+  font-weight: var(--weight-regular);
 }
 
 /* The dropdowns open from the whole field rather than the inner input. The
-   fields carry a text label instead of an icon here. */
+   field's own icon tile replaces the inner controls' icons. */
 .mainsearch-field .lsb-wrapper,
 .mainsearch-field .ptp-wrapper {
   position: static;
@@ -158,11 +208,13 @@
   display: none;
 }
 
-/* The chosen value reads as the field's answer: bold, in the heading font. */
-.mainsearch-field .ptp-trigger {
-  font-family: var(--font-heading);
-  font-size: var(--text-md);
+/* A chosen type reads as the field's answer */
+.mainsearch-field .ptp-trigger[data-floated] .ptp-trigger-label {
   font-weight: var(--weight-semibold);
+}
+
+.mainsearch-field .ptp-trigger {
+  padding: 0;
 }
 
 .mainsearch-field .lsb-chip {
@@ -171,6 +223,7 @@
 
 .mainsearch-divider {
   width: 1px;
+  margin: var(--space-3) 0;
   align-self: stretch;
   background: var(--color-line);
   flex-shrink: 0;
@@ -183,12 +236,13 @@
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
-  min-height: var(--control-height);
+  height: 52px;
   padding: 0 var(--space-5);
   background: var(--color-primary);
   color: var(--color-surface);
   border: none;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-full);
+  box-shadow: var(--shadow-brand);
   font-family: var(--font-heading);
   font-size: var(--text-body);
   font-weight: var(--weight-semibold);
@@ -201,6 +255,8 @@
   background: var(--color-primary-dark);
 }
 
+
+
 .mainsearch-btn:focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;
@@ -212,8 +268,9 @@
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  padding: 0 var(--space-2);
+  padding: 0 var(--space-4);
   font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
   color: var(--color-ink-muted);
 }
 
@@ -223,6 +280,19 @@
   flex: 1;
   height: 1px;
   background: var(--color-line);
+}
+
+/* The describe box: a slimmer, softer pill under the main bar */
+.mainsearch-card .ai-search-container {
+  border-radius: var(--radius-full);
+}
+
+.mainsearch-card .ai-search-container:focus-within {
+  background: var(--color-surface);
+}
+
+.mainsearch-card .ai-search-submit {
+  border-radius: var(--radius-full);
 }
 
 /* ---------- Quick-search results: same width as the card, just below it ----------
@@ -235,6 +305,7 @@
   isolation: auto;
 }
 
+
 .mainsearch-card .search-results-dropdown {
   top: calc(100% + var(--space-3));
   left: -1px; /* cover the card's 1px border so the edges line up */
@@ -244,14 +315,18 @@
 /* ---------- Phones: stack the top row ---------- */
 
 @media (max-width: 600px) {
+  /* The pill becomes a rounded card with the fields stacked */
   .mainsearch-row {
     flex-direction: column;
     gap: var(--space-2);
+    padding: var(--space-3);
+    border-radius: var(--radius-md);
   }
 
-  .mainsearch-scopes {
-    gap: var(--space-4);
+  .mainsearch-scope {
+    padding: 0 var(--space-4);
   }
+
 
   .mainsearch-field-type {
     flex: 0 0 auto;
@@ -260,9 +335,14 @@
   .mainsearch-divider {
     width: auto;
     height: 1px;
+    margin: 0;
   }
 
   .mainsearch-btn {
     width: 100%;
+    height: var(--control-height);
+    gap: var(--space-2);
+    border-radius: var(--radius-sm);
   }
+
 }

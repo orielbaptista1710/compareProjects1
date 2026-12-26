@@ -1,0 +1,682 @@
+/* EMI calculator drawer: a floating white sheet on the right. Prefix: emi-drawer.
+   Sits above the fixed header (z-index 1000). */
+.emi-drawer {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  font-family: var(--font-body);
+}
+
+.emi-drawer__backdrop {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--color-ink) 35%, transparent);
+  animation: emi-fade-in var(--dur-medium) var(--ease-out);
+}
+
+.emi-drawer__panel {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  bottom: var(--space-3);
+  width: min(420px, calc(100% - var(--space-3) * 2));
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-pop);
+  animation: emi-slide-in var(--dur-slow) var(--ease-out);
+  will-change: transform;
+}
+
+@keyframes emi-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes emi-slide-in {
+  from { transform: translateX(calc(100% + var(--space-3))); opacity: 0.6; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+/* Exit: own keyframes (re-using the entrance name with "reverse" does not replay; it
+   jumps to the end). Length must match CLOSE_MS in the JSX (300ms). */
+@keyframes emi-fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes emi-slide-out {
+  from { transform: translateX(0); opacity: 1; }
+  to { transform: translateX(calc(100% + var(--space-3))); opacity: 0.6; }
+}
+
+.emi-drawer.is-closing {
+  pointer-events: none;
+}
+
+.emi-drawer.is-closing .emi-drawer__backdrop {
+  animation: emi-fade-out var(--dur-medium) var(--ease-out) forwards;
+}
+
+.emi-drawer.is-closing .emi-drawer__panel {
+  animation: emi-slide-out var(--dur-medium) var(--ease-out) forwards;
+}
+
+/* ── Header ── */
+.emi-drawer__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.emi-drawer__icon {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-surface-tint);
+  color: var(--color-primary);
+  border-radius: var(--radius-full);
+}
+
+.emi-drawer__head-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.emi-drawer__head h2 {
+  margin: 0 0 var(--space-1);
+  font-family: var(--font-heading);
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+}
+
+.emi-drawer__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.emi-drawer__chips span {
+  padding: 2px var(--space-2);
+  background: var(--color-surface-tint);
+  color: var(--color-primary);
+  border-radius: var(--radius-full);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+}
+
+.emi-drawer__close {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-full);
+  color: var(--color-ink-muted);
+  cursor: pointer;
+}
+
+.emi-drawer__close:hover {
+  background: var(--color-surface-tint);
+  color: var(--color-ink);
+}
+
+/* ── Tabs: same look as the hero Buy / Rent / Projects switch ── */
+.emi-drawer__tabs {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  margin: var(--space-4) var(--space-5) 0;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  background: var(--color-ink-fill);
+  border-radius: var(--radius-full);
+}
+
+.emi-drawer__tabs button {
+  position: relative;
+  z-index: 1;
+  height: 36px;
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-full);
+  font-family: var(--font-heading);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--color-ink-muted);
+  cursor: pointer;
+  transition: color var(--dur-medium) var(--ease-out);
+}
+
+.emi-drawer__tabs button:hover {
+  color: var(--color-ink);
+}
+
+.emi-drawer__tabs button.is-active,
+.emi-drawer__tabs button.is-active:hover {
+  color: var(--color-surface);
+}
+
+.emi-drawer__tab-indicator {
+  position: absolute;
+  top: var(--space-1);
+  bottom: var(--space-1);
+  left: var(--space-1);
+  width: calc((100% - 3 * var(--space-1)) / 2);
+  background: var(--color-primary);
+  border-radius: var(--radius-full);
+  box-shadow: var(--shadow-brand);
+  transition: transform var(--dur-medium) var(--ease-spring);
+}
+
+/* Tab content eases in from the side of the tab that was picked */
+.emi-drawer__panel-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.emi-drawer__panel-body.is-from-left { animation: emi-panel-from-left var(--dur-medium) var(--ease-out); }
+.emi-drawer__panel-body.is-from-right { animation: emi-panel-from-right var(--dur-medium) var(--ease-out); }
+
+@keyframes emi-panel-from-left {
+  from { opacity: 0; transform: translateX(calc(var(--space-4) * -1)); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes emi-panel-from-right {
+  from { opacity: 0; transform: translateX(var(--space-4)); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+/* ── Body ── */
+.emi-drawer__body {
+  flex: 1;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: var(--space-5);
+}
+
+/* Section headings: sentence case, heading font */
+.emi-drawer__heading {
+  margin: 0 0 var(--space-4);
+  font-family: var(--font-heading);
+  font-size: var(--text-body);
+  font-weight: var(--weight-semibold);
+  color: var(--color-ink);
+}
+
+.emi-drawer__section + .emi-drawer__section {
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--color-line);
+}
+
+/* ── Summary card (result first) ── */
+.emi-drawer__summary {
+  padding: var(--space-5);
+  background: var(--color-surface-tint);
+  border-radius: var(--radius-md);
+}
+
+.emi-drawer__summary p {
+  margin: 0;
+}
+
+.emi-drawer__summary-label {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--color-ink-muted);
+}
+
+.emi-drawer__summary-value {
+  margin-top: var(--space-1);
+  font-family: var(--font-heading);
+  font-size: var(--text-3xl);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-display);
+  line-height: 1.1;
+  color: var(--color-primary-deep);
+  font-variant-numeric: tabular-nums;
+}
+
+.emi-drawer__summary-meta {
+  margin-top: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--color-ink-muted);
+}
+
+/* Principal vs interest: track is interest, fill is principal. */
+.emi-drawer__split {
+  height: 8px;
+  margin-top: var(--space-4);
+  background: color-mix(in srgb, var(--color-primary) 22%, transparent);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+}
+
+.emi-drawer__split span {
+  display: block;
+  height: 100%;
+  background: var(--color-primary);
+  border-radius: var(--radius-full);
+  transition: width var(--dur-medium) var(--ease-out);
+}
+
+.emi-drawer__legend {
+  margin: var(--space-3) 0 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+
+.emi-drawer__legend dt {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-xs);
+  color: var(--color-ink-muted);
+}
+
+.emi-drawer__legend dd {
+  margin: var(--space-1) 0 0;
+  font-family: var(--font-heading);
+  font-size: var(--text-body);
+  font-weight: var(--weight-semibold);
+  color: var(--color-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.emi-drawer__legend i {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+}
+
+.emi-drawer__legend .is-principal { background: var(--color-primary); }
+.emi-drawer__legend .is-interest { background: color-mix(in srgb, var(--color-primary) 22%, transparent); }
+
+.emi-drawer__total {
+  margin-top: var(--space-4);
+  padding-top: var(--space-3);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  border-top: 1px solid color-mix(in srgb, var(--color-primary) 18%, transparent);
+  font-size: var(--text-sm);
+  color: var(--color-ink-muted);
+}
+
+.emi-drawer__total strong {
+  font-family: var(--font-heading);
+  font-size: var(--text-md);
+  font-weight: var(--weight-bold);
+  color: var(--color-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Inputs ── */
+.emi-drawer__field + .emi-drawer__field {
+  margin-top: var(--space-5);
+}
+
+.emi-drawer__field-head {
+  min-height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-2);
+}
+
+.emi-drawer__field-head label {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--color-ink);
+}
+
+.emi-drawer__input {
+  height: 48px;
+  padding: 0 var(--space-4);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-sm);
+  transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
+}
+
+.emi-drawer__input:hover {
+  border-color: color-mix(in srgb, var(--color-primary) 40%, var(--color-line));
+}
+
+.emi-drawer__input:focus-within {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 15%, transparent);
+}
+
+.emi-drawer__input input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  font-family: var(--font-heading);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+  color: var(--color-ink);
+  font-variant-numeric: tabular-nums;
+  outline: none;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+.emi-drawer__input input::-webkit-outer-spin-button,
+.emi-drawer__input input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.emi-drawer__unit-sign {
+  font-family: var(--font-heading);
+  font-size: var(--text-body);
+  font-weight: var(--weight-medium);
+  color: var(--color-ink-muted);
+}
+
+.emi-drawer__hint {
+  padding: 2px var(--space-2);
+  background: var(--color-surface-tint);
+  color: var(--color-primary);
+  border-radius: var(--radius-full);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
+}
+
+/* Slider: thin track, filled part in brand blue (width set inline), white thumb */
+.emi-drawer__range {
+  width: 100%;
+  height: 4px;
+  margin: var(--space-4) 0 var(--space-2);
+  appearance: none;
+  -webkit-appearance: none;
+  background: linear-gradient(var(--color-primary), var(--color-primary)) no-repeat,
+    var(--color-line);
+  border-radius: var(--radius-full);
+  cursor: pointer;
+}
+
+.emi-drawer__range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 20px;
+  height: 20px;
+  background: var(--color-surface);
+  border: 2px solid var(--color-primary);
+  border-radius: var(--radius-full);
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.emi-drawer__range::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  background: var(--color-surface);
+  border: 2px solid var(--color-primary);
+  border-radius: var(--radius-full);
+  box-shadow: var(--shadow-sm);
+}
+
+.emi-drawer__range:active::-webkit-slider-thumb {
+  transform: scale(1.15);
+}
+
+.emi-drawer__range:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 6px;
+}
+
+.emi-drawer__range-ends {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--text-xs);
+  color: var(--color-ink-muted);
+}
+
+/* Years / Months switch (sits next to the tenure label) */
+.emi-drawer__switch {
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 2px;
+  background: var(--color-surface-tint);
+  border-radius: var(--radius-full);
+}
+
+.emi-drawer__switch button {
+  position: relative;
+  z-index: 1;
+  height: 24px;
+  padding: 0 var(--space-3);
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-full);
+  font-family: var(--font-body);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  color: var(--color-ink-muted);
+  cursor: pointer;
+  transition: color var(--dur-medium) var(--ease-out);
+}
+
+.emi-drawer__switch button.is-active {
+  color: var(--color-primary-deep);
+}
+
+.emi-drawer__switch-indicator {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 2px;
+  width: calc(50% - 2px);
+  background: var(--color-surface);
+  border-radius: var(--radius-full);
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--dur-medium) var(--ease-out);
+}
+
+/* ── Year by year ── */
+.emi-drawer__years-intro p {
+  margin: calc(var(--space-2) * -1) 0 0;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--color-ink-muted);
+}
+
+/* Repayment table: rounded card, sticky header, striped rows, totals row */
+/* Tall enough to fill the drawer on a laptop; header and totals stay pinned */
+.emi-drawer__table-wrap {
+  max-height: max(320px, calc(100dvh - 320px));
+  overflow-y: auto;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+}
+
+.emi-drawer__table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.emi-drawer__table th,
+.emi-drawer__table td {
+  padding: var(--space-2) var(--space-4);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.emi-drawer__table th:first-child {
+  text-align: left;
+}
+
+.emi-drawer__table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding-block: var(--space-3);
+  background: var(--color-surface-tint);
+  font-family: var(--font-heading);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  color: var(--color-primary-deep);
+}
+
+.emi-drawer__table tbody th {
+  font-weight: var(--weight-semibold);
+  color: var(--color-ink-muted);
+}
+
+.emi-drawer__table tbody td {
+  color: var(--color-ink);
+}
+
+.emi-drawer__table tbody tr:nth-child(even) {
+  background: var(--color-surface-subtle);
+}
+
+.emi-drawer__table tbody tr:hover {
+  background: var(--color-surface-tint);
+}
+
+.emi-drawer__table tfoot th,
+.emi-drawer__table tfoot td {
+  position: sticky;
+  bottom: 0;
+  padding-block: var(--space-3);
+  background: var(--color-surface);
+  border-top: 1px solid var(--color-line);
+  font-family: var(--font-heading);
+  font-weight: var(--weight-bold);
+  color: var(--color-ink);
+}
+
+/* Notice */
+.emi-drawer__note {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface-subtle);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-xs);
+  line-height: 1.5;
+  color: var(--color-ink-muted);
+}
+
+.emi-drawer__note strong {
+  font-weight: var(--weight-semibold);
+  color: var(--color-ink);
+}
+
+/* ── Footer ── */
+.emi-drawer__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-5);
+  border-top: 1px solid var(--color-line);
+}
+
+.emi-drawer__reset {
+  padding: 0;
+  background: none;
+  border: none;
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  color: var(--color-ink-muted);
+  cursor: pointer;
+}
+
+.emi-drawer__reset:hover {
+  color: var(--color-ink);
+  text-decoration: underline;
+}
+
+.emi-drawer__foot-actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.emi-drawer__btn {
+  height: 40px;
+  padding: 0 var(--space-4);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  border-radius: var(--radius-full);
+  font-family: var(--font-heading);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.emi-drawer__btn--ghost {
+  background: var(--color-surface);
+  color: var(--color-ink);
+  border: 1px solid var(--color-line);
+}
+
+.emi-drawer__btn--ghost:hover {
+  background: var(--color-surface-subtle);
+}
+
+.emi-drawer__btn--dark {
+  background: var(--color-ink);
+  color: var(--color-surface);
+  border: 1px solid var(--color-ink);
+}
+
+.emi-drawer__btn--dark:hover {
+  background: var(--color-primary-deep);
+  border-color: var(--color-primary-deep);
+}
+
+.emi-drawer__close:focus-visible,
+.emi-drawer__switch button:focus-visible,
+.emi-drawer__btn:focus-visible,
+.emi-drawer__reset:focus-visible,
+.emi-drawer__tabs button:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .emi-drawer__backdrop,
+  .emi-drawer__panel,
+  .emi-drawer__panel-body.is-from-left,
+  .emi-drawer__panel-body.is-from-right,
+  .emi-drawer.is-closing .emi-drawer__backdrop,
+  .emi-drawer.is-closing .emi-drawer__panel {
+    animation: none;
+  }
+
+  .emi-drawer__tab-indicator,
+  .emi-drawer__switch-indicator,
+  .emi-drawer__split span {
+    transition: none;
+  }
+}

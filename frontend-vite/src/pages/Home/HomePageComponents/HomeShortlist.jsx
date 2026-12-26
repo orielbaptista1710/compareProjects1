@@ -1,8 +1,8 @@
 // Home row of the logged-in customer's saved (hearted) properties.
 // Data is already loaded by CustomerActivityContext; guests get an empty list.
-// With fewer than 3 saved, the empty slots are filled with recommendations
-// picked from listings the Home page has already loaded (React Query cache,
-// "recent-properties" from RecentlyAdded) — no extra API calls.
+// With fewer than 4 saved, the empty slots are filled with recommendations
+// picked from recent listings in the React Query cache: the few RecentlyAdded
+// loaded, plus a bigger pool fetched here only when there are slots to fill.
 import {
   useCallback,
   useContext,
@@ -13,17 +13,20 @@ import {
   useSyncExternalStore,
 } from "react";
 import { Link } from "react-router-dom";
-import { QueryClientContext } from "@tanstack/react-query";
-import { ChevronLeft, ChevronRight, Heart, MapPin, Sparkles } from "lucide-react";
+import { QueryClientContext, useQuery } from "@tanstack/react-query";
+import { ArrowLeft, ArrowRight, Check, Heart, MapPin, Scale, Sparkles } from "lucide-react";
+import API from "../../../api/api";
 import { CustomerActivityContext } from "../../../contexts/CustomerActivityContext";
+import useCompareToggle from "../../../hooks/useCompareToggle";
 import { getOptimizedPropertyImage, getPropertyLocation } from "../../../utils/propertyHelpers";
 import { formatCurrencyShort } from "../../../utils/formatters";
 import { getShortlistRecommendations } from "./shortlistRecommendations";
 import "./HomeShortlist.css";
 
 const MAX_CARDS = 8;
-const MIN_ROW = 3;
+const MIN_ROW = 4;
 const CACHE_KEY = "recent-properties";
+const POOL_SIZE = 12; // covers up to 3 saved ones among the newest
 
 // Listings other Home sections have already fetched; updates when they land.
 const EMPTY = [];
@@ -61,22 +64,26 @@ function useCachedListings() {
   return useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
 }
 
-const ShortlistCard = ({ property: p, saved, reasons, onHeart }) => {
+const ShortlistCard = ({ property: p, saved, onHeart, compared, onCompare }) => {
   const location = getPropertyLocation(p);
   const price = p.price ? formatCurrencyShort(p.price) : null;
   const name = p.title ?? "property";
+  const facts = [p.bhk ? `${p.bhk} BHK` : null, p.propertyType].filter(Boolean);
 
   return (
-    <article className={`home-shortlist__card${saved ? "" : " home-shortlist__card--rec"}`}>
+    <article className="home-shortlist__card">
       <Link to={`/property/${p._id}`} className="home-shortlist__link">
-        <img
-          className="home-shortlist__img"
-          src={getOptimizedPropertyImage(p, { width: 600, height: 360, crop: "fill" })}
-          alt=""
-          loading="lazy"
-          width="600"
-          height="360"
-        />
+        <div className="home-shortlist__photo">
+          <img
+            className="home-shortlist__img"
+            src={getOptimizedPropertyImage(p, { width: 600, height: 360, crop: "fill" })}
+            alt=""
+            loading="lazy"
+            width="600"
+            height="360"
+          />
+          {price && <p className="home-shortlist__price">{price}</p>}
+        </div>
         {!saved && (
           <span className="home-shortlist__badge">
             <Sparkles size={12} aria-hidden="true" />
@@ -91,16 +98,30 @@ const ShortlistCard = ({ property: p, saved, reasons, onHeart }) => {
               <span>{location}</span>
             </p>
           )}
-          {price && <p className="home-shortlist__price">{price}</p>}
-          {reasons?.length > 0 && (
-            <ul className="home-shortlist__reasons" aria-label="Why we recommend this">
-              {reasons.map((r) => (
-                <li key={r} className="home-shortlist__reason">{r}</li>
-              ))}
-            </ul>
-          )}
+          {facts.length > 0 && <p className="home-shortlist__facts">{facts.join(" · ")}</p>}
         </div>
       </Link>
+
+      <div className="home-shortlist__actions">
+        <button
+          type="button"
+          className="home-shortlist__btn"
+          aria-label={compared ? `Remove ${name} from compare` : `Compare ${name}`}
+          onClick={() => onCompare(p)}
+        >
+          {compared ? <Check size={16} aria-hidden="true" /> : <Scale size={16} aria-hidden="true" />}
+          {compared ? "Added" : "Compare"}
+        </button>
+        {/* Opens the property page's own enquiry pop-up (QuickLinks.jsx) */}
+        <Link
+          to={`/property/${p._id}`}
+          state={{ enquire: true }}
+          className="home-shortlist__btn home-shortlist__btn--primary"
+          aria-label={`Enquire about ${name}`}
+        >
+          Enquire
+        </Link>
+      </div>
 
       {onHeart && (
         <button
@@ -108,7 +129,7 @@ const ShortlistCard = ({ property: p, saved, reasons, onHeart }) => {
           className={`home-shortlist__heart${saved ? " home-shortlist__heart--saved" : ""}`}
           aria-label={saved ? `Remove ${name} from shortlist` : `Save ${name} to shortlist`}
           aria-pressed={saved}
-          onClick={() => onHeart(p._id)}
+          onClick={(e) => onHeart(p._id, e.currentTarget)}
         >
           <Heart size={18} aria-hidden="true" />
         </button>
@@ -120,8 +141,27 @@ const ShortlistCard = ({ property: p, saved, reasons, onHeart }) => {
 const HomeShortlist = () => {
   const { heartProperties = [], heartPagination, loading, toggleHeart } =
     useContext(CustomerActivityContext) ?? {};
+  const handleHeart = async (id, button) => {
+    try {
+      await toggleHeart(id, button);
+    } catch {
+      // toggleHeart has already undone the change and shown the error toast
+    }
+  };
   const cards = useMemo(() => (heartProperties ?? []).slice(0, MAX_CARDS), [heartProperties]);
+  // RecentlyAdded loads only 3, which can all be saved already. The result is
+  // read through useCachedListings; if it fails, those 3 are still used.
+  useQuery({
+    queryKey: [CACHE_KEY, "shortlist-pool"],
+    queryFn: async () => {
+      const res = await API.get(`/api/properties/recent?limit=${POOL_SIZE}`);
+      return Array.isArray(res.data) ? res.data : [];
+    },
+    enabled: !loading && cards.length > 0 && cards.length < MIN_ROW,
+    staleTime: 5 * 60 * 1000,
+  });
   const listings = useCachedListings();
+  const { compareIds, toggleCompare } = useCompareToggle();
 
   const recommendations = useMemo(
     () =>
@@ -177,45 +217,58 @@ const HomeShortlist = () => {
               : "Properties you've saved, all in one place"}
           </p>
         </div>
-        <Link to="/customer-profile?tab=shortlist" className="home-shortlist__view-all">
-          View all ({total})
-        </Link>
+        <div className="home-shortlist__controls">
+          <div className="home-shortlist__arrows">
+            <button
+              type="button"
+              className="home-shortlist__arrow"
+              aria-label="Previous saved properties"
+              onClick={() => scrollByCard(-1)}
+              disabled={!canPrev}
+            >
+              <ArrowLeft size={18} aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              className="home-shortlist__arrow"
+              aria-label="Next saved properties"
+              onClick={() => scrollByCard(1)}
+              disabled={!canNext}
+            >
+              <ArrowRight size={18} aria-hidden="true" />
+            </button>
+          </div>
+          <Link to="/customer-profile?tab=shortlist" className="home-shortlist__view-all">
+            View all ({total})
+            <ArrowRight size={16} aria-hidden="true" />
+          </Link>
+        </div>
       </div>
 
-      <div className="home-shortlist__carousel">
-        <button
-          type="button"
-          className="home-shortlist__arrow home-shortlist__arrow--prev"
-          aria-label="Previous saved properties"
-          onClick={() => scrollByCard(-1)}
-          disabled={!canPrev}
-        >
-          <ChevronLeft size={20} aria-hidden="true" />
-        </button>
-
-        <ul className={`home-shortlist__list${fillClass}`} ref={trackRef} onScroll={updateArrows}>
-          {cards.map((p) => (
-            <li key={p._id} className="home-shortlist__item">
-              <ShortlistCard property={p} saved onHeart={toggleHeart} />
-            </li>
-          ))}
-          {recommendations.map(({ property, reasons }) => (
-            <li key={property._id} className="home-shortlist__item">
-              <ShortlistCard property={property} saved={false} reasons={reasons} onHeart={toggleHeart} />
-            </li>
-          ))}
-        </ul>
-
-        <button
-          type="button"
-          className="home-shortlist__arrow home-shortlist__arrow--next"
-          aria-label="Next saved properties"
-          onClick={() => scrollByCard(1)}
-          disabled={!canNext}
-        >
-          <ChevronRight size={20} aria-hidden="true" />
-        </button>
-      </div>
+      <ul className={`home-shortlist__list${fillClass}`} ref={trackRef} onScroll={updateArrows}>
+        {cards.map((p) => (
+          <li key={p._id} className="home-shortlist__item">
+            <ShortlistCard
+              property={p}
+              saved
+              onHeart={toggleHeart && handleHeart}
+              compared={compareIds.has(p._id)}
+              onCompare={toggleCompare}
+            />
+          </li>
+        ))}
+        {recommendations.map(({ property }) => (
+          <li key={property._id} className="home-shortlist__item">
+            <ShortlistCard
+              property={property}
+              saved={false}
+              onHeart={toggleHeart && handleHeart}
+              compared={compareIds.has(property._id)}
+              onCompare={toggleCompare}
+            />
+          </li>
+        ))}
+      </ul>
     </div>
   );
 };

@@ -2,12 +2,14 @@
 
 // constants/propertyTypeConfig.js
 import {
-  Home, 
-  Building2,
-  Map,
+  Building,
+  House,
+  LandPlot,
   Store,
-  Warehouse, 
+  Briefcase,
+  Warehouse,
   Factory,
+  Trees,
 } from "lucide-react";
 
 // USE IN THE MAINSRACHBAR PILLS
@@ -17,9 +19,9 @@ export const PROPERTY_TYPE_CONFIG = [
     key: "residential",
     target: "propertyType",
     items: [
-      { label: "Flats / Apartments", value: "Flats/Apartments", icon: Home },
-      { label: "Villa", value: "Villa", icon: Building2 },
-      { label: "Plot", value: "Plot", icon: Map },
+      { label: "Flats / Apartments", value: "Flats/Apartments", icon: Building },
+      { label: "Villa", value: "Villa", icon: House },
+      { label: "Plot", value: "Plot", icon: LandPlot },
     ],
   },
 
@@ -28,11 +30,12 @@ export const PROPERTY_TYPE_CONFIG = [
     key: "bhk",
     target: "bhk",
     items: [
-      { label: "1 BHK", value: "1" },
-      { label: "2 BHK", value: "2" }, 
-      { label: "3 BHK", value: "3" },
-      { label: "4 BHK", value: "4" },
-      { label: "5+ BHK", value: "5+" },
+      // No icon: the tile shows `badge` (the bedroom count) in its icon box
+      { label: "1 BHK", value: "1", badge: "1" },
+      { label: "2 BHK", value: "2", badge: "2" },
+      { label: "3 BHK", value: "3", badge: "3" },
+      { label: "4 BHK", value: "4", badge: "4" },
+      { label: "5+ BHK", value: "5+", badge: "5+" },
     ],
   },
 
@@ -42,7 +45,7 @@ export const PROPERTY_TYPE_CONFIG = [
     target: "propertyType",
     items: [
       { label: "Shop / Showroom", value: "Shop/Showroom", icon: Store },
-      { label: "Office Space", value: "Office Space", icon: Building2 },
+      { label: "Office Space", value: "Office Space", icon: Briefcase },
       {
         label: "Industrial Warehouse / Godown",
         value: "Industrial Warehouse/Godown",
@@ -53,7 +56,7 @@ export const PROPERTY_TYPE_CONFIG = [
         value: "Industrial Building",
         icon: Factory,
       },
-      { label: "Commercial Land", value: "Commercial Land", icon: Map },
+      { label: "Commercial Land", value: "Commercial Land", icon: Trees },
     ],
   },
 ];

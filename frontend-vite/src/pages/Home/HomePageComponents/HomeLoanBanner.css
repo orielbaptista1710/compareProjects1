@@ -1,40 +1,56 @@
-/* Home loan promo banner. Prefix: home-loan-banner (global CSS leaks across routes). */
+/* Home loan promo. Prefix: home-loan-banner (global CSS leaks across routes).
+   Same card as Market analytics below it (white, large corners, soft blue glow):
+   text and buttons on the left, live EMI for a loan amount on the right.
+   Stacks below 1024px. */
 .home-loan-banner {
-  max-width: 1100px;
-  margin: var(--space-6) auto;
-  padding: var(--space-6);
-
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-5);
-
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-md);
+  margin: var(--space-6) var(--page-gutter);
+  display: grid;
   overflow: hidden;
-
-  /* White on the left fading into a warm sunset glow on the right, no image. */
   background:
-    radial-gradient(
-      ellipse at 100% 20%,
-      color-mix(in srgb, var(--color-highlight) 55%, transparent) 0%,
-      color-mix(in srgb, var(--color-highlight) 25%, transparent) 40%,
-      transparent 75%
-    ),
-    linear-gradient(90deg, var(--color-surface) 0%, var(--color-surface-subtle) 55%, var(--color-highlight-tint) 100%);
+    radial-gradient(ellipse 45% 65% at 68% 100%, color-mix(in srgb, var(--color-primary-light) 28%, transparent), transparent),
+    radial-gradient(ellipse 38% 65% at 96% 55%, color-mix(in srgb, var(--color-primary) 22%, transparent), transparent),
+    var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: calc(var(--radius-lg) * 2);
+  box-shadow: var(--shadow-lg);
+  font-family: var(--font-body);
+  color: var(--color-ink);
 }
 
 .home-loan-banner__text {
-  flex: 1 1 auto;
   min-width: 0;
+  padding: var(--space-6);
+}
+
+.home-loan-banner__eyebrow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-4);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--color-primary);
+}
+
+.home-loan-banner__badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  background: var(--color-primary);
+  color: var(--color-surface);
+  border-radius: var(--radius-full);
+  box-shadow: 0 0 0 var(--space-1) color-mix(in srgb, var(--color-primary) 14%, transparent);
 }
 
 .home-loan-banner__title {
-  margin: 0 0 var(--space-3);
+  margin: 0;
   font-family: var(--font-heading);
   font-size: var(--text-3xl);
   font-weight: var(--weight-bold);
-  line-height: 1.2;
+  letter-spacing: var(--tracking-display);
+  line-height: 1.15;
   color: var(--color-ink);
 }
 
@@ -43,47 +59,44 @@
   color: var(--color-primary);
 }
 
-.home-loan-banner__subtitle {
-  margin: 0;
-  max-width: 420px;
-  font-family: var(--font-body);
-  font-size: var(--text-md);
-  line-height: 1.5;
-  color: var(--color-ink-muted);
+/* Steps as small white pills */
+.home-loan-banner__steps {
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
 }
 
-.home-loan-banner__action {
-  flex: 0 0 auto;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: var(--space-4);
-}
-
-.home-loan-banner__chip {
-  margin: 0;
-  padding: var(--space-2) var(--space-4);
-  display: flex;
-  flex-direction: column;
+.home-loan-banner__step {
+  display: inline-flex;
   align-items: center;
-
-  background: var(--color-surface);
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-md);
-}
-
-.home-loan-banner__chip-label {
+  gap: var(--space-1);
+  height: 30px;
+  padding: 0 var(--space-3);
+  background: var(--color-surface-tint);
+  border: 1px solid transparent;
+  border-radius: var(--radius-full);
   font-family: var(--font-body);
-  font-size: var(--text-sm);
-  color: var(--color-ink-muted);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  color: var(--color-ink);
 }
 
-.home-loan-banner__chip-strong {
-  font-family: var(--font-heading);
-  font-size: var(--text-md);
-  font-weight: var(--weight-bold);
+.home-loan-banner__step svg {
   color: var(--color-primary);
+}
+
+/* Same look as the hero Buy / Rent / Projects switch: grey track, blue pill */
+.home-loan-banner__actions {
+  display: flex;
+  width: fit-content;
+  gap: var(--space-1);
+  margin-top: var(--space-5);
+  padding: var(--space-1);
+  background: var(--color-ink-fill);
+  border-radius: var(--radius-full);
 }
 
 .home-loan-banner__cta {
@@ -92,21 +105,43 @@
 
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: var(--space-2);
 
-  background: var(--color-highlight);
-  color: var(--color-ink);
+  background: var(--color-primary);
+  color: var(--color-surface);
+  border: 1px solid var(--color-primary);
   border-radius: var(--radius-full);
-  box-shadow: var(--shadow-md);
+  cursor: pointer;
 
   font-family: var(--font-heading);
-  font-size: var(--text-md);
+  font-size: var(--text-body);
   font-weight: var(--weight-semibold);
   text-decoration: none;
+  white-space: nowrap;
+  transition: background var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out);
+}
+
+.home-loan-banner__cta:not(.home-loan-banner__cta--ghost) {
+  box-shadow: var(--shadow-brand);
 }
 
 .home-loan-banner__cta:hover {
-  box-shadow: var(--shadow-lg);
+  background: var(--color-primary-dark);
+  border-color: var(--color-primary-dark);
+}
+
+.home-loan-banner__cta--ghost {
+  background: transparent;
+  color: var(--color-ink-muted);
+  border-color: transparent;
+}
+
+.home-loan-banner__cta--ghost:hover {
+  background: transparent;
+  color: var(--color-ink);
+  border-color: transparent;
 }
 
 .home-loan-banner__cta:focus-visible {
@@ -114,22 +149,133 @@
   outline-offset: 2px;
 }
 
-@media (max-width: 720px) {
+/* ---------- Live estimate ---------- */
+
+.home-loan-banner__estimate {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  padding: var(--space-6);
+}
+
+.home-loan-banner__amount {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-size: var(--text-sm);
+  color: var(--color-ink-muted);
+}
+
+.home-loan-banner__amount strong {
+  font-family: var(--font-heading);
+  font-size: var(--text-lg);
+  color: var(--color-ink);
+}
+
+/* Same slider as the EMI calculator drawer */
+.home-loan-banner__range {
+  width: 100%;
+  height: 6px;
+  margin: var(--space-4) 0 var(--space-3);
+  appearance: none;
+  background: linear-gradient(var(--color-primary), var(--color-primary)) no-repeat, var(--color-line-strong);
+  border-radius: var(--radius-full);
+  cursor: pointer;
+}
+
+.home-loan-banner__range::-webkit-slider-thumb {
+  width: 24px;
+  height: 24px;
+  appearance: none;
+  background: var(--color-surface);
+  border: 3px solid var(--color-primary);
+  border-radius: var(--radius-full);
+  box-shadow: var(--shadow-brand);
+}
+
+.home-loan-banner__range::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  background: var(--color-surface);
+  border: 3px solid var(--color-primary);
+  border-radius: var(--radius-full);
+  box-shadow: var(--shadow-brand);
+}
+
+.home-loan-banner__range:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 10px;
+}
+
+.home-loan-banner__ends {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--text-xs);
+  color: var(--color-ink-muted);
+}
+
+.home-loan-banner .home-loan-banner__emi {
+  margin: var(--space-5) 0 0;
+  font-family: var(--font-heading);
+  font-size: var(--text-display);
+  font-weight: var(--weight-regular);
+  line-height: 1;
+  color: var(--color-ink);
+}
+
+.home-loan-banner__emi span {
+  display: block;
+  margin-top: var(--space-2);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  line-height: 1.4;
+  color: var(--color-ink-muted);
+}
+
+/* Side spacing matches the other home sections */
+@media (min-width: 481px) {
+  .home-loan-banner { margin-inline: var(--space-5); }
+}
+
+@media (min-width: 769px) {
+  .home-loan-banner { margin-inline: calc(var(--space-6) + var(--space-2)); }
+}
+
+@media (min-width: 1025px) {
   .home-loan-banner {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    margin-inline: var(--space-7);
+  }
+
+  .home-loan-banner__text { padding: var(--space-6) var(--space-7); }
+}
+
+@media (min-width: 1201px) {
+  .home-loan-banner { margin-inline: calc(var(--space-6) * 2); }
+}
+
+/* Stacked: keep the glow behind the estimate at the bottom */
+@media (max-width: 1024px) {
+  .home-loan-banner {
+    background:
+      radial-gradient(ellipse 60% 40% at 25% 100%, color-mix(in srgb, var(--color-primary-light) 28%, transparent), transparent),
+      radial-gradient(ellipse 60% 40% at 85% 88%, color-mix(in srgb, var(--color-primary) 22%, transparent), transparent),
+      var(--color-surface);
+  }
+}
+
+@media (max-width: 640px) {
+  .home-loan-banner { border-radius: var(--radius-lg); }
+
+  .home-loan-banner__text,
+  .home-loan-banner__estimate { padding: var(--space-5) var(--space-4); }
+
+  .home-loan-banner__title { font-size: var(--text-2xl); }
+
+  .home-loan-banner__actions {
     flex-direction: column;
-    align-items: stretch;
-    margin-inline: var(--page-gutter);
-    padding: var(--space-5);
-  }
-
-  .home-loan-banner__title {
-    font-size: var(--text-2xl);
-  }
-
-  .home-loan-banner__action {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
+    width: auto;
+    border-radius: var(--radius-lg);
   }
 }

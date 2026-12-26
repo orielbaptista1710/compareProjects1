@@ -3,6 +3,7 @@ import DiscoverFeaturedProjects from './HomePageComponents/DiscoverFeaturedProje
 import RecentlyAdded from './HomePageComponents/RecentlyAdded';
 import PostPropertyBanner from './HomePageComponents/PostPropertyBanner';
 import HomeLoanBanner from './HomePageComponents/HomeLoanBanner';
+import PriceTrends from './HomePageComponents/PriceTrends';
 import HomeHero from './HomePageComponents/HomeHero';
 import BrowseByType from './HomePageComponents/BrowseByType';
 import HomeShortlist from './HomePageComponents/HomeShortlist';
@@ -106,6 +107,10 @@ function Home() {
       <section>
         <HomeLoanBanner />
       </section>
+
+      <SectionErrorBoundary name="price-trends">
+        <PriceTrends />
+      </SectionErrorBoundary>
 
 
     </div>

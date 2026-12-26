@@ -1,0 +1,133 @@
+/* Popular searches inside the hero "describe it" dropdown (ExpandableSearch).
+   Prefix: psc. The dropdown provides the padding. */
+.psc {
+  font-family: var(--font-body);
+}
+
+.psc__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.psc__label {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-heading);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--color-ink);
+}
+
+.psc__label svg {
+  color: var(--color-primary);
+}
+
+/* Tabs: same look as the hero Buy / Rent / Projects switch (.mainsearch-scopes) */
+.psc__tabs {
+  position: relative;
+  display: inline-grid;
+  max-width: 100%;
+  overflow-x: auto; /* narrow phones: tabs scroll sideways instead of being cut off */
+  scrollbar-width: none;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  background: var(--color-ink-fill);
+  border-radius: var(--radius-full);
+}
+
+.psc__tabs::-webkit-scrollbar {
+  display: none;
+}
+
+/* Blue pill that slides behind the active tab (position set inline).
+   Placed in the first grid cell, so it is exactly one tab wide even when the tabs scroll. */
+.psc__tab-indicator {
+  position: absolute;
+  grid-area: 1 / 1 / 2 / 2; /* the end lines matter: "auto" would stretch it over all tabs */
+  inset: 0;
+  border-radius: var(--radius-full);
+  background: var(--color-primary);
+  box-shadow: var(--shadow-brand);
+  transition: transform var(--dur-medium) var(--ease-spring);
+}
+
+.psc__tab {
+  position: relative; /* text sits above the sliding indicator */
+  height: 32px;
+  padding: 0 var(--space-4);
+  background: none;
+  border: none;
+  border-radius: var(--radius-full);
+  font-family: var(--font-heading);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--color-ink-muted);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--dur-medium) var(--ease-out);
+}
+
+.psc__tab:hover {
+  color: var(--color-ink);
+}
+
+.psc__tab.is-active,
+.psc__tab.is-active:hover {
+  color: var(--color-surface);
+}
+
+.psc__chips {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  animation: psc-fade var(--dur-medium) var(--ease-out);
+}
+
+.psc__chip {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 var(--space-4);
+  background: var(--color-surface-subtle);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-full);
+  font-size: var(--text-sm);
+  color: var(--color-ink);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
+}
+
+.psc__chip:hover {
+  background: var(--color-surface-tint);
+  border-color: var(--color-primary);
+  color: var(--color-primary-deep);
+}
+
+.psc__chip:focus-visible,
+.psc__tab:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+@keyframes psc-fade {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .psc__chips { animation: none; }
+  .psc__tab-indicator,
+  .psc__tab,
+  .psc__chip { transition: none; }
+}

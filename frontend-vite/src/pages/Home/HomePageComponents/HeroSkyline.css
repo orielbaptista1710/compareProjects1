@@ -1,0 +1,71 @@
+/* Skyline drawing (HeroSkyline.jsx): Home hero and customer login/signup panel */
+/* ---------- Skyline (HeroSkyline.jsx) ---------- */
+.hero-skyline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: -1;
+  width: 100%;
+  height: clamp(180px, 32vh, 320px);
+  pointer-events: none;
+}
+
+/* Gradient skyline: towers fade from brand blue at the top to a pale tint at the ground */
+.hero-skyline__far {
+  fill: url(#hero-skyline-far-fill);
+}
+
+.hero-skyline__far-top {
+  stop-color: color-mix(in srgb, var(--color-primary) 28%, var(--color-surface));
+}
+
+.hero-skyline__far-bottom {
+  stop-color: color-mix(in srgb, var(--color-primary) 8%, var(--color-surface));
+}
+
+.hero-skyline__near {
+  fill: url(#hero-skyline-near-fill);
+}
+
+.hero-skyline__near-top {
+  stop-color: color-mix(in srgb, var(--color-primary) 60%, var(--color-surface));
+}
+
+.hero-skyline__near-bottom {
+  stop-color: color-mix(in srgb, var(--color-primary) 18%, var(--color-surface));
+}
+
+.hero-skyline__window {
+  fill: color-mix(in srgb, var(--color-surface) 75%, transparent);
+}
+
+.hero-skyline__crane {
+  fill: color-mix(in srgb, var(--color-primary) 45%, transparent);
+  stroke: color-mix(in srgb, var(--color-primary) 45%, transparent);
+  stroke-width: 2;
+}
+
+.hero-skyline__fade-top {
+  stop-color: var(--color-surface);
+  stop-opacity: 0;
+}
+
+.hero-skyline__fade-bottom {
+  stop-color: var(--color-surface);
+  stop-opacity: 0.6;
+}
+
+/* Recoloured for navy panels (login/signup, customer profile): put skyline-on-navy on the panel */
+.skyline-on-navy .hero-skyline__far-top { stop-color: color-mix(in srgb, var(--color-primary) 32%, var(--color-primary-deep)); }
+.skyline-on-navy .hero-skyline__far-bottom { stop-color: var(--color-primary-deep); }
+.skyline-on-navy .hero-skyline__near-top { stop-color: var(--color-primary); }
+.skyline-on-navy .hero-skyline__near-bottom { stop-color: color-mix(in srgb, var(--color-primary) 35%, var(--color-primary-deep)); }
+
+.skyline-on-navy .hero-skyline__fade-top,
+.skyline-on-navy .hero-skyline__fade-bottom { stop-color: var(--color-primary-deep); }
+
+.skyline-on-navy .hero-skyline__crane {
+  fill: var(--color-primary-light);
+  stroke: var(--color-primary-light);
+}

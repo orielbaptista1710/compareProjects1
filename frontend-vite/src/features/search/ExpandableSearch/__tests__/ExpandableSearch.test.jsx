@@ -25,10 +25,16 @@ vi.mock("../../../../contexts/CityContext", () => ({
 
 const PropertyPage = () => <div>Property page {useParams().id}</div>;
 
+const NO_POPULAR = { residential: [], commercial: [], retail: [], industrial: [], plot: [] };
+
 // Fresh client per test so cached search results never leak between tests.
-const renderSearch = (props = {}) =>
-  render(
-    <QueryClientProvider client={new QueryClient()}>
+// Popular searches (shown when the empty box is focused) are pre-filled in the
+// cache, so focusing the box doesn't fire an extra API.get the tests don't expect.
+const renderSearch = (props = {}, popular = NO_POPULAR) => {
+  const client = new QueryClient();
+  client.setQueryData(["popular-searches", cityState.city], { city: null, links: popular });
+  return render(
+    <QueryClientProvider client={client}>
       <MemoryRouter initialEntries={["/"]}>
         <Routes>
           <Route path="/" element={<ExpandableSearch {...props} />} />
@@ -37,6 +43,7 @@ const renderSearch = (props = {}) =>
       </MemoryRouter>
     </QueryClientProvider>
   );
+};
 
 const property = (id, title) => ({ _id: id, title, price: 5000000, locality: "Baner" });
 const respond = (properties, fuzzy = false) => ({ data: { properties, fuzzy } });
@@ -190,7 +197,7 @@ describe("ExpandableSearch", () => {
     expect(screen.queryByText(/Property page/)).not.toBeInTheDocument();
   });
 
-  it("shows Full and does nothing when 4 other properties are already being compared", async () => {
+  it("shows Full when 4 other properties are being compared, and leaves the message to addToCompare", async () => {
     const result = property("p1", "Lodha Park");
     compareState.list = ["a", "b", "c", "d"].map((id) => property(id, id));
     API.get.mockResolvedValue(respond([result]));
@@ -200,7 +207,8 @@ describe("ExpandableSearch", () => {
     await user.type(screen.getByRole("combobox"), "lodha");
     await user.click(await screen.findByRole("button", { name: "Full (4)" }));
 
-    expect(addToCompare).not.toHaveBeenCalled();
+    // useCompareList refuses a 5th property and shows the "Remove one first" toast
+    expect(addToCompare).toHaveBeenCalledTimes(1);
   });
 
   it("closes on outside click but keeps the typed text, and reopens on click", async () => {
@@ -452,5 +460,25 @@ describe("ExpandableSearch", () => {
       act(() => { vi.advanceTimersByTime(3000); });
       expect(screen.getByRole("combobox", { name: "Search properties" })).toBeInTheDocument();
     });
+  });
+});
+
+describe("ExpandableSearch popular searches", () => {
+  it("shows popular searches when the empty box is focused, and hides them once typing starts", async () => {
+    API.get.mockResolvedValue(respond([]));
+    renderSearch({}, {
+      ...NO_POPULAR,
+      residential: [{ label: "Flats in Mumbai", params: { city: "Mumbai" } }],
+    });
+    const input = screen.getByRole("combobox", { name: "Search properties" });
+
+    fireEvent.focus(input);
+    expect(await screen.findByRole("link", { name: "Flats in Mumbai" })).toHaveAttribute(
+      "href",
+      "/properties?city=Mumbai"
+    );
+
+    fireEvent.change(input, { target: { value: "3 BHK" } });
+    expect(screen.queryByRole("link", { name: "Flats in Mumbai" })).not.toBeInTheDocument();
   });
 });

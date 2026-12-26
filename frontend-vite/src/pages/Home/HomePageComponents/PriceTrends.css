@@ -1,0 +1,394 @@
+/* Home "Market analytics": heading and city switch, then a bento row with the
+   price trends card (wide) and ListingStages.jsx (narrow).
+   Prefixes: market, price-trends (global CSS leaks across routes).
+   Side margins match the other home sections. */
+.market {
+  margin: var(--space-6) var(--page-gutter);
+  font-family: var(--font-body);
+  color: var(--color-ink);
+}
+
+.market__head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: var(--space-4);
+  margin-bottom: var(--space-5);
+}
+
+.market__title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+  line-height: 1.25;
+  color: var(--color-ink);
+}
+
+.market .market__subtitle {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-sm);
+  color: var(--color-ink-muted);
+}
+
+.market__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+.price-trends {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: calc(var(--radius-lg) * 2);
+  box-shadow: var(--shadow-lg);
+}
+
+.price-trends__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-5);
+  padding: var(--space-5) var(--space-5) 0;
+}
+
+.price-trends__intro { min-width: 0; }
+
+/* City switch: grey track, blue pill slides to the selected city (like Buy / Rent / Projects) */
+.price-trends__switch {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+}
+
+.price-trends__cities {
+  position: relative;
+  display: flex;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  overflow-x: auto;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  background: var(--color-ink-fill);
+  border-radius: var(--radius-full);
+}
+
+.price-trends__indicator {
+  position: absolute;
+  top: var(--space-1);
+  bottom: var(--space-1);
+  left: 0;
+  background: var(--color-primary);
+  border-radius: var(--radius-full);
+  transition: transform var(--dur-medium) var(--ease-out), width var(--dur-medium) var(--ease-out);
+}
+
+.price-trends__cities button {
+  position: relative; /* text sits above the sliding pill */
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--space-1);
+  height: 36px;
+  padding: 0 var(--space-4);
+  background: none;
+  border: 0;
+  border-radius: var(--radius-full);
+  font-family: var(--font-heading);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
+  color: var(--color-ink-muted);
+  cursor: pointer;
+  transition: color var(--dur-medium) var(--ease-out);
+}
+
+.price-trends__cities button:hover { color: var(--color-ink); }
+
+.price-trends__cities button[data-active] { color: var(--color-surface); }
+
+.price-trends__cities svg,
+.price-trends__menu svg { flex-shrink: 0; }
+
+/* The arrow of "More cities", not its city icon */
+.price-trends__cities button[aria-expanded] svg:last-child { transition: transform var(--dur-fast) var(--ease-out); }
+
+.price-trends__cities button[aria-expanded="true"] svg:last-child { transform: rotate(180deg); }
+
+.price-trends__cities button:focus-visible {
+  outline: 2px solid var(--color-primary-deep);
+  outline-offset: -2px;
+}
+
+/* "More cities" menu: same look as the navbar city picker */
+.price-trends__menu {
+  position: absolute;
+  top: calc(100% + var(--space-2));
+  right: 0;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--space-1);
+  width: 100%;
+  max-height: 380px;
+  padding: var(--space-3);
+  overflow-y: auto;
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-pop);
+  animation: price-trends-menu var(--dur-fast) var(--ease-out);
+}
+
+@keyframes price-trends-menu {
+  from { opacity: 0; transform: translateY(-4px); }
+}
+
+.price-trends__menu button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-1);
+  background: none;
+  border: 0;
+  border-radius: var(--radius-md);
+  font-family: var(--font-body);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  text-align: center;
+  color: var(--color-ink);
+  cursor: pointer;
+}
+
+.price-trends__menu svg { color: var(--color-primary); }
+.price-trends__menu button[aria-pressed="true"] svg { color: inherit; }
+
+.price-trends__menu button:hover {
+  background: var(--color-primary-tint);
+  color: var(--color-primary-dark);
+}
+
+.price-trends__menu button[aria-pressed="true"] {
+  background: var(--color-primary-deep);
+  color: var(--color-on-dark);
+}
+
+.price-trends__menu button:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .price-trends__cities { scroll-behavior: auto; }
+
+  .price-trends__indicator,
+  .price-trends__cities button,
+  .price-trends__cities button[aria-expanded] svg:last-child { transition: none; }
+
+  .price-trends__menu { animation: none; }
+}
+
+.price-trends__title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+  line-height: 1.25;
+  color: var(--color-ink);
+}
+
+.price-trends .price-trends__note {
+  max-width: 48ch;
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-sm);
+  color: var(--color-ink-muted);
+}
+
+.price-trends .price-trends__growth {
+  flex-shrink: 0;
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--text-display);
+  font-weight: var(--weight-regular);
+  line-height: 1;
+  color: var(--color-ink);
+}
+
+.price-trends__growth span {
+  display: block;
+  margin-top: var(--space-2);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  color: var(--color-ink-muted);
+}
+
+/* Set height, so the page does not jump when the chart loads; grows to match the card beside it */
+.price-trends__plot {
+  position: relative;
+  flex: 1 0 280px;
+}
+
+/* Soft blue glow behind both charts */
+.price-trends__plot,
+.listing-stages__chart {
+  background:
+    radial-gradient(ellipse 45% 60% at 30% 75%, color-mix(in srgb, var(--color-primary-light) 28%, transparent), transparent),
+    radial-gradient(ellipse 45% 60% at 80% 75%, color-mix(in srgb, var(--color-primary) 24%, transparent), transparent);
+}
+
+/* Leaves room for the year labels below the line */
+.price-trends__chart {
+  position: absolute;
+  inset: 0 0 52px;
+}
+
+/* The line's own area: room above and below for the price pill */
+.price-trends__canvas {
+  position: absolute;
+  inset: var(--space-5) 0;
+}
+
+.price-trends__canvas svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  animation: price-trends-draw var(--dur-slow) var(--ease-out);
+}
+
+/* Uncovers the line from left to right; -10px leaves room for its thickness */
+@keyframes price-trends-draw {
+  from { clip-path: inset(-10px 100% -10px 0); }
+  to { clip-path: inset(-10px 0 -10px 0); }
+}
+
+.price-trends__dot,
+.price-trends__stem,
+.price-trends__pill {
+  position: absolute;
+  transform: translate(-50%, -50%);
+}
+
+.price-trends__dot {
+  box-sizing: border-box;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--color-surface);
+  border-radius: var(--radius-full);
+  background: var(--color-primary);
+}
+
+/* From the price down to the year label */
+.price-trends__stem {
+  bottom: calc(-1 * var(--space-5));
+  width: 2px;
+  background: var(--color-primary-deep);
+  transform: translateX(-50%);
+}
+
+/* Stays inside the card on the first and last year */
+.price-trends__pill {
+  left: clamp(52px, var(--x), 100% - 52px);
+  box-sizing: border-box;
+  width: 88px;
+  border-radius: var(--radius-full);
+  background: var(--color-primary-deep);
+  color: var(--color-on-dark);
+  line-height: 36px;
+  text-align: center;
+  font-family: var(--font-heading);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}
+
+.price-trends__years {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+}
+
+.price-trends__years button {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0 0 var(--space-4);
+  background: none;
+  border: 0;
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  color: var(--color-ink-muted);
+  cursor: pointer;
+}
+
+.price-trends__years span {
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+}
+
+.price-trends__years button[aria-pressed="true"] span {
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--color-ink);
+}
+
+.price-trends__years button:focus-visible { outline: none; }
+
+.price-trends__years button:focus-visible span {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+@media (max-width: 640px) {
+  .price-trends { border-radius: var(--radius-lg); }
+
+  .price-trends__head {
+    flex-direction: column;
+    gap: var(--space-4);
+    padding: var(--space-5) var(--space-4) 0;
+  }
+
+  .price-trends__intro { width: 100%; }
+
+  /* The height cuts a row in half, which shows that the list scrolls */
+  .price-trends__menu {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    max-height: 330px;
+  }
+
+  .price-trends__years button { font-size: var(--text-xs); }
+
+  .price-trends__years span { padding-inline: var(--space-1); }
+}
+
+@media (min-width: 481px) {
+  .market { margin-inline: var(--space-5); }
+}
+
+@media (min-width: 769px) {
+  .market { margin-inline: calc(var(--space-6) + var(--space-2)); }
+}
+
+@media (min-width: 1025px) {
+  .market { margin-inline: var(--space-7); }
+
+  /* Wider than the tabs, so 18 cities fit in three rows without scrolling */
+  .price-trends__menu {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    width: 680px;
+  }
+
+  /* Full width again when there is no stage card for the city */
+  .market__grid:has(.listing-stages) { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+}
+
+@media (min-width: 1201px) {
+  .market { margin-inline: calc(var(--space-6) * 2); }
+}

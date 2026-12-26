@@ -1,5 +1,5 @@
-// Picks properties to recommend next to a short shortlist, from listings the
-// Home page has already loaded (no extra API calls). Ranked by how closely a
+// Picks properties to recommend next to a short shortlist, from the recent
+// listings HomeShortlist passes in. Ranked by how closely a
 // candidate matches what the customer saved: same locality/city, similar
 // budget (within ±30% of the shortlist's median price) and same property type.
 

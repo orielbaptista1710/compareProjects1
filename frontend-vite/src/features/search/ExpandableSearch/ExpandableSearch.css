@@ -108,6 +108,17 @@
   contain: layout style;
 }
 
+/* Popular searches while the box is focused and empty (PopularSearchChips) */
+.search-results-dropdown--popular {
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  overflow-y: auto;
+}
+
+/* No popular searches loaded: don't show an empty box */
+.search-results-dropdown--popular:empty {
+  display: none;
+}
+
 /* Only the rows scroll; the header and footer stay in place. */
 .search-results-list {
   flex: 1 1 auto;

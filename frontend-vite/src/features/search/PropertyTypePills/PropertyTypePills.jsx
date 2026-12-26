@@ -1,11 +1,11 @@
 import React, { useMemo, useCallback, useState, useRef } from "react";
-import { Home, ChevronDown, ChevronUp } from "lucide-react";
+import { Home, ChevronDown, ChevronUp, Check } from "lucide-react";
 import { PROPERTY_TYPE_CONFIG } from "../../../assests/constants/propertyTypeConfig";
 import { useOutsideClick } from "../../../hooks/useOutsideClick";
 import { useEscapeKey } from "../../../hooks/useEscapeKey";
 import "./PropertyTypePills.css";
 
-const PropertyTypePills = ({ valueMap, onChange }) => {
+const PropertyTypePills = ({ valueMap, onChange, emptyLabel = "Property type" }) => {
   const sections = useMemo(() => PROPERTY_TYPE_CONFIG, []);
   const [open, setOpen] = useState(false);
   const [expandedKey, setExpandedKey] = useState(sections[0]?.key);
@@ -39,14 +39,23 @@ const PropertyTypePills = ({ valueMap, onChange }) => {
 
   const summaryLabel =
     selectedLabels.length === 0
-      ? floated ? "Any type" : "Property type"
+      ? floated ? "Any type" : emptyLabel
       : selectedLabels.length === 1
       ? selectedLabels[0]
       : `${selectedLabels[0]} +${selectedLabels.length - 1}`;
 
   return (
     <div className="ptp-wrapper" ref={wrapperRef}>
-      <button type="button" className="ptp-trigger" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-haspopup="true" data-floated={floated || undefined}>
+      <button
+        type="button"
+        className="ptp-trigger"
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        aria-haspopup="true"
+        // Keeps "Property type" in the name when the visible text is a value or hint
+        aria-label={summaryLabel === "Property type" ? undefined : `Property type: ${summaryLabel}`}
+        data-floated={floated || undefined}
+      >
         <Home size={18} className="ptp-trigger-icon" aria-hidden="true" />
         <span className="ptp-trigger-label">{summaryLabel}</span>
         {open ? <ChevronUp size={16} className="ptp-trigger-chevron" aria-hidden="true" /> : <ChevronDown size={16} className="ptp-trigger-chevron" aria-hidden="true" />}
@@ -83,8 +92,19 @@ const PropertyTypePills = ({ valueMap, onChange }) => {
                           aria-pressed={active}
                           onClick={() => handleToggle(section.target, item.value, currentValue)}
                         >
-                          {Icon && <Icon className="ptp-icon" size={14} strokeWidth={2} aria-hidden="true" />}
-                          <span>{item.label}</span>
+                          <span className="ptp-tile-icon" aria-hidden="true">
+                            {Icon ? (
+                              <Icon className="ptp-icon" size={16} strokeWidth={1.75} />
+                            ) : (
+                              <span className="ptp-tile-badge">{item.badge}</span>
+                            )}
+                          </span>
+                          <span className="ptp-tile-label">{item.label}</span>
+                          {active && (
+                            <span className="ptp-tile-check" aria-hidden="true">
+                              <Check size={12} strokeWidth={3} />
+                            </span>
+                          )}
                         </button>
                       );
                     })}

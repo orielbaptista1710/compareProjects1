@@ -1,12 +1,14 @@
 // src/pages/Home/HeroSearch/MainSearchBar.jsx
-import { useState, useCallback } from "react";
+import { useState, useCallback, useContext } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Search } from "lucide-react";
+import { Search, MapPin, Building2 } from "lucide-react";
 import ExpandableSearch from "../ExpandableSearch/ExpandableSearch";
 import LocationSearchBar from "../LocationSearchBar/LocationSearchBar";
 import PropertyTypePills from "../PropertyTypePills/PropertyTypePills";
 import { useCity } from "../../../contexts/CityContext";
+import { AuthContext } from "../../../contexts/AuthContext";
 import { LISTED_BY } from "../../../constants/roles";
+import { postPropertyPath } from "../../../utils/postPropertyPath";
 import "./MainSearchBar.css";
 
 const buildQueryString = (params) => {
@@ -24,19 +26,21 @@ const buildQueryString = (params) => {
 
 // Scope choice: these params are the same ones the header's Projects / Buy / Rent
 // links send (see SCOPE_KEYS in utils/filters.schema.js). Exactly one is always active.
+// Shown in this order (Buy, Rent, Projects); Buy is the default.
 const SCOPES = [
-  { id: "projects", label: "Projects", params: { listedBy: LISTED_BY.DEVELOPER } },
   { id: "buy", label: "Buy", params: { intent: "buy" } },
   { id: "rent", label: "Rent", params: { intent: "rent" } },
+  { id: "projects", label: "Projects", params: { listedBy: LISTED_BY.DEVELOPER } },
 ];
 
 export default function MainSearchBar() {
   const navigate = useNavigate();
+  const auth = useContext(AuthContext);
   const { setCity } = useCity();
 
   const [location, setLocation] = useState(null);
   const [pillFilters, setPillFilters] = useState({});
-  const [scopeId, setScopeId] = useState("projects");
+  const [scopeId, setScopeId] = useState("buy");
 
   const handlePillChange = useCallback((target, values) => {
     setPillFilters((prev) => ({ ...prev, [target]: values }));
@@ -64,7 +68,14 @@ export default function MainSearchBar() {
     <div className="mainsearch-bar">
       <div className="mainsearch-card">
         <div className="mainsearch-tabs">
-          <div className="mainsearch-scopes" role="group" aria-label="Search scope">
+          <div
+            className="mainsearch-scopes"
+            role="group"
+            aria-label="Search scope"
+            data-active={SCOPES.findIndex((option) => option.id === scopeId)}
+          >
+            {/* Blue pill that slides behind the active tab */}
+            <span className="mainsearch-scope-indicator" aria-hidden="true" />
             {SCOPES.map(({ id, label }) => (
               <button
                 key={id}
@@ -77,7 +88,7 @@ export default function MainSearchBar() {
               </button>
             ))}
           </div>
-          <Link to="/post-property" className="mainsearch-post-link">
+          <Link to={postPropertyPath(auth?.currentUser)} className="mainsearch-post-link">
             Selling? Post your property free <span aria-hidden="true">→</span>
           </Link>
         </div>
@@ -85,20 +96,26 @@ export default function MainSearchBar() {
         {/* Structured search — builds a /properties listing query. */}
         <div className="mainsearch-row">
           <div className="mainsearch-field mainsearch-field-location">
-            <span className="mainsearch-field-label">Location</span>
-            <LocationSearchBar onSelect={setLocation} onSubmit={handleSearch} />
+            <span className="mainsearch-field-icon" aria-hidden="true"><MapPin size={18} /></span>
+            <div className="mainsearch-field-body">
+              <span className="mainsearch-field-label">Location</span>
+              <LocationSearchBar onSelect={setLocation} onSubmit={handleSearch} placeholder="City, locality or project" />
+            </div>
           </div>
 
           <span className="mainsearch-divider" aria-hidden="true" />
 
           <div className="mainsearch-field mainsearch-field-type">
-            <span className="mainsearch-field-label">Property type</span>
-            <PropertyTypePills valueMap={pillFilters} onChange={handlePillChange} />
+            <span className="mainsearch-field-icon" aria-hidden="true"><Building2 size={18} /></span>
+            <div className="mainsearch-field-body">
+              <span className="mainsearch-field-label">Property type</span>
+              <PropertyTypePills valueMap={pillFilters} onChange={handlePillChange} emptyLabel="Any type" />
+            </div>
           </div>
 
           <button type="button" className="mainsearch-btn" onClick={handleSearch}>
-            <Search size={18} aria-hidden="true" />
-            Search
+            <Search size={20} aria-hidden="true" />
+            <span className="mainsearch-btn-label">Search</span>
           </button>
         </div>
 

@@ -1,21 +1,22 @@
 /* Home "Your shortlist". Prefix: home-shortlist__ (CSS is global). Tokens only.
-   Width and side padding match .dfp-section (Featured Projects) so the sections line up.
-   One-row carousel: 1 card per view on phones, 2 on tablets, 3 on desktop.
-   Fewer than 3 cards (saved + recommended) stretch to fill the row. */
+   Its outer edges match .dfp-section (Featured Projects).
+   One-row carousel: 1 card per view on phones, 2 on tablets, 3 on small
+   laptops, 4 on desktop. Fewer than 4 cards (saved + recommended) stretch to fill the row. */
 .home-shortlist {
-  max-width: 1500px;
   margin: 0 auto;
   padding: var(--space-6) var(--space-4) 0;
   font-family: var(--font-body);
   color: var(--color-ink);
 }
 
+/* ── Header ── */
 .home-shortlist__header {
   display: flex;
-  align-items: flex-end;
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
-  gap: var(--space-3);
-  margin-bottom: var(--space-4);
+  gap: var(--space-4);
+  margin-bottom: var(--space-5);
 }
 
 .home-shortlist__title {
@@ -23,45 +24,92 @@
   font-family: var(--font-heading);
   font-size: var(--text-xl);
   font-weight: var(--weight-bold);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
   color: var(--color-ink);
 }
 
 .home-shortlist__subtitle {
-  margin: var(--space-1) 0 0;
+  margin: var(--space-2) 0 0;
   font-size: var(--text-sm);
   color: var(--color-ink-muted);
 }
 
+.home-shortlist__controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.home-shortlist__arrows {
+  display: flex;
+  gap: var(--space-2);
+}
+
+/* Everything already fits: no arrows */
+.home-shortlist__arrows:not(:has(button:enabled)) {
+  display: none;
+}
+
+.home-shortlist__arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-height);
+  height: var(--control-height);
+  padding: 0;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  cursor: pointer;
+  transition: background var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+}
+
+.home-shortlist__arrow:hover:enabled {
+  background: var(--color-primary);
+  color: var(--color-on-dark);
+}
+
+.home-shortlist__arrow:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
 .home-shortlist__view-all {
-  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: var(--control-height);
+  padding: 0 var(--space-5);
+  border-radius: var(--radius-full);
+  background: var(--color-primary);
+  color: var(--color-on-dark);
+  font-family: var(--font-heading);
   font-size: var(--text-sm);
   font-weight: var(--weight-semibold);
-  color: var(--color-primary);
   text-decoration: none;
-  border-radius: var(--radius-sm);
+  white-space: nowrap;
+  transition: background var(--dur-fast) var(--ease-out);
 }
 
 .home-shortlist__view-all:hover {
-  text-decoration: underline;
+  background: var(--color-primary-dark);
 }
 
-.home-shortlist__carousel {
-  position: relative;
-}
-
-/* One row only: cards beyond the visible ones scroll sideways, never wrap.
-   Phones: 1 card + a peek of the next. Tablets: 2 per view. Desktop: 3 per view. */
+/* ── Row: cards beyond the visible ones scroll sideways, never wrap ── */
 .home-shortlist__list {
   display: flex;
   gap: var(--space-4);
   margin: 0;
-  padding: 0 0 var(--space-2);
+  padding: 0;
   list-style: none;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   scroll-behavior: smooth;
   overscroll-behavior-x: contain;
   scrollbar-width: none;
+  border-radius: var(--radius-lg); /* cards are cut off with round corners */
 }
 
 .home-shortlist__list::-webkit-scrollbar {
@@ -70,92 +118,65 @@
 
 .home-shortlist__item {
   display: flex;
-  flex: 0 0 85%;
+  flex: 0 0 88%;
   min-width: 0;
   scroll-snap-align: start;
 }
 
-.home-shortlist__arrow {
-  position: absolute;
-  top: 40%;
-  z-index: 2;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-full);
-  background: var(--color-surface);
-  color: var(--color-ink);
-  box-shadow: var(--shadow-md);
-  cursor: pointer;
-  transform: translateY(-50%);
-  transition: opacity var(--dur-fast) var(--ease-out);
-}
-
-.home-shortlist__arrow--prev {
-  left: calc(var(--space-3) * -1);
-}
-
-.home-shortlist__arrow--next {
-  right: calc(var(--space-3) * -1);
-}
-
-.home-shortlist__arrow:hover {
-  color: var(--color-primary);
-}
-
-.home-shortlist__arrow:focus-visible {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 2px;
-}
-
-.home-shortlist__arrow:disabled {
-  opacity: 0;
-  pointer-events: none;
-}
-
+/* ── Card: photo to the edges, price tab on it ── */
 .home-shortlist__card {
   position: relative;
   display: flex;
+  flex-direction: column;
   width: 100%;
+  box-sizing: border-box;
   overflow: hidden;
   border: 1px solid var(--color-line);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   background: var(--color-surface);
-  transition:
-    box-shadow var(--dur-fast) var(--ease-out),
-    border-color var(--dur-fast) var(--ease-out);
+  transition: border-color var(--dur-medium) var(--ease-out);
 }
 
 .home-shortlist__card:hover {
-  border-color: var(--color-primary-light);
-  box-shadow: var(--shadow-md);
+  border-color: var(--color-primary);
 }
 
 .home-shortlist__link {
+  flex: 1;
   display: flex;
   flex-direction: column;
   width: 100%;
+  min-width: 0;
+  border-radius: inherit;
   color: inherit;
   text-decoration: none;
+}
+
+.home-shortlist__photo {
+  position: relative;
+  overflow: hidden;
+  background: var(--color-ink-fill);
 }
 
 .home-shortlist__img {
   display: block;
   width: 100%;
-  height: 206px;
+  height: 190px;
   object-fit: cover;
-  background: var(--color-ink-fill);
+  transition: transform var(--dur-slow) var(--ease-out);
+}
+
+.home-shortlist__link:hover .home-shortlist__img {
+  transform: scale(1.04);
 }
 
 .home-shortlist__body {
+  flex: 1;
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
-  padding: var(--space-3) var(--space-4) var(--space-4);
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-3) var(--space-4) 0;
 }
 
 .home-shortlist__name {
@@ -163,7 +184,7 @@
   font-family: var(--font-heading);
   font-size: var(--text-md);
   font-weight: var(--weight-semibold);
-  line-height: 1.3;
+  line-height: 1.35;
   color: var(--color-ink);
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -180,107 +201,152 @@
   color: var(--color-ink-muted);
 }
 
+.home-shortlist__location svg {
+  flex: none;
+  color: var(--color-primary);
+}
+
 .home-shortlist__location span {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.home-shortlist__price {
-  margin: var(--space-1) 0 0;
-  font-family: var(--font-heading);
-  font-size: var(--text-md);
-  font-weight: var(--weight-bold);
+/* 2 BHK · Flats/Apartments */
+.home-shortlist__facts {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
   color: var(--color-ink);
+}
+
+/* White tab cut into the photo's bottom corner, joined to the card below */
+.home-shortlist__price {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  margin: 0;
+  padding: var(--space-2) var(--space-4) 0;
+  border-top-right-radius: var(--radius-lg);
+  background: var(--color-surface);
+  font-family: var(--font-heading);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+  line-height: 1.3;
+  color: var(--color-primary);
+}
+
+.home-shortlist__actions {
+  display: flex;
+  gap: var(--space-2);
+  padding: var(--space-4);
+}
+
+.home-shortlist__btn {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  height: var(--control-height);
+  padding: 0 var(--space-3);
+  box-sizing: border-box;
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-primary);
+  font-family: var(--font-heading);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background var(--dur-fast) var(--ease-out);
+}
+
+.home-shortlist__btn:hover {
+  background: color-mix(in srgb, var(--color-primary) 10%, var(--color-surface));
+}
+
+.home-shortlist__btn--primary {
+  background: var(--color-primary);
+  color: var(--color-on-dark);
+}
+
+.home-shortlist__btn--primary:hover {
+  background: var(--color-primary-dark);
+}
+
+/* ── On the photo ── */
+.home-shortlist__badge {
+  position: absolute;
+  top: var(--space-3);
+  left: var(--space-3);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-primary-deep);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+}
+
+.home-shortlist__badge svg {
+  color: var(--color-primary);
 }
 
 .home-shortlist__heart {
   position: absolute;
-  top: var(--space-2);
-  right: var(--space-2);
+  top: var(--space-3);
+  right: var(--space-3);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
   padding: 0;
-  border: 1px solid var(--color-line);
+  border: none;
   border-radius: var(--radius-full);
   background: var(--color-surface);
-  color: var(--color-like);
+  color: var(--color-ink-muted);
   cursor: pointer;
-  box-shadow: var(--shadow-sm);
+  transition: color var(--dur-fast) var(--ease-out);
+}
+
+.home-shortlist__heart:hover,
+.home-shortlist__heart--saved {
+  color: var(--color-like);
 }
 
 .home-shortlist__heart--saved svg {
   fill: currentColor;
 }
 
-.home-shortlist__heart:not(.home-shortlist__heart--saved) {
-  color: var(--color-ink-muted);
-}
-
-.home-shortlist__heart:not(.home-shortlist__heart--saved):hover {
-  color: var(--color-like);
-}
-
-/* Recommended cards: same card, set apart by a badge and why-chips. */
-.home-shortlist__card--rec {
-  border-style: dashed;
-  border-color: var(--color-line-strong);
-}
-
-.home-shortlist__badge {
-  position: absolute;
-  top: var(--space-2);
-  left: var(--space-2);
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  padding: var(--space-1) var(--space-2);
-  border-radius: var(--radius-full);
-  background: var(--color-primary);
-  color: var(--color-on-dark);
-  font-size: var(--text-xs);
-  font-weight: var(--weight-semibold);
-  letter-spacing: 0.02em;
-}
-
-.home-shortlist__reasons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1);
-  margin: var(--space-2) 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.home-shortlist__reason {
-  padding: 2px var(--space-2);
-  border-radius: var(--radius-full);
-  background: var(--color-primary-tint);
-  color: var(--color-primary-dark);
-  font-size: var(--text-xs);
-  font-weight: var(--weight-medium);
-}
-
 .home-shortlist__view-all:focus-visible,
-.home-shortlist__link:focus-visible,
+.home-shortlist__arrow:focus-visible,
+.home-shortlist__btn:focus-visible,
 .home-shortlist__heart:focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;
+}
+
+.home-shortlist__link:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px; /* the row clips anything outside the card */
+}
+
+@media (min-width: 481px) {
+  .home-shortlist {
+    padding-inline: var(--space-5); /* 24px */
+  }
 }
 
 @media (min-width: 600px) {
   /* 2 per view: (100% - 1 gap) / 2 */
   .home-shortlist__item {
     flex-basis: calc((100% - var(--space-4)) / 2);
-  }
-}
-
-@media (min-width: 481px) {
-  .home-shortlist {
-    padding-inline: var(--space-5); /* 24px */
   }
 }
 
@@ -299,17 +365,9 @@
     font-size: var(--text-2xl);
   }
 
-  .home-shortlist__list {
-    gap: var(--space-5);
-  }
-
   /* 3 per view: (100% - 2 gaps) / 3 */
   .home-shortlist__item {
-    flex-basis: calc((100% - 2 * var(--space-5)) / 3);
-  }
-
-  .home-shortlist__img {
-    height: 186px;
+    flex-basis: calc((100% - 2 * var(--space-4)) / 3);
   }
 }
 
@@ -317,9 +375,18 @@
   .home-shortlist {
     padding: var(--space-7) calc(var(--space-6) * 2) 0;  /* 64px */
   }
+
+  /* 4 per view: (100% - 3 gaps) / 4 */
+  .home-shortlist__item {
+    flex-basis: calc((100% - 3 * var(--space-4)) / 4);
+  }
+
+  .home-shortlist__list--fill-3 .home-shortlist__item {
+    flex-basis: calc((100% - 2 * var(--space-4)) / 3);
+  }
 }
 
-/* 1 or 2 saved properties: stretch to fill the row instead of leaving blank space.
+/* 1 or 2 cards (3 on desktop, above): stretch to fill the row instead of leaving blank space.
    Placed after the breakpoint rules so it wins at every width. */
 .home-shortlist__list--fill-1 .home-shortlist__item {
   flex-basis: 100%;
@@ -329,25 +396,46 @@
   .home-shortlist__list--fill-2 .home-shortlist__item {
     flex-basis: calc((100% - var(--space-4)) / 2);
   }
-}
 
-@media (min-width: 1025px) {
-  .home-shortlist__list--fill-2 .home-shortlist__item {
-    flex-basis: calc((100% - var(--space-5)) / 2);
+  /* A single card is wide: photo beside the text */
+  .home-shortlist__list--fill-1 .home-shortlist__link {
+    flex-direction: row;
   }
 
-  /* A single wide card would look stretched; give its photo more room. */
+  /* Buttons sit under the text, beside the photo */
+  .home-shortlist__list--fill-1 .home-shortlist__body {
+    padding-bottom: calc(var(--control-height) + var(--space-5));
+  }
+
+  .home-shortlist__list--fill-1 .home-shortlist__actions {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 45%;
+    box-sizing: border-box;
+  }
+
+  .home-shortlist__list--fill-1 .home-shortlist__photo {
+    flex: 0 0 55%;
+  }
+
   .home-shortlist__list--fill-1 .home-shortlist__img {
-    height: 320px;
+    height: 260px;
   }
 
-  .home-shortlist__list--fill-2 .home-shortlist__img {
-    height: 260px;
+  /* Keeps the name clear of the heart, which sits over the text here */
+  .home-shortlist__list--fill-1 .home-shortlist__name {
+    padding-right: var(--space-7);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .home-shortlist__card {
+  .home-shortlist__list {
+    scroll-behavior: auto;
+  }
+
+  .home-shortlist__card,
+  .home-shortlist__img {
     transition: none;
   }
 }

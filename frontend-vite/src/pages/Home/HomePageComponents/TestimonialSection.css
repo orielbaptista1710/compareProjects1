@@ -37,9 +37,8 @@
 .ts-container {
   position: relative;
   z-index: 1;
-  max-width: 1280px;
   margin: 0 auto;
-  padding: 0 40px;
+  padding: 0 calc(var(--space-6) + var(--space-2));
   display: grid;
   grid-template-columns: 320px 1fr;
   gap: 64px;
@@ -349,6 +348,13 @@
    ============================================================ */
 
 /* Tablet */
+/* Wide screens: full width, same side spacing as the other home sections */
+@media (min-width: 1201px) {
+  .ts-container {
+    padding: 0 calc(var(--space-6) * 2);
+  }
+}
+
 @media (max-width: 1024px) {
   .ts-container {
     grid-template-columns: 280px 1fr;
