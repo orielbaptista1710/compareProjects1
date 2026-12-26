@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 
 export function useHeaderScroll(offset = 10) {
-  const [isScrolled, setIsScrolled] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(() => window.scrollY > offset);
 
   useEffect(() => {
     const handleScroll = () => {

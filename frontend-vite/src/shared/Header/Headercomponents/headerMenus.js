@@ -1,11 +1,14 @@
 // Content of the "For Owners" and "For Agents" header menus (HeaderMegaMenu).
-// signupPath is where "Post Property" (list item and banner button) goes.
+// signupPath is where "Post Property" (list item and banner button) goes when
+// signed out; postAs is the role it is meant for once signed in.
 // items are placeholders until those pages exist; they render as "Coming soon".
+import { LISTED_BY } from "../../../constants/roles";
 
 export const OWNER_MENU = Object.freeze({
   label: "For Owners",
   railLabel: "Owner Offerings",
   signupPath: "/customer-signup",
+  postAs: LISTED_BY.OWNER,
   items: ["Owner Services"],
   banner: Object.freeze({
     title: "Sell faster at the right price!",
@@ -17,6 +20,7 @@ export const AGENT_MENU = Object.freeze({
   label: "For Agents",
   railLabel: "Agent Offerings",
   signupPath: "/agent-signup",
+  postAs: LISTED_BY.AGENT,
   items: ["Agent Services"],
   banner: Object.freeze({
     title: "Reach more buyers with your listings!",
@@ -28,7 +32,7 @@ export const AGENT_MENU = Object.freeze({
 // Every link is basePath plus its params: plain /properties filters, values exactly
 // as stored on Property (backend/models/Property.js enums). params are [key, value]
 // pairs so a key can repeat (furnishing=Furnished&furnishing=Fully Furnished).
-// banner.to "post" means Post Property: signup when signed out, /post-property when in.
+// banner.to "post" means Post Property: signup when signed out, utils/postPropertyPath.js when in.
 // basePath + params as a link, e.g. ("/properties?intent=rent", [["bhk","2"]])
 // -> "/properties?intent=rent&bhk=2". A key given twice is repeated.
 export const buildBrowseHref = (basePath, params = []) => {

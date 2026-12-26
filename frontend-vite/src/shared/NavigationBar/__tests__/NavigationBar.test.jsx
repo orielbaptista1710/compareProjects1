@@ -46,7 +46,7 @@ describe("NavigationBar loans dropdown", () => {
     expect(screen.queryByText("Home loan")).not.toBeInTheDocument();
 
     fireEvent.click(trigger);
-    fireEvent.pointerDown(document.body);
+    fireEvent.mouseDown(document.body);
     expect(screen.queryByText("Home loan")).not.toBeInTheDocument();
   });
 

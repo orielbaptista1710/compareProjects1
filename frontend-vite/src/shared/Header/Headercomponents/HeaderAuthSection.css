@@ -201,18 +201,20 @@
   color: var(--color-error-text);
 }
 
-/* ── Mobile drawer (white background) ── */
+/* Only the drawer has room for the words */
+.profile-login-label { display: none; }
+
+/* ── Mobile drawer (navy, like the bar) ── */
 @media (max-width: 1199px) {
   .profile-icon-link {
     width: 100%;
-    border-radius: var(--radius-sm);
-    border-color: var(--color-line-strong);
-    color: var(--color-primary);
+    gap: var(--space-2);
+    font-size: var(--text-body);
+    font-weight: var(--weight-semibold);
+    text-decoration: none;
   }
 
-  .profile-icon-link:hover {
-    background: var(--color-primary-tint);
-  }
+  .profile-login-label { display: inline; }
 
   .profile-dropdown-wrapper {
     width: 100%;
@@ -223,46 +225,21 @@
   .profile-trigger-btn {
     width: 100%;
     justify-content: flex-start;
-    padding: 0 var(--space-4) 0 var(--space-2);
-    border-radius: var(--radius-sm);
-    border-color: var(--color-line-strong);
-    color: var(--color-ink);
-  }
-
-  .profile-trigger-btn:hover {
-    background: var(--color-primary-tint);
-  }
-
-  .profile-avatar {
-    background: var(--color-primary);
-    color: var(--color-surface);
   }
 
   .profile-name {
     display: block;
     flex: 1;
     text-align: left;
-    color: var(--color-ink);
     max-width: none;
-  }
-
-  .profile-chevron {
-    color: var(--color-ink-muted);
-    margin-left: auto;
   }
 
   /* Inline dropdown on mobile — not absolute */
   .profile-dropdown-menu {
     position: static;
-    border-radius: var(--radius-sm);
-    box-shadow: none;
     margin-top: var(--space-2);
-    background: var(--color-primary-tint);
+    box-shadow: none;
     animation: none;
-  }
-
-  .profile-dropdown-header {
-    padding: var(--space-2) var(--space-3);
   }
 
   .loading-text {
@@ -270,7 +247,5 @@
     width: 100%;
     text-align: center;
     padding: var(--space-3);
-    color: var(--color-primary);
-    font-weight: var(--weight-semibold);
   }
 }

@@ -4,7 +4,7 @@ import { useNavigate, useLocation } from "react-router-dom";
 
 import { Search, MapPin, ChevronDown } from "lucide-react";
 import { TOP_SELECTOR_CITIES } from "../../../database/citySelectorData";
-import { useOutsideClick } from "../../../hooks/useOutsideClick";
+import { useHoverMenu } from "../hooks/useHoverMenu";
 import { useCity, DEFAULT_CITY } from "../../../contexts/CityContext";
 import "./CitySelector.css";
 
@@ -17,23 +17,22 @@ import "./CitySelector.css";
   const navigate = useNavigate();
   const location = useLocation();
 
-  // State for dropdown visibility and search input
-  const [open, setOpen] = useState(false);
+  // Open/close shared with the other header menus: hover on desktop, click/tap
+  // toggles, Escape / outside click close it. panelRef is left out on purpose:
+  // its auto-placement would shift this dropdown off its trigger.
+  const { open, close, toggle, rootRef, rootProps } = useHoverMenu();
   const [search, setSearch] = useState("");
-  const wrapperRef = useRef(null);
+  const inputRef = useRef(null);
 
   // Context for managing selected city
   const { city, setCity } = useCity();
-
-  // Close dropdown on outside click
-  useOutsideClick(open, [wrapperRef], () => setOpen(false));
 
   /**
    * Centralized city selection handler
    */
   const handleSelectCity = useCallback((selectedCity) => {
     setCity(selectedCity);      // still update context (for non-Properties pages)
-    setOpen(false);
+    close();
     setSearch("");
 
     // If already on /properties, push city into URL so the page reacts immediately
@@ -47,7 +46,7 @@ import "./CitySelector.css";
       params.delete("locality"); // stale locality from old city
       navigate(`/properties?${params.toString()}`, { replace: true });
     }
-  }, [setCity, navigate, location]);
+  }, [setCity, navigate, location, close]);
 
   /**
    * Reset city selection
@@ -69,11 +68,16 @@ import "./CitySelector.css";
   }, [search]);
 
   return (
-    <div className="city-wrapper" ref={wrapperRef}>
+    <div className="city-wrapper" ref={rootRef} {...rootProps}>
       {/* Trigger */}
       <button
         className="city-trigger"
-        onClick={() => setOpen((p) => !p)}
+        onClick={() => {
+          toggle();
+          // Focus the search only on click: on hover it would keep the menu
+          // open (useHoverMenu stays open while focus is inside).
+          requestAnimationFrame(() => inputRef.current?.focus());
+        }}
         aria-expanded={open}
         aria-haspopup="listbox"
       >
@@ -93,7 +97,7 @@ import "./CitySelector.css";
               placeholder="Select or type your city"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              autoFocus
+              ref={inputRef}
             />
           </div>
 
@@ -107,7 +111,7 @@ import "./CitySelector.css";
           )}
 
           {/* Cities */}
-          <p className="city-title">Top Cities</p>
+          <p className="city-title">Top cities</p>
 
           <div className="city-grid">
             {filteredCities.length === 0 ? (

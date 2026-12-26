@@ -3,6 +3,7 @@
 // developer login page. Sends a lead to POST /api/leads/developer.
 import { useState, useRef, useEffect, useCallback } from "react";
 import { X, Check, CircleCheck } from "lucide-react";
+import toast from "react-hot-toast";
 import API from "../../api/api";
 import { useOutsideClick } from "../../hooks/useOutsideClick";
 import { useEscapeKey } from "../../hooks/useEscapeKey";
@@ -42,13 +43,15 @@ const INITIAL_FORM = {
   developerContactConsent: false,
 };
 
+// One id, so a repeated failure replaces its toast instead of stacking.
+const showError = (message) => toast.error(message, { id: "developer-request" });
+
 const isFormEmpty = (f) =>
   !f.developerFullName && !f.companyName && !f.developerEmail && !f.developerPhone;
 
 const DeveloperPopup = ({ isOpen, onClose }) => {
   const [submitting, setSubmitting] = useState(false);
   const [formData, setFormData] = useState(INITIAL_FORM);
-  const [errorMsg, setErrorMsg] = useState("");
   // null | "created" | "duplicate"
   const [result, setResult] = useState(null);
   const panelRef = useRef(null);
@@ -61,7 +64,6 @@ const DeveloperPopup = ({ isOpen, onClose }) => {
     setPrevIsOpen(isOpen);
     if (!isOpen) {
       setFormData(INITIAL_FORM);
-      setErrorMsg("");
       setResult(null);
     }
   }
@@ -99,30 +101,29 @@ const DeveloperPopup = ({ isOpen, onClose }) => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setErrorMsg("");
 
     const name = formData.developerFullName.trim();
     const company = formData.companyName.trim();
     const email = formData.developerEmail.trim();
 
     if (!name || !company || !email || !formData.developerPhone) {
-      setErrorMsg("Please fill in all fields.");
+      showError("Please fill in all fields.");
       return;
     }
     if (name.length < 2) {
-      setErrorMsg("Please enter your full name.");
+      showError("Please enter your full name.");
       return;
     }
     if (!isValidEmail(email)) {
-      setErrorMsg("Enter a valid email address.");
+      showError("Enter a valid email address.");
       return;
     }
     if (!/^[6-9]\d{9}$/.test(formData.developerPhone)) {
-      setErrorMsg("Enter a valid 10-digit mobile number.");
+      showError("Enter a valid 10-digit mobile number.");
       return;
     }
     if (!formData.developerContactConsent) {
-      setErrorMsg("Please agree to be contacted so our team can call you.");
+      showError("Please agree to be contacted so our team can call you.");
       return;
     }
 
@@ -140,7 +141,7 @@ const DeveloperPopup = ({ isOpen, onClose }) => {
       // 200 = same email/phone already sent a request in the last 24h.
       setResult(res.status === 200 ? "duplicate" : "created");
     } catch {
-      setErrorMsg("Something went wrong. Please try again.");
+      showError("Something went wrong. Please try again.");
     } finally {
       setSubmitting(false);
       resetTurnstile(); // the token is single-use
@@ -287,8 +288,6 @@ const DeveloperPopup = ({ isOpen, onClose }) => {
                     <a href="/privacy-policy" target="_blank" rel="noopener noreferrer">privacy policy</a>.
                   </span>
                 </label>
-
-                {errorMsg && <p className="dp-error-text" role="alert">{errorMsg}</p>}
 
                 {turnstileWidget}
 

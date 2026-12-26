@@ -37,7 +37,7 @@ describe("CompareBar", () => {
 
     expect(screen.getByText("Skyline Heights")).toBeInTheDocument();
     expect(screen.getByText("Green Valley")).toBeInTheDocument();
-    expect(screen.getByText("2 selected")).toBeInTheDocument();
+    expect(screen.getByText("2 of 4 selected")).toBeInTheDocument();
   });
 
   it("removes a property by id", () => {

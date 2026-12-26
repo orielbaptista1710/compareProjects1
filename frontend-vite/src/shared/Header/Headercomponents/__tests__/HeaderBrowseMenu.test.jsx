@@ -5,16 +5,18 @@ import { MemoryRouter } from "react-router-dom";
 import HeaderBrowseMenu from "../HeaderBrowseMenu";
 import { BROWSE_MENUS, buildBrowseHref } from "../headerMenus";
 
+vi.mock("../../../../config/features", () => ({ CUSTOMER_LISTINGS_ENABLED: true }));
+
 // Desktop (>= 1200px) unless a test says otherwise
 const setDesktop = (isDesktop) => {
   vi.stubGlobal("matchMedia", vi.fn().mockReturnValue({ matches: isDesktop }));
 };
 
-const renderMenu = (menu = BROWSE_MENUS.rent, { closeMenu = vi.fn(), signedIn = false } = {}) => {
+const renderMenu = (menu = BROWSE_MENUS.rent, { closeMenu = vi.fn(), currentUser = null } = {}) => {
   render(
     <MemoryRouter>
       <ul>
-        <HeaderBrowseMenu menu={menu} closeMenu={closeMenu} signedIn={signedIn} />
+        <HeaderBrowseMenu menu={menu} closeMenu={closeMenu} currentUser={currentUser} />
       </ul>
     </MemoryRouter>
   );
@@ -79,7 +81,7 @@ describe("HeaderBrowseMenu", () => {
 
     fireEvent.pointerLeave(item, { pointerType: "mouse" });
     expect(toggle).toHaveAttribute("aria-expanded", "true"); // grace period
-    act(() => vi.advanceTimersByTime(200));
+    act(() => vi.advanceTimersByTime(350));
     expect(toggle).toHaveAttribute("aria-expanded", "false");
   });
 
@@ -175,9 +177,35 @@ describe("HeaderBrowseMenu", () => {
     expect(screen.getByRole("link", { name: "Post Property" })).toHaveAttribute("href", "/customer-signup");
   });
 
-  it("sends a signed-in user to /post-property from the Rent banner", () => {
-    const { toggle } = renderMenu(BROWSE_MENUS.rent, { signedIn: true });
+  it("sends a signed-in customer to the posting form from the Rent banner", () => {
+    const { toggle } = renderMenu(BROWSE_MENUS.rent, { currentUser: { agent: { status: "none" } } });
     fireEvent.click(toggle);
-    expect(screen.getByRole("link", { name: "Post Property" })).toHaveAttribute("href", "/post-property");
+    expect(screen.getByRole("link", { name: "Post Property" })).toHaveAttribute("href", "/customer-profile?tab=post");
+  });
+
+  it("stays open when a hover is followed by a click on the arrow", () => {
+    const { toggle, item } = renderMenu();
+    fireEvent.pointerEnter(item, { pointerType: "mouse" });
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("keeps only one header menu open at a time", () => {
+    render(
+      <MemoryRouter>
+        <ul>
+          <HeaderBrowseMenu menu={BROWSE_MENUS.buy} closeMenu={vi.fn()} />
+          <HeaderBrowseMenu menu={BROWSE_MENUS.rent} closeMenu={vi.fn()} />
+        </ul>
+      </MemoryRouter>
+    );
+    const buy = screen.getByRole("button", { name: "Buy menu" });
+    const rent = screen.getByRole("button", { name: "Rent menu" });
+    fireEvent.click(buy);
+    fireEvent.click(rent);
+    expect(rent).toHaveAttribute("aria-expanded", "true");
+    expect(buy).toHaveAttribute("aria-expanded", "false");
   });
 });

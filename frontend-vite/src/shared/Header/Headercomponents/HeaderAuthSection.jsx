@@ -38,6 +38,7 @@ export function HeaderAuthSection({ currentUser, loading, onLogout, closeMenu })
         <span className="profile-icon-wrapper" aria-hidden="true">
           <User size={18} strokeWidth={1.75} className="profile-svg-icon" />
         </span>
+        <span className="profile-login-label" aria-hidden="true">Login / Sign up</span>
       </Link>
     );
   }

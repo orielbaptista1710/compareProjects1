@@ -291,12 +291,6 @@
 }
 
 /* ── Error ── */
-.dp-error-text {
-  margin: calc(-1 * var(--space-2)) 0 var(--space-4);
-  font-size: var(--text-help);
-  color: var(--color-error-text);
-}
-
 /* ── Submit ── */
 .dp-submit {
   width: 100%;

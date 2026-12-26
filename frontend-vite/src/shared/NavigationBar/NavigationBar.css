@@ -1,127 +1,131 @@
-/* Uses tokens.css only (purple, ink, white). Height stays 60px: AnnouncementStrip, Breadcrumbs and Compare offset
-   their content by 130px (70px header + 60px nav). */
+/* Uses tokens.css only (purple, ink, white). Home page only. Height stays 60px (--site-navbar-height):
+   the hero's top padding allows for it. Absolute, so it scrolls away with the page. */
 .navigation-bar {
-  background-color: var(--color-surface);
-  position: fixed;
+  /* No band: the links live in a small white pill floating under the header pill */
+  background: transparent;
+  position: absolute;
   top: var(--site-header-height);
   left: 0;
   right: 0;
   z-index: 999;
-  border-bottom: 1px solid var(--color-line);
   width: 100%;
   font-family: var(--font-body);
+  pointer-events: none; /* page stays clickable around the pill */
   transition: top var(--dur-fast) var(--ease-out);
-}
-
-/* Home page: the bar sits in the same place under the header but scrolls away
-   with the page. Absolute (not static) so it takes no space and the hero's
-   top padding, which already allows for it, stays correct. */
-.navigation-bar--scrolls {
-  position: absolute;
 }
 
 .nav-container {
   margin: 0 auto;
-  padding: 0 var(--space-5); /* lines up with the header's logo */
+  padding: 0 var(--space-3);
   display: flex;
-  justify-content: flex-start;
+  justify-content: center;
   align-items: center;
   height: 60px;
 }
 
 .nav-centerr {
-  flex-grow: 1;
-  height: 100%;
+  display: flex;
+  justify-content: center;
 }
 
+/* The floating white pill */
 .nav-menu {
   display: flex;
-  justify-content: flex-start;
+  align-items: center;
   list-style: none;
   margin: 0;
-  padding: 0;
-  gap: var(--space-6);
-  height: 100%;
+  padding: var(--space-1);
+  height: 44px;
+  box-sizing: border-box;
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-full);
+  box-shadow: var(--shadow-md);
+  pointer-events: auto;
 }
 
 .nav-bar-item {
   position: relative;
   display: flex;
-  align-items: stretch;
+  align-items: center;
+  height: 100%;
 }
 
-/* Last item (Support & Help) sits on the right, as in the reference */
-.nav-bar-item:last-child {
-  margin-left: auto;
+/* Small dot between links */
+.nav-bar-item + .nav-bar-item::before {
+  content: "";
+  width: 4px;
+  height: 4px;
+  margin: 0 var(--space-1);
+  border-radius: var(--radius-full);
+  background: var(--color-line-strong);
 }
 
 .nav-linkk {
-  color: var(--color-ink);
-  text-decoration: none;
-  font-weight: var(--weight-regular);
-  font-size: var(--text-body);
-  padding: 0 2px;
   display: inline-flex;
   align-items: center;
-  position: relative;
-  cursor: pointer;
-  transition: box-shadow var(--dur-fast) var(--ease-out);
-}
-
-/* Underline along the bottom edge of the bar */
-.nav-linkk:hover,
-.nav-bar-item.active .nav-linkk {
-  box-shadow: inset 0 -2px 0 var(--color-ink);
-}
-
-.nav-bar-item.active .nav-linkk {
-  font-weight: var(--weight-semibold);
-}
-
-/* Dropdown toggle: a <button> styled like the other links */
-.nav-linkk--toggle {
+  gap: var(--space-2);
+  height: 100%;
+  padding: 0 var(--space-3);
   background: none;
-  border: 0;
+  border: none;
+  border-radius: var(--radius-full);
+  color: var(--color-ink-muted);
   font-family: inherit;
-  padding-right: var(--space-5);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
 }
 
-.nav-bar-item--open .nav-linkk--toggle {
-  box-shadow: inset 0 -2px 0 var(--color-ink);
+.nav-linkk__icon {
+  flex: none;
+  color: var(--color-primary);
 }
 
-/* Caret: flips when the menu is open */
-.nav-linkk--toggle::after {
-  content: "";
-  position: absolute;
-  right: 4px;
-  top: 50%;
-  transform: translateY(-50%);
-  border-left: 4px solid transparent;
-  border-right: 4px solid transparent;
-  border-top: 4px solid currentColor;
+.nav-linkk:hover,
+.nav-bar-item--open .nav-linkk {
+  background: var(--color-ink-fill);
+  color: var(--color-ink);
+}
+
+/* Chevron on the dropdown toggle: flips when open */
+.nav-linkk__chevron {
+  margin-left: calc(-1 * var(--space-1));
   transition: transform var(--dur-fast) var(--ease-out);
 }
 
-.nav-bar-item--open .nav-linkk--toggle::after {
-  transform: translateY(-50%) rotate(180deg);
+.nav-bar-item--open .nav-linkk__chevron {
+  transform: rotate(180deg);
 }
 
-/* Dropdown panel: square corners, flush under the nav bar's bottom line, grows from the top on open */
+/* Dropdown panel: floats under its pill with rounded corners, like the header menus */
 .nav-dropdown {
   position: absolute;
-  top: calc(100% + 1px);
+  top: calc(100% + var(--space-2));
   left: 0;
   display: flex;
   width: 820px;
   max-width: calc(100vw - 2 * var(--page-gutter));
   background-color: var(--color-surface);
   border: 1px solid var(--color-line);
-  border-top: 0;
+  border-radius: var(--radius-md);
   box-shadow: var(--shadow-pop);
   z-index: 100;
   transform-origin: top left;
   animation: nav-dropdown-grow var(--dur-fast) var(--ease-out);
+}
+
+/* Invisible bridge over the gap above the panel, so the mouse can reach it */
+.nav-dropdown::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: var(--space-3);
 }
 
 @keyframes nav-dropdown-grow {
@@ -182,8 +186,12 @@
   text-decoration: none;
 }
 
+.nav-dropdown__item {
+  border-radius: var(--radius-sm);
+}
+
 .nav-dropdown__item:hover {
-  background: var(--color-ink-fill);
+  background: var(--color-primary-tint);
 }
 
 .nav-dropdown__icon {
@@ -193,8 +201,9 @@
   justify-content: center;
   width: 40px;
   height: 40px;
-  background: var(--color-ink-fill);
-  color: var(--color-ink);
+  border-radius: var(--radius-sm);
+  background: var(--color-primary-tint);
+  color: var(--color-primary);
 }
 
 .nav-dropdown__name {
@@ -222,6 +231,7 @@
   padding: var(--space-5);
   background: var(--color-surface-subtle);
   border-left: 1px solid var(--color-line);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
 }
 
 .nav-dropdown__aside-title {
@@ -245,6 +255,7 @@
   align-items: center;
   height: var(--control-height);
   padding: 0 var(--space-4);
+  border-radius: var(--radius-full);
   background: var(--color-primary);
   color: var(--color-surface);
   font-family: var(--font-heading);
@@ -303,7 +314,7 @@
 @media (prefers-reduced-motion: reduce) {
   .navigation-bar,
   .nav-linkk,
-  .nav-linkk--toggle::after {
+  .nav-linkk__chevron {
     transition: none;
   }
 

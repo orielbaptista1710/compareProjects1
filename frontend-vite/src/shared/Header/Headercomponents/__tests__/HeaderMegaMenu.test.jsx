@@ -5,11 +5,16 @@ import { MemoryRouter } from "react-router-dom";
 import HeaderMegaMenu from "../HeaderMegaMenu";
 import { OWNER_MENU, AGENT_MENU } from "../headerMenus";
 
-const renderMenu = (menu = OWNER_MENU, closeMenu = vi.fn(), signedIn = false) => {
+vi.mock("../../../../config/features", () => ({ CUSTOMER_LISTINGS_ENABLED: true }));
+
+const customer = { agent: { status: "none" } };
+const agent = { agent: { status: "approved" } };
+
+const renderMenu = (menu = OWNER_MENU, closeMenu = vi.fn(), currentUser = null) => {
   render(
     <MemoryRouter>
       <ul>
-        <HeaderMegaMenu menu={menu} closeMenu={closeMenu} signedIn={signedIn} />
+        <HeaderMegaMenu menu={menu} closeMenu={closeMenu} currentUser={currentUser} />
       </ul>
     </MemoryRouter>
   );
@@ -55,12 +60,16 @@ describe("HeaderMegaMenu", () => {
     expect(screen.getByText("Agent Offerings")).toBeInTheDocument();
   });
 
-  it.each([OWNER_MENU, AGENT_MENU])("sends a signed-in user to /post-property ($label)", (menu) => {
-    const { trigger } = renderMenu(menu, vi.fn(), true);
+  it.each([
+    ["customer, For Owners", OWNER_MENU, customer, "/customer-profile?tab=post"],
+    ["agent, For Agents", AGENT_MENU, agent, "/customer-profile?tab=post"],
+    ["customer, For Agents", AGENT_MENU, customer, "/post-property?role=agent"],
+  ])("signed in: %s", (_name, menu, user, href) => {
+    const { trigger } = renderMenu(menu, vi.fn(), user);
     fireEvent.click(trigger);
 
     screen.getAllByRole("link", { name: /post property/i }).forEach((link) =>
-      expect(link).toHaveAttribute("href", "/post-property")
+      expect(link).toHaveAttribute("href", href)
     );
   });
 
