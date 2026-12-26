@@ -27,6 +27,7 @@ import healthRoutes from './routes/healthRoutes.js';
 
 import newsRoutes from "./routes/newsRoutes.js";
 import locationRoutes from "./routes/locationRoutes.js";
+import priceTrendRoutes from "./routes/priceTrendRoutes.js";
 import passwordResetRequestRoutes from './routes/passwordResetRequestRoutes.js';
 
 import prisma from "./config/prisma.js";
@@ -74,6 +75,7 @@ app.use('/api/leads', leadRoutes);
 
 app.use('/api/news', newsRoutes);
 app.use("/api/locations", locationRoutes);
+app.use("/api/price-trends", priceTrendRoutes);
 app.use('/api/password-reset-requests', passwordResetRequestRoutes); // developer/admin "forgot password" popup
 
 
