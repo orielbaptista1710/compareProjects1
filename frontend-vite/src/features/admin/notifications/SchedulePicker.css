@@ -1,0 +1,89 @@
+/* Date and time popup of the notification form (sched prefix, tokens only) */
+.bcast .sched__field { cursor: pointer; }
+
+.sched.MuiPaper-root {
+  display: grid;
+  gap: var(--space-3);
+  width: 336px;
+  margin-top: var(--space-1);
+  padding: var(--space-4);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+}
+
+.sched__quick { display: flex; gap: var(--space-2); }
+
+.sched__quick button {
+  flex: 1;
+  min-height: 40px;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  font-family: var(--font-heading);
+  font-size: var(--text-help);
+  font-weight: var(--weight-semibold);
+  color: var(--color-ink);
+  cursor: pointer;
+}
+
+.sched__quick button:hover { border-color: var(--color-primary); }
+
+.sched__quick button[aria-pressed="true"] {
+  border-color: var(--color-primary);
+  background: var(--color-surface-tint-strong);
+  color: var(--color-primary-dark);
+}
+
+.sched__month {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-heading);
+  color: var(--color-ink);
+}
+
+.sched__month strong { font-weight: var(--weight-semibold); }
+
+.sched__week,
+.sched__days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  justify-items: center;
+}
+
+.sched__week { font-size: var(--text-xs); color: var(--color-ink-muted); }
+
+.sched__days { row-gap: 2px; margin-top: calc(-1 * var(--space-2)); }
+
+.sched__days button {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: none;
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--color-ink);
+  cursor: pointer;
+}
+
+.sched__days button:hover { background: var(--color-surface-tint-strong); }
+
+.sched__days button[aria-current="date"] { box-shadow: inset 0 0 0 1px var(--color-primary); }
+
+.sched__days button[aria-pressed="true"] { background: var(--color-primary); color: var(--color-on-dark); }
+
+.sched__days button:disabled {
+  background: none;
+  font-weight: inherit;
+  color: var(--color-line-strong);
+  cursor: default;
+}
+
+.sched button:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+
+.sched__actions { display: flex; justify-content: space-between; }

@@ -1,0 +1,188 @@
+/* Admin: compose a message to everyone (bcast- prefix, tokens only). Buttons and
+   text fields are Material UI, themed in ../adminTheme.js. */
+.bcast.MuiPaper-root {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 420px);
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+}
+
+.bcast__compose { padding: var(--space-6); }
+
+.bcast__lead {
+  margin: var(--space-1) 0 var(--space-5);
+  font-size: var(--text-sm);
+  color: var(--color-ink-muted);
+}
+
+/* ── Send to ── */
+.bcast__audience {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: var(--space-3);
+  min-width: 0;
+  margin: 0 0 var(--space-5);
+  padding: 0;
+  border: 0;
+}
+
+.bcast__audience legend {
+  margin-bottom: var(--space-2);
+  padding: 0;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}
+
+.bcast__option {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  padding: var(--space-3);
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-md);
+  font-size: var(--text-xs);
+  color: var(--color-ink-muted);
+  cursor: pointer;
+  transition: background var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+}
+
+/* Covers the card, so the whole card is the radio button */
+.bcast__option input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+
+.bcast__option svg { margin-bottom: var(--space-2); }
+
+.bcast__option strong {
+  font-family: var(--font-heading);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--color-ink);
+}
+
+.bcast__count { margin-top: var(--space-2); font-weight: var(--weight-semibold); }
+
+.bcast__option:hover { border-color: var(--color-primary); }
+
+.bcast__option:has(:checked) {
+  border-color: var(--color-primary);
+  background: var(--color-surface-tint-strong);
+  box-shadow: inset 0 0 0 1px var(--color-primary);
+}
+
+.bcast__option:has(:checked) svg,
+.bcast__option:has(:checked) .bcast__count { color: var(--color-primary-dark); }
+
+.bcast__option:has(:focus-visible) { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+
+.bcast__option:has(:disabled) {
+  border-color: var(--color-line);
+  background: var(--color-surface-subtle);
+  cursor: not-allowed;
+}
+
+.bcast__option:has(:disabled) strong { color: var(--color-ink-muted); }
+
+.bcast__when {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+.bcast__fields { display: grid; gap: var(--space-4); }
+.bcast__actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-5); }
+
+/* ── Preview: the top of a locked phone, running off the bottom edge ── */
+.bcast__stage {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-5);
+  padding: var(--space-6) var(--space-5) var(--space-5);
+  border-left: 1px solid var(--color-line);
+  background: var(--color-bg-page);
+}
+
+.bcast__phone {
+  flex: 1;
+  min-height: 340px;
+  padding: var(--space-6) var(--space-3) var(--space-5);
+  border: 6px solid var(--color-ink);
+  border-radius: 36px;
+  background: linear-gradient(170deg, var(--color-primary-deep) 30%, var(--color-primary));
+  text-align: center;
+}
+
+.bcast__clock {
+  display: block;
+  margin-bottom: var(--space-5);
+  font-family: var(--font-heading);
+  font-size: var(--text-display);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-display);
+  line-height: 1.1;
+  color: var(--color-on-dark);
+}
+
+.bcast__alert {
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-pop);
+  text-align: left;
+  color: var(--color-ink);
+}
+
+.bcast__alert img { flex-shrink: 0; border-radius: var(--radius-sm); object-fit: contain; }
+.bcast__alert > div { flex: 1; min-width: 0; }
+
+.bcast__from { font-size: var(--text-xs); color: var(--color-ink-muted); }
+.bcast__from span { margin-left: var(--space-1); }
+
+/* Cut off like a phone does it */
+.bcast__alert strong,
+.bcast__alert p {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+  font-size: var(--text-sm);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.bcast__alert strong { font-weight: var(--weight-semibold); }
+.bcast__alert p { -webkit-line-clamp: 4; margin: 0; }
+
+.bcast__alert .bcast__photo {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2 / 1;
+  margin-top: var(--space-2);
+  object-fit: cover;
+}
+
+.bcast__stage .notif__push { margin: 0; }
+
+@media (max-width: 1024px) {
+  .bcast.MuiPaper-root { grid-template-columns: minmax(0, 1fr); }
+  .bcast__stage { border-top: 1px solid var(--color-line); border-left: 0; }
+  .bcast__phone { flex: none; align-self: center; box-sizing: border-box; width: min(100%, 380px); min-height: 280px; }
+}
+
+@media (max-width: 600px) {
+  .bcast__compose { padding: var(--space-5) var(--space-4); }
+  .bcast__audience { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bcast__option:first-of-type { grid-column: 1 / -1; }
+  .bcast__stage { padding: var(--space-5) var(--space-4); }
+}

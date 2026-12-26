@@ -1,5 +1,5 @@
 // frontend-vite/src/pages/Admin/AdminDashboard.jsx
-// Admin shell: banner with the signed-in admin + Listings / Agents tabs. The active tab is in
+// Admin shell: banner with the signed-in admin + Listings / Agents / Notifications tabs. The active tab is in
 // the URL (?tab=agents) so a refresh or shared link opens the same tab.
 import { lazy, Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
@@ -12,18 +12,21 @@ import HeroSkyline from "../Home/HomePageComponents/HeroSkyline";
 import adminTheme from "../../features/admin/adminTheme";
 import AdminListings from "../../features/admin/listings/AdminListings";
 import useAdminStatusCounts from "../../features/admin/hooks/useAdminStatusCounts";
+import { DEVELOPER_DEVICES, unlinkPush } from "../../shared/push/push";
 import "./AdminDashboard.css";
 
 // Only loaded when an admin opens the tab.
 const AgentApplications = lazy(() => import("../../features/admin/agents/AgentApplications"));
+const AdminNotifications = lazy(() => import("../../features/admin/notifications/AdminNotifications"));
 
 const TAB_SLIDE_MS = 320; // Material UI moves the tab highlight in 300ms
-const TABS = { LISTINGS: "listings", AGENTS: "agents" };
+const TABS = { LISTINGS: "listings", AGENTS: "agents", NOTIFICATIONS: "notifications" };
 
 export default function AdminDashboard() {
   const queryClient = useQueryClient();
   const [searchParams, setSearchParams] = useSearchParams();
-  const tab = searchParams.get("tab") === TABS.AGENTS ? TABS.AGENTS : TABS.LISTINGS;
+  const requested = searchParams.get("tab");
+  const tab = Object.values(TABS).includes(requested) ? requested : TABS.LISTINGS;
 
   // Building the listings table blocks the page for a moment, which froze the tab
   // slide. So a newly picked tab's content waits until the slide is over.
@@ -34,7 +37,7 @@ export default function AdminDashboard() {
   }, [tab]);
 
   // Listings keep their filters in the URL too; switching tab starts clean.
-  const switchTab = (_, next) => setSearchParams(next === TABS.AGENTS ? { tab: TABS.AGENTS } : {});
+  const switchTab = (_, next) => setSearchParams(next === TABS.LISTINGS ? {} : { tab: next });
 
   const { data: currentUser } = useQuery({
     queryKey: ["adminMe"],
@@ -52,7 +55,7 @@ export default function AdminDashboard() {
     : "Listings";
 
   const logoutMutation = useMutation({
-    mutationFn: () => API.post("/api/auth/logout"),
+    mutationFn: () => Promise.all([API.post("/api/auth/logout"), unlinkPush(DEVELOPER_DEVICES)]),
     onSettled: () => {
       queryClient.clear();
       window.location.href = "/login";
@@ -107,14 +110,15 @@ export default function AdminDashboard() {
             }
           />
           <Tab value={TABS.AGENTS} label="Agents" />
+          <Tab value={TABS.NOTIFICATIONS} label="Notifications" />
         </Tabs>
 
-        {shownTab !== tab ? loading : tab === TABS.AGENTS ? (
-          <Suspense fallback={loading}>
-            <AgentApplications />
-          </Suspense>
-        ) : (
+        {shownTab !== tab ? loading : tab === TABS.LISTINGS ? (
           <AdminListings />
+        ) : (
+          <Suspense fallback={loading}>
+            {tab === TABS.AGENTS ? <AgentApplications /> : <AdminNotifications />}
+          </Suspense>
         )}
       </main>
     </ThemeProvider>
