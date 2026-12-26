@@ -10,6 +10,7 @@ import { Link } from "react-router-dom";
 import { ChevronDown } from "lucide-react";
 import { useHoverMenu } from "../hooks/useHoverMenu";
 import { postPropertyPath } from "../../../utils/postPropertyPath";
+import TypeBuilding from "../../../pages/Home/HomePageComponents/TypeBuilding";
 import { buildBrowseHref } from "./headerMenus";
 import "./HeaderBrowseMenu.css";
 
@@ -22,6 +23,12 @@ export default function HeaderBrowseMenu({ menu, closeMenu, currentUser = null }
     close();
     closeMenu();
   };
+
+  const allLink = (
+    <Link to={menu.basePath} className="header-browse__all" onClick={handleNavigate}>
+      {menu.allLabel} →
+    </Link>
+  );
 
   const { banner } = menu;
   const bannerTo = banner.to === "post" ? (currentUser ? postPropertyPath(currentUser) : banner.signupPath) : banner.to;
@@ -54,34 +61,41 @@ export default function HeaderBrowseMenu({ menu, closeMenu, currentUser = null }
 
       {open && (
         <div id={panelId} ref={panelRef} className="header-browse__panel">
-          <div
-            className={`header-browse__columns${menu.columns.length ? "" : " header-browse__columns--compact"}`}
-          >
-            {menu.columns.map((column) => (
-              <div key={column.title} className="header-browse__column">
-                <p className="header-browse__title">{column.title}</p>
-                <ul className="header-browse__list">
-                  {column.links.map((link) => (
-                    <li key={link.label}>
-                      <Link
-                        to={buildBrowseHref(menu.basePath, link.params)}
-                        className="header-browse__link"
-                        onClick={handleNavigate}
-                      >
-                        {link.label}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
+          {menu.columns.length ? (
+            <div className="header-browse__columns">
+              {menu.columns.map((column) => (
+                <div key={column.title} className="header-browse__column">
+                  <p className="header-browse__title">{column.title}</p>
+                  <ul className="header-browse__list">
+                    {column.links.map((link) => (
+                      <li key={link.label}>
+                        <Link
+                          to={buildBrowseHref(menu.basePath, link.params)}
+                          className="header-browse__link"
+                          onClick={handleNavigate}
+                        >
+                          {link.label}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+              {allLink}
+            </div>
+          ) : (
+            <div className="header-browse__intro">
+              <div>
+                <p className="header-browse__intro-title">{menu.emptyTitle}</p>
+                <p className="header-browse__intro-text">{menu.emptyText}</p>
+                {allLink}
               </div>
-            ))}
-            {menu.emptyText && !menu.columns.length && (
-              <p className="header-browse__empty">{menu.emptyText}</p>
-            )}
-            <Link to={menu.basePath} className="header-browse__all" onClick={handleNavigate}>
-              {menu.allLabel} →
-            </Link>
-          </div>
+              <div className="header-browse__street">
+                <TypeBuilding type="Villa" />
+                <TypeBuilding type="Flats/Apartments" />
+              </div>
+            </div>
+          )}
 
           <div className="header-browse__banner">
             <p className="header-browse__banner-title">{banner.title}</p>
