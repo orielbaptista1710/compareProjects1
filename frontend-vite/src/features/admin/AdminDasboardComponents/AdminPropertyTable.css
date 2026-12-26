@@ -1,17 +1,41 @@
-.admin-row-approved {
-  background-color: var(--color-success-bg);
+/* Admin listings table. Two classes per rule: Material UI adds its own later. */
+.admin-grid.MuiDataGrid-root {
+  --DataGrid-t-header-background-base: var(--color-bg-page);
+  border-color: var(--color-line);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  overflow: hidden;
 }
 
-.admin-row-rejected {
-  background-color: var(--color-error-bg);
+.admin-grid .MuiDataGrid-columnHeaderTitle {
+  font-weight: var(--weight-semibold);
+  color: var(--color-ink-muted);
 }
 
-.admin-row-pending {
-  background-color: var(--color-highlight-tint);
+.admin-grid .MuiDataGrid-row { cursor: pointer; background: var(--color-surface); }
+.admin-grid.MuiDataGrid-root .MuiDataGrid-row:hover { background: var(--color-surface-subtle); }
+
+/* Approve / Reject stay in view when the table is wider than the screen.
+   Not on phones, where they would cover most of it. */
+@media (min-width: 700px) {
+  .admin-grid.MuiDataGrid-root [data-field="actions"] {
+    position: sticky;
+    right: 0;
+    z-index: 2;
+    background: inherit;
+    box-shadow: -8px 0 8px -8px var(--color-line-strong);
+  }
+
+  .admin-grid.MuiDataGrid-root .MuiDataGrid-columnHeader[data-field="actions"] { background: var(--color-bg-page); }
 }
+
+/* The status shows as a thin edge and a chip, so the text stays easy to read */
+.admin-row-pending { box-shadow: inset 3px 0 0 var(--color-highlight); }
+.admin-row-approved { box-shadow: inset 3px 0 0 var(--color-success); }
+.admin-row-rejected { box-shadow: inset 3px 0 0 var(--color-error-text); }
 
 .admin-row-suspended {
-  background-color: var(--color-bg-page);
+  box-shadow: inset 3px 0 0 var(--color-line-strong);
   color: var(--color-ink-muted);
 }
 
@@ -22,9 +46,11 @@
   gap: var(--space-2);
   min-width: 0;
 }
+
 .admin-title-cell__text {
   min-width: 0;
   overflow: hidden;
+  font-weight: var(--weight-semibold);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -34,8 +60,10 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
+  height: 100%;
   line-height: 1.3;
 }
+
 .admin-submitted-cell__waiting {
   font-size: var(--text-xs);
   color: var(--color-ink-muted);

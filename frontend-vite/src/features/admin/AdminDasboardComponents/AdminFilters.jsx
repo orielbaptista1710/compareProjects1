@@ -15,7 +15,7 @@ import { X } from "lucide-react";
 import { LISTING_STATUS_LABELS } from "../listingStatus";
 import {
   DEFAULT_LISTING_FILTERS as DEFAULT_FILTERS,
-  defaultSortFor,
+  withStatus,
   PROPERTY_TYPES,
   STATUS_OPTIONS,
   POSTED_BY_OPTIONS,
@@ -34,7 +34,7 @@ function countActiveFilters(filters) {
 }
 
 // ─── Shared select style ─────────────────────────────────────────────────────
-const selectSx = { minWidth: 150 };
+const selectSx = { minWidth: 120 };
 
 // ─── Component ───────────────────────────────────────────────────────────────
 
@@ -46,16 +46,7 @@ export default function AdminFilters({
   loadingLocalities = false,
 }) {
   const handleChange = (field, value) => {
-    setFilters((prev) => {
-      const next = { ...prev, [field]: value };
-      // The default order follows the status (oldest-waiting for pending, newest
-      // for the rest). Moving between statuses keeps that default, unless the
-      // admin picked an order themselves.
-      if (field === "status" && prev.sortBy === defaultSortFor(prev.status)) {
-        next.sortBy = defaultSortFor(value);
-      }
-      return next;
-    });
+    setFilters((prev) => (field === "status" ? withStatus(prev, value) : { ...prev, [field]: value }));
   };
 
   const resetFilters = () => setFilters(DEFAULT_FILTERS);
@@ -67,7 +58,7 @@ export default function AdminFilters({
       sx={{
         mb: 3,
         p:  { xs: 2, md: 2.5 },
-        borderRadius: 2,
+        borderRadius: "var(--radius-lg)",
         border: "1px solid",
         borderColor: "divider",
         bgcolor: "background.paper",
@@ -76,7 +67,7 @@ export default function AdminFilters({
       {/* ── Row 1: Search + quick filters ───────────────────────────── */}
       <Stack
         direction={{ xs: "column", sm: "row" }}
-        sx={{ flexWrap: "wrap", alignItems: "flex-start", gap: 1.5 }}
+        sx={{ flexWrap: { sm: "wrap" }, alignItems: { xs: "stretch", sm: "flex-start" }, gap: 1.5 }}
       >
         {/* Search */}
         <TextField
@@ -94,6 +85,7 @@ export default function AdminFilters({
           size="small"
           value={filters.status}
           displayEmpty
+          inputProps={{ "aria-label": "Status" }}
           onChange={(e) => handleChange("status", e.target.value)}
           sx={selectSx}
         >
@@ -123,8 +115,9 @@ export default function AdminFilters({
           size="small"
           value={filters.propertyType}
           displayEmpty
+          inputProps={{ "aria-label": "Property type" }}
           onChange={(e) => handleChange("propertyType", e.target.value)}
-          sx={{ minWidth: 180 }}
+          sx={selectSx}
         >
           <MenuItem value="">All types</MenuItem>
           {PROPERTY_TYPES.map((type) => (
@@ -137,6 +130,7 @@ export default function AdminFilters({
           size="small"
           value={filters.city}
           displayEmpty
+          inputProps={{ "aria-label": "City" }}
           onChange={(e) => handleChange("city", e.target.value)}
           sx={selectSx}
         >
@@ -172,8 +166,9 @@ export default function AdminFilters({
           size="small"
           value={filters.imageFilter}
           displayEmpty
+          inputProps={{ "aria-label": "Media" }}
           onChange={(e) => handleChange("imageFilter", e.target.value)}
-          sx={{ minWidth: 150 }}
+          sx={selectSx}
         >
           <MenuItem value="">All media</MenuItem>
           {IMAGE_OPTIONS.map(({ value, label }) => (
@@ -185,8 +180,9 @@ export default function AdminFilters({
         <Select
           size="small"
           value={filters.sortBy}
+          inputProps={{ "aria-label": "Sort by" }}
           onChange={(e) => handleChange("sortBy", e.target.value)}
-          sx={{ minWidth: 180 }}
+          sx={selectSx}
         >
           {SORT_OPTIONS.map(({ value, label }) => (
             <MenuItem key={value} value={value}>{label}</MenuItem>

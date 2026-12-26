@@ -1,24 +1,37 @@
 // frontend-vite/src/pages/Admin/AdminDashboard.jsx
-// Admin shell: account header + Listings / Agents tabs. The active tab is in
+// Admin shell: banner with the signed-in admin + Listings / Agents tabs. The active tab is in
 // the URL (?tab=agents) so a refresh or shared link opens the same tab.
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Box, Typography, Button, Tabs, Tab, Skeleton, Badge } from "@mui/material";
+import { Tabs, Tab, Skeleton } from "@mui/material";
+import { ThemeProvider } from "@mui/material/styles";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { LogOut } from "lucide-react";
 import API from "../../api/api";
+import HeroSkyline from "../Home/HomePageComponents/HeroSkyline";
+import adminTheme from "../../features/admin/adminTheme";
 import AdminListings from "../../features/admin/listings/AdminListings";
 import useAdminStatusCounts from "../../features/admin/hooks/useAdminStatusCounts";
+import "./AdminDashboard.css";
 
 // Only loaded when an admin opens the tab.
 const AgentApplications = lazy(() => import("../../features/admin/agents/AgentApplications"));
 
+const TAB_SLIDE_MS = 320; // Material UI moves the tab highlight in 300ms
 const TABS = { LISTINGS: "listings", AGENTS: "agents" };
 
 export default function AdminDashboard() {
   const queryClient = useQueryClient();
   const [searchParams, setSearchParams] = useSearchParams();
   const tab = searchParams.get("tab") === TABS.AGENTS ? TABS.AGENTS : TABS.LISTINGS;
+
+  // Building the listings table blocks the page for a moment, which froze the tab
+  // slide. So a newly picked tab's content waits until the slide is over.
+  const [shownTab, setShownTab] = useState(tab);
+  useEffect(() => {
+    const timer = setTimeout(() => setShownTab(tab), TAB_SLIDE_MS);
+    return () => clearTimeout(timer);
+  }, [tab]);
 
   // Listings keep their filters in the URL too; switching tab starts clean.
   const switchTab = (_, next) => setSearchParams(next === TABS.AGENTS ? { tab: TABS.AGENTS } : {});
@@ -46,118 +59,64 @@ export default function AdminDashboard() {
     },
   });
 
+  const loading = <Skeleton variant="rectangular" height={200} sx={{ borderRadius: 1 }} />;
+
   return (
-    <Box
-      sx={{
-        px: { xs: 2, sm: 3, md: 4 },
-        pt: { xs: 11, md: 13 },
-        pb: 6,
-        maxWidth: 1600,
-        mx: "auto",
-      }}
-    >
-      <Box
-        sx={{
-          display:        "flex",
-          alignItems:     "center",
-          justifyContent: "space-between",
-          mb: 2,
-        }}
-      >
-        <Typography variant="h5" fontWeight={600}>
-          Admin dashboard
-        </Typography>
+    <ThemeProvider theme={adminTheme}>
+      <main className="admin-page">
+        <header className="admin-hero skyline-on-navy">
+          <div>
+            <h1>Admin dashboard</h1>
+            <p className="admin-hero__note">Review new listings and agents before they go live.</p>
+          </div>
 
-        <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-          {currentUser && (
-            <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-              <Box
-                sx={{
-                  width: 30, height: 30,
-                  borderRadius: "50%",
-                  bgcolor: "primary.main",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  flexShrink: 0,
-                }}
-              >
-                <Typography
-                  variant="caption"
-                  fontWeight={700}
-                  sx={{ color: "var(--color-surface)", lineHeight: 1, fontSize: "0.7rem" }}
-                >
+          <div className="admin-user">
+            {currentUser && (
+              <>
+                <span className="admin-user__avatar" aria-hidden="true">
                   {currentUser.displayName?.charAt(0).toUpperCase() ?? "A"}
-                </Typography>
-              </Box>
-
-              <Box sx={{ display: { xs: "none", sm: "flex" }, flexDirection: "column" }}>
-                <Typography variant="body2" fontWeight={600} sx={{ lineHeight: 1.2 }}>
-                  {currentUser.displayName}
-                </Typography>
-                <Typography
-                  variant="caption"
-                  sx={{
-                    color: "primary.main",
-                    textTransform: "capitalize",
-                    fontWeight: 500,
-                    lineHeight: 1.2,
-                  }}
-                >
-                  {currentUser.role}
-                </Typography>
-              </Box>
-            </Box>
-          )}
-
-          <Button
-            size="small"
-            variant="outlined"
-            color="inherit"
-            startIcon={<LogOut size={14} />}
-            onClick={() => logoutMutation.mutate()}
-            disabled={logoutMutation.isPending}
-            sx={{
-              borderColor: "divider",
-              color: "text.secondary",
-              "&:hover": { borderColor: "error.main", color: "error.main" },
-            }}
-          >
-            {logoutMutation.isPending ? "Signing out…" : "Sign out"}
-          </Button>
-        </Box>
-      </Box>
-
-      <Tabs
-        value={tab}
-        onChange={switchTab}
-        sx={{ mb: 3, borderBottom: 1, borderColor: "divider" }}
-        aria-label="Admin sections"
-      >
-        <Tab
-          value={TABS.LISTINGS}
-          aria-label={listingsLabel}
-          label={
-            <Badge
-              badgeContent={pending || undefined} // nothing waiting: no badge, not even a hidden "0"
-              max={99}
-              color="warning"
-              sx={{ "& .MuiBadge-badge": { right: -16, top: 6 } }}
+                </span>
+                <span className="admin-user__text">
+                  <strong>{currentUser.displayName}</strong>
+                  <span>{currentUser.role}</span>
+                </span>
+              </>
+            )}
+            <button
+              type="button"
+              className="admin-user__signout"
+              onClick={() => logoutMutation.mutate()}
+              disabled={logoutMutation.isPending}
             >
-              Listings
-            </Badge>
-          }
-        />
-        <Tab value={TABS.AGENTS} label="Agents" />
-      </Tabs>
+              <LogOut size={16} aria-hidden="true" />
+              {logoutMutation.isPending ? "Signing out…" : "Sign out"}
+            </button>
+          </div>
+          <HeroSkyline />
+        </header>
 
-      {tab === TABS.AGENTS ? (
-        <Suspense fallback={<Skeleton variant="rectangular" height={200} sx={{ borderRadius: 1 }} />}>
-          <AgentApplications />
-        </Suspense>
-      ) : (
-        <AdminListings />
-      )}
-    </Box>
+        <Tabs value={tab} onChange={switchTab} sx={{ mb: 3 }} aria-label="Admin sections">
+          <Tab
+            value={TABS.LISTINGS}
+            aria-label={listingsLabel}
+            label={
+              <span>
+                Listings
+                {pending > 0 && <span className="admin-tab-count">{pending > 99 ? "99+" : pending}</span>}
+              </span>
+            }
+          />
+          <Tab value={TABS.AGENTS} label="Agents" />
+        </Tabs>
+
+        {shownTab !== tab ? loading : tab === TABS.AGENTS ? (
+          <Suspense fallback={loading}>
+            <AgentApplications />
+          </Suspense>
+        ) : (
+          <AdminListings />
+        )}
+      </main>
+    </ThemeProvider>
   );
 }

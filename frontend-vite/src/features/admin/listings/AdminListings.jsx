@@ -17,8 +17,9 @@ import DeveloperDetailsModal from "../AdminDasboardComponents/DeveloperDetailsMo
 import AdminFilters from "../AdminDasboardComponents/AdminFilters";
 import { canApprove, canReject } from "../listingStatus";
 import RejectListingDialog from "./RejectListingDialog";
-import { DEFAULT_LISTING_FILTERS as DEFAULT_FILTERS, defaultSortFor, readFiltersFromParams } from "./listingFilters";
-import { ADMIN_COUNTS_KEY } from "../hooks/useAdminStatusCounts";
+import { DEFAULT_LISTING_FILTERS as DEFAULT_FILTERS, defaultSortFor, readFiltersFromParams, withStatus } from "./listingFilters";
+import useAdminStatusCounts, { ADMIN_COUNTS_KEY } from "../hooks/useAdminStatusCounts";
+import StatusCards from "./StatusCards";
 
 import toast from "react-hot-toast";
 import toastError from "../../../utils/toastError";
@@ -118,6 +119,8 @@ export default function AdminListings() {
   // Filters
   const [filters, setFilters]               = useState(() => readFiltersFromParams(searchParams));
   const [debouncedSearch, setDebouncedSearch] = useState(() => readFiltersFromParams(searchParams).search);
+
+  const { data: counts } = useAdminStatusCounts();
 
   // Modals — propertyId can be a single id (string) or an array of ids (bulk action)
   const [selectedProperty, setSelectedProperty]   = useState(null);
@@ -472,6 +475,12 @@ export default function AdminListings() {
 
   return (
     <Box>
+      <StatusCards
+        counts={counts}
+        status={filters.status}
+        onPick={(status) => setFilters((prev) => withStatus(prev, status))}
+      />
+
       <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, mb: 2 }}>
         {data?.total != null && (
           <Typography variant="body2" color="text.secondary">
@@ -496,8 +505,8 @@ export default function AdminListings() {
         <Box
           sx={{
             mb: 2, p: 1.5,
-            borderRadius: 2,
-            bgcolor: "action.selected",
+            borderRadius: "var(--radius-lg)",
+            bgcolor: "var(--color-surface-tint-strong)",
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
@@ -505,14 +514,14 @@ export default function AdminListings() {
             gap: 1,
           }}
         >
-          <Typography variant="body2" fontWeight={600}>
+          <Typography variant="body2" sx={{ fontWeight: 600 }}>
             {selectionModel.ids.size} selected
           </Typography>
           <Box sx={{ display: "flex", gap: 1 }}>
-            <Button size="small" variant="contained" color="success" onClick={handleBulkApproveClick}>
+            <Button size="small" variant="contained" onClick={handleBulkApproveClick}>
               Approve
             </Button>
-            <Button size="small" variant="contained" color="error" onClick={handleBulkRejectClick}>
+            <Button size="small" variant="outlined" color="error" onClick={handleBulkRejectClick}>
               Reject
             </Button>
             <Button size="small" variant="text" color="inherit" onClick={clearSelection}>
@@ -601,7 +610,6 @@ export default function AdminListings() {
           </Button>
           <Button
             variant="contained"
-            color="success"
             onClick={handleApproveConfirm}
             disabled={isApprovePending}
           >

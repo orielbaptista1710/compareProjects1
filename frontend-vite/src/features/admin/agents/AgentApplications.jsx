@@ -109,7 +109,7 @@ export default function AgentApplications() {
               {/* span: a disabled button can't trigger its tooltip */}
               <span>
                 <Button
-                  size="small" variant="contained" color="success" sx={{ mr: 1 }}
+                  size="small" variant="contained" sx={{ mr: 1 }}
                   disabled={!agent.emailVerified || busy}
                   onClick={() => review.mutate({ agent, action: "approve" })}
                 >
@@ -141,7 +141,7 @@ export default function AgentApplications() {
           <Tooltip title={agent.emailVerified ? "" : "Waiting for the agent to verify their email"}>
             <span>
               <Button
-                size="small" variant="contained" color="success"
+                size="small" variant="contained"
                 disabled={!agent.emailVerified || busy}
                 onClick={() => review.mutate({ agent, action: "approve" })}
               >
@@ -175,7 +175,7 @@ export default function AgentApplications() {
           No {STATUS_TABS.find((t) => t.value === status).label.toLowerCase()} agents.
         </Typography>
       ) : (
-        <Box sx={{ overflowX: "auto", border: 1, borderColor: "divider", borderRadius: 2 }}>
+        <Box sx={{ overflowX: "auto", border: 1, borderColor: "divider", borderRadius: "var(--radius-lg)", bgcolor: "background.paper" }}>
           <Table size="small">
             <TableHead>
               <TableRow>
@@ -192,7 +192,7 @@ export default function AgentApplications() {
               {agents.map((agent) => (
                 <TableRow key={agent._id} hover>
                   <TableCell>
-                    <Typography variant="body2" fontWeight={600}>{agent.customerName || "—"}</Typography>
+                    <Typography variant="body2" sx={{ fontWeight: 600 }}>{agent.customerName || "—"}</Typography>
                     <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
                       <Typography variant="caption" color="text.secondary">{agent.customerEmail || "—"}</Typography>
                       <Chip
