@@ -24,6 +24,7 @@ afterEach(async () => {
 const ROUTES = [
   { method: "get", url: "/api/admin/properties" },
   { method: "put", url: `/api/admin/approve/${new mongoose.Types.ObjectId()}` },
+  { method: "put", url: `/api/admin/verify/${new mongoose.Types.ObjectId()}` },
 ];
 
 describe.each(ROUTES)("admin route auth - $method $url", ({ method, url }) => {

@@ -29,6 +29,9 @@ router.put('/approve/:id', protect, isAdmin, adminController.approveProperty);  
 // PUT /api/admin/reject/:id
 router.put('/reject/:id', protect, isAdmin, adminController.rejectProperty);   //used in AdminDasboard.js
 
+// "Verified" mark on a live listing, on or off
+router.put('/verify/:id', protect, isAdmin, adminController.verifyProperty);
+
 // PUT /api/admin/bulk-approve, /bulk-reject - checkbox bulk actions in AdminDashboard
 router.put('/bulk-approve', protect, isAdmin, adminController.bulkApproveProperties);
 router.put('/bulk-reject', protect, isAdmin, adminController.bulkRejectProperties);

@@ -1211,6 +1211,9 @@ const updateProperty = asyncHandler(async (req, res) => {
   // Written even when it was already pending: if a review lands between the
   // read above and this save, the edited content must not end up approved.
   property.markModified('status');
+  // Our team verified the old content. Marked for the same reason as the status.
+  property.set('metadata.moderation.verifiedAt', null);
+  property.markModified('metadata.moderation.verifiedAt');
   saveOnlyIfUnchangedSinceRead(property, saved);
 
   if (wasReviewed) {

@@ -126,8 +126,8 @@ describe("FilterPanel", () => {
     const { onFilterChange } = renderPanel({ filters: { hasPhotos: "true" } });
     await showMore();
     await open(/show only/i);
-    await userEvent.click(screen.getByLabelText("RERA registered"));
-    expect(onFilterChange).toHaveBeenLastCalledWith("reraApproved", "true");
+    await userEvent.click(screen.getByLabelText("Verified properties"));
+    expect(onFilterChange).toHaveBeenLastCalledWith("verified", "true");
     await userEvent.click(screen.getByLabelText("With photos"));
     expect(onFilterChange).toHaveBeenLastCalledWith("hasPhotos", "");
     expect(onFilterChange).toHaveBeenCalledTimes(2);

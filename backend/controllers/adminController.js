@@ -5,7 +5,7 @@ import * as propertyService from '../services/propertyAdminService.js';
 import logger from '../utils/logger.js';
 import { LISTED_BY, LISTING_STATUS } from '../constants/roles.js';
 import { RESIDENTIAL_TYPES, COMMERCIAL_TYPES } from '../models/propertyType.js';
-import { bulkReviewSchema, reasonSchema, versionSchema } from '../validators/requestValidators.js';
+import { bulkReviewSchema, reasonSchema, verifiedSchema, versionSchema } from '../validators/requestValidators.js';
 
 const isValidId = (id) => mongoose.Types.ObjectId.isValid(id);
 
@@ -116,6 +116,10 @@ function reviewedOrThrow(result, res) {
     res.status(409);
     throw new Error('This listing was edited after you opened it. Reload it and review the latest version.');
   }
+  if (result.error === 'not_live') {
+    res.status(409);
+    throw new Error('Only a live listing can be marked as verified');
+  }
   if (result.error === 'already_reviewed') {
     res.status(409);
     throw new Error(ALREADY_REVIEWED_MESSAGE[result.status] ?? 'This listing has already been reviewed');
@@ -175,6 +179,25 @@ export const rejectProperty = asyncHandler(async (req, res) => {
   const property = reviewedOrThrow(result, res);
 
   res.json({ success: true, message: 'Property rejected successfully', property });
+});
+
+// PUT /api/admin/verify/:id - put the "verified" mark on a live listing, or take it off
+export const verifyProperty = asyncHandler(async (req, res) => {
+  if (!isValidId(req.params.id)) {
+    res.status(400);
+    throw new Error('Invalid property id');
+  }
+
+  const version = versionOrThrow(req, res);
+  const { success, data } = verifiedSchema.safeParse(req.body);
+  if (!success) {
+    res.status(400);
+    throw new Error('verified must be true or false');
+  }
+  const result = await propertyService.setPropertyVerified(req.params.id, data.verified, req.user._id, version);
+  const property = reviewedOrThrow(result, res);
+
+  res.json({ success: true, message: data.verified ? 'Marked as verified' : 'Verified mark removed', property });
 });
 
 // PUT /api/admin/bulk-approve - approve many properties at once (checkbox selection in AdminDashboard)

@@ -74,6 +74,7 @@ Auth column: `none` = no auth middleware. Mount points are in `backend/server.js
 | GET | /api/admin/localities | routes/adminRoutes.js:20 | protect + isAdmin | admin | query | Property | no |
 | GET | /api/admin/property/:id | routes/adminRoutes.js:23 | protect + isAdmin | admin | params | Property (fetchPropertyById, propertyAdminService.js:236), User (populate) | no |
 | PUT | /api/admin/approve/:id | routes/adminRoutes.js:26 | protect + isAdmin | admin | params, body (version) | Property (findOneAndUpdate, propertyAdminService.js:350) | yes |
+| PUT | /api/admin/verify/:id | routes/adminRoutes.js:33 | protect + isAdmin | admin | params, body (verified, version) | Property (metadata.moderation.verifiedAt; live listings only) | yes |
 | PUT | /api/admin/reject/:id | routes/adminRoutes.js:29 | protect + isAdmin | admin | params, body (rejectionReason, version) | Property | yes |
 | PUT | /api/admin/bulk-approve | routes/adminRoutes.js:32 | protect + isAdmin | admin | body (ids, versions) | Property | yes |
 | PUT | /api/admin/bulk-reject | routes/adminRoutes.js:33 | protect + isAdmin | admin | body | Property | yes |

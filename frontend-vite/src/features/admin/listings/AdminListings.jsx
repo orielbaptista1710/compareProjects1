@@ -15,7 +15,7 @@ import debounce from "lodash.debounce";
 import AdminPropertyTable from "../AdminDasboardComponents/AdminPropertyTable";
 import DeveloperDetailsModal from "../AdminDasboardComponents/DeveloperDetailsModal";
 import AdminFilters from "../AdminDasboardComponents/AdminFilters";
-import { canApprove, canReject } from "../listingStatus";
+import { LISTING_STATUS, canApprove, canReject, isVerified } from "../listingStatus";
 import RejectListingDialog from "./RejectListingDialog";
 import { DEFAULT_LISTING_FILTERS as DEFAULT_FILTERS, defaultSortFor, readFiltersFromParams, withStatus } from "./listingFilters";
 import useAdminStatusCounts, { ADMIN_COUNTS_KEY } from "../hooks/useAdminStatusCounts";
@@ -56,6 +56,11 @@ const approvePropertyApi = async ({ id, version }) => {
 
 const rejectPropertyApi = async ({ id, reason, version }) => {
   const { data } = await API.put(`/api/admin/reject/${id}`, { rejectionReason: reason, version });
+  return data;
+};
+
+const verifyPropertyApi = async ({ id, verified, version }) => {
+  const { data } = await API.put(`/api/admin/verify/${id}`, { verified, version });
   return data;
 };
 
@@ -284,7 +289,7 @@ export default function AdminListings() {
     if (!updated?._id) return;
     setSelectedProperty((prev) =>
       prev && String(prev._id) === String(updated._id)
-        ? { ...prev, status: updated.status, rejectionReason: updated.rejectionReason, reviewedAt: updated.reviewedAt }
+        ? { ...prev, status: updated.status, rejectionReason: updated.rejectionReason, reviewedAt: updated.reviewedAt, metadata: updated.metadata ?? prev.metadata }
         : prev
     );
   }, []);
@@ -331,6 +336,18 @@ export default function AdminListings() {
       showReviewError(err, "Failed to reject property");
       reloadAfterConflict(err, id);
       setRejectModal({ open: false, propertyId: null });
+    },
+  });
+
+  const verifyMutation = useMutation({
+    mutationFn: verifyPropertyApi,
+    onSuccess:  (result) => {
+      syncSelected(result?.property);
+      toast.success(result?.message || "Saved");
+    },
+    onError: (err, { id }) => {
+      showReviewError(err, "Failed to change the verified mark");
+      reloadAfterConflict(err, id);
     },
   });
 
@@ -576,6 +593,8 @@ export default function AdminListings() {
         loading={detailsLoading}
         onApprove={selectedProperty && canApprove(selectedProperty.status) ? () => handleApprove(selectedProperty._id, versionOf(selectedProperty)) : undefined}
         onReject={selectedProperty && canReject(selectedProperty.status) ? () => handleOpenReject(selectedProperty._id, versionOf(selectedProperty)) : undefined}
+        onVerify={selectedProperty?.status === LISTING_STATUS.APPROVED || isVerified(selectedProperty) ? () => verifyMutation.mutate({ id: selectedProperty._id, verified: !isVerified(selectedProperty), version: versionOf(selectedProperty) }) : undefined}
+        isVerifying={verifyMutation.isPending}
         isApproving={approveMutation.isPending && approveMutation.variables?.id === selectedProperty?._id}
         isRejecting={rejectMutation.isPending && rejectMutation.variables?.id === selectedProperty?._id}
       />
