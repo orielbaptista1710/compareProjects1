@@ -54,7 +54,7 @@ const BrochurePreview = ({ brochure, title = "Project Brochure" }) => {
             </a>
           )}
         </div>
-        <a href={getDownloadUrl(brochure)} target="_blank" rel="noopener noreferrer" className="download-btn">
+        <a href={getDownloadUrl(brochure)} target="_blank" rel="noopener noreferrer" className="brochure-download">
           <Download size={16} strokeWidth={1.5} /> Download Brochure
         </a>
       </div>

@@ -2,17 +2,24 @@
    auth-responsive.css — breakpoints for the customer/agent auth pages.
    ========================================================================== */
 
-/* Tablet and below: form only, the photo panel is dropped. */
+/* Tablet and below: form only, the navy panel is dropped. */
 @media (max-width: 900px) {
-  .cauth-page { grid-template-columns: 1fr; }
+  .cauth-shell { grid-template-columns: minmax(0, 1fr); }
 
   .cauth-panel { display: none; }
 
-  .cauth-main { padding: var(--space-6) var(--page-gutter) var(--space-7); }
+  .cauth-main { padding: var(--space-5) var(--space-3); }
 }
 
 /* Phones */
 @media (max-width: 560px) {
+  .cauth-page { padding-inline: var(--space-3); }
+
+  .cauth-shell {
+    padding: var(--space-1);
+    border-radius: var(--radius-lg);
+  }
+
   .cauth-title { font-size: var(--text-2xl); }
 
   .cauth-form--signup { grid-template-columns: 1fr; }
@@ -34,5 +41,8 @@
 @media (prefers-reduced-motion: reduce) {
   .cauth-page *,
   .cauth-page *::before,
-  .cauth-page *::after { transition-duration: 0ms !important; }
+  .cauth-page *::after {
+    transition-duration: 0ms !important;
+    animation: none !important;
+  }
 }

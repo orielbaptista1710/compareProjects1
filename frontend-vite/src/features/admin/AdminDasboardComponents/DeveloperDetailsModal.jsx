@@ -21,16 +21,16 @@ import { LISTING_STATUS, LISTING_STATUS_LABELS, LISTING_STATUS_COLORS } from "..
 import { describeChangedFields } from "../changedFields";
 import { floorText } from "../../listings/floor";
 
+import { fallbackImg } from "../../../utils/placeholderImage";
 import PropertyMediaSection from "./PropertyMediaSection";
 
-const FALLBACK_IMAGE = "https://placehold.co/600x400/EBEBEB/555/png?text=No+image";
-
-const Section = ({ title, children }) => (
-  <Box mb={3}>
-    <Typography variant="h6" color="primary" gutterBottom>
+// facts: "Label: value" lines, laid out in two columns (AdminDashboard.css)
+const Section = ({ title, facts = false, children }) => (
+  <Box sx={{ mb: 3 }}>
+    <Typography variant="h6" gutterBottom>
       {title}
     </Typography>
-    <Box>{children}</Box>
+    <Box className={facts ? "admin-facts" : undefined}>{children}</Box>
     <Divider sx={{ mt: 2 }} />
   </Box>
 );
@@ -78,9 +78,9 @@ const EditedNotice = ({ property }) => {
   return (
     <Box
       role="note"
-      sx={{ mb: 3, p: 2, borderRadius: 1, border: 1, borderColor: "info.main", bgcolor: "action.hover" }}
+      sx={{ mb: 3, p: 2, borderRadius: 1, border: 1, borderColor: "info.main", bgcolor: "var(--color-surface-subtle)" }}
     >
-      <Typography variant="subtitle1" fontWeight={600} gutterBottom>
+      <Typography variant="subtitle1" sx={{ fontWeight: 600 }} gutterBottom>
         Edited listing: check what changed
       </Typography>
       <Typography variant="body2" sx={{ mb: changed.length ? 1 : 0 }}>
@@ -135,17 +135,17 @@ const PosterDetails = ({ property }) => {
 
   if (kind === POSTER.BUILDER) {
     return (
-      <Stack direction="row" spacing={3} alignItems="center">
+      <Stack direction="row" spacing={3} sx={{ alignItems: "center" }}>
         <Box
           component="img"
-          src={property?.developerAvatar?.url || FALLBACK_IMAGE}
+          src={property?.developerAvatar?.url || fallbackImg}
           alt={property?.developerName || "developer avatar"}
           width={80}
           height={80}
           sx={{ borderRadius: 1, objectFit: "cover" }}
           onError={(e) => {
             e.target.onerror = null;
-            e.target.src = FALLBACK_IMAGE;
+            e.target.src = fallbackImg;
           }}
         />
         <Box>
@@ -227,7 +227,7 @@ function DeveloperDetailsModal({
         {/* Who posted it */}
         <Section title="Posted by">
           {loading ? (
-            <Stack direction="row" spacing={3} alignItems="center">
+            <Stack direction="row" spacing={3} sx={{ alignItems: "center" }}>
               <Skeleton variant="circular" width={80} height={80} />
               <Box>
                 <Skeleton width={180} height={26} />
@@ -241,7 +241,7 @@ function DeveloperDetailsModal({
         </Section>
 
         {/* Property Information */}
-        <Section title="Property Information">
+        <Section title="Property Information" facts>
           {loading ? (
             <>
               <Skeleton width="60%" />
@@ -275,7 +275,7 @@ function DeveloperDetailsModal({
                 {property?.reraApproved ? `Yes (${property?.reraNumber || "N/A"})` : "No"}
               </Typography>
               {property?.long_description ? (
-                <Box mt={1}>
+                <Box sx={{ mt: 1 }}>
                   <Typography variant="subtitle2" sx={{ mb: 0.5 }}>
                     <strong>Description:</strong>
                   </Typography>
@@ -284,7 +284,7 @@ function DeveloperDetailsModal({
                   </Typography>
                 </Box>
               ) : (
-                <Box mt={1}>
+                <Box sx={{ mt: 1 }}>
                   <Typography>
                     <strong>Brief Description:</strong> {property?.description || "N/A"}
                   </Typography>
@@ -295,7 +295,7 @@ function DeveloperDetailsModal({
         </Section>
 
         {/* Location */}
-        <Section title="Location">
+        <Section title="Location" facts>
           {loading ? (
             <>
               <Skeleton width="40%" />
@@ -334,14 +334,14 @@ function DeveloperDetailsModal({
                 </Typography>
               )}
 
-              <Typography mt={1}>
+              <Typography sx={{ mt: 1 }}>
                 <strong>Coordinates:</strong>{" "}
                 {property?.coordinates?.lat != null && property?.coordinates?.lng != null
                   ? `${property.coordinates.lat}, ${property.coordinates.lng}`
                   : "N/A"}
               </Typography>
 
-              <Box mt={1}>
+              <Box sx={{ mt: 1 }}>
                 <Typography>
                   <strong>Nearby Landmarks:</strong>
                 </Typography>
@@ -352,14 +352,14 @@ function DeveloperDetailsModal({
                     ))}
                   </Stack>
                 ) : (
-                  <Typography mt={1}>None</Typography>
+                  <Typography sx={{ mt: 1 }}>None</Typography>
                 )}
               </Box>
             </>
           )}
         </Section>
 
-        <Section title="Additional Details">
+        <Section title="Additional Details" facts>
           {loading ? (
             <Skeleton width="50%" />
           ) : (
@@ -397,25 +397,25 @@ function DeveloperDetailsModal({
         <Chip key={i} label={a} sx={{ mr: 1, mt: 1 }} />
       ))}
     </Stack>
-  ) : <Typography mt={1}>None</Typography>}
+  ) : <Typography sx={{ mt: 1 }}>None</Typography>}
 
-  <Typography mt={2}><strong>Facilities:</strong></Typography>
+  <Typography sx={{ mt: 2 }}><strong>Facilities:</strong></Typography>
   {property?.facilities?.length > 0 ? (
     <Stack direction="row" spacing={1} sx={{ flexWrap: "wrap", mt: 1 }}>
       {property.facilities.map((f, i) => (
         <Chip key={i} label={f} sx={{ mr: 1, mt: 1 }} />
       ))}
     </Stack>
-  ) : <Typography mt={1}>None</Typography>}
+  ) : <Typography sx={{ mt: 1 }}>None</Typography>}
 
-  <Typography mt={2}><strong>Security:</strong></Typography>
+  <Typography sx={{ mt: 2 }}><strong>Security:</strong></Typography>
   {property?.security?.length > 0 ? (
     <Stack direction="row" spacing={1} sx={{ flexWrap: "wrap", mt: 1 }}>
       {property.security.map((s, i) => (
         <Chip key={i} label={s} sx={{ mr: 1, mt: 1 }} />
       ))}
     </Stack>
-  ) : <Typography mt={1}>None</Typography>}
+  ) : <Typography sx={{ mt: 1 }}>None</Typography>}
 </Section>
 
 
@@ -464,6 +464,7 @@ function DeveloperDetailsModal({
         {/* Optional admin actions */}
         {onReject && (
           <Button
+            variant="outlined"
             color="error"
             onClick={onReject}
             disabled={isRejecting}
@@ -476,7 +477,7 @@ function DeveloperDetailsModal({
 
         {onApprove && (
           <Button
-            color="success"
+            variant="contained"
             onClick={onApprove}
             disabled={isApproving}
             aria-label="Approve property"

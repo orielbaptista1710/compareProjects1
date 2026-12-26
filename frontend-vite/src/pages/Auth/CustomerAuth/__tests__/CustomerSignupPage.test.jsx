@@ -112,9 +112,8 @@ describe("CustomerSignupPage — email verification wiring", () => {
       expect(mockNavigate).toHaveBeenCalledWith("/customer-profile");
     });
 
-    // Non-blocking on failure: no error toast, no thrown error surfaced to
-    // the signup form — the user can resend later from the Profile tab.
-    expect(toast.error).not.toHaveBeenCalled();
+    // Non-blocking on failure: the toast only says where to resend it.
+    expect(toast.error).toHaveBeenCalledWith(expect.stringContaining("resend it from your profile"));
 
     consoleSpy.mockRestore();
   });
@@ -126,7 +125,7 @@ describe("CustomerSignupPage — email verification wiring", () => {
     await fillAndSubmit();
 
     await waitFor(() => {
-      expect(screen.getByText(/signup failed/i)).toBeInTheDocument();
+      expect(toast.error).toHaveBeenCalledWith(expect.stringMatching(/signup failed/i), expect.any(Object));
     });
 
     expect(sendEmailVerification).not.toHaveBeenCalled();
@@ -186,8 +185,11 @@ describe("CustomerSignupPage — agent variant (/agent-signup)", () => {
   it("requires the agency name and RERA number before creating anything", async () => {
     await fillAgentAndSubmit({ agencyName: "", reraAgentId: "" });
 
-    expect(screen.getByText("Enter your agency name")).toBeInTheDocument();
-    expect(screen.getByText("Enter your RERA agent registration number")).toBeInTheDocument();
+    // The toast explains the first problem; every bad field is marked.
+    expect(toast.error).toHaveBeenCalledWith("Enter your agency name", expect.any(Object));
+    expect(screen.getByLabelText("Agency Name")).toHaveFocus();
+    expect(screen.getByLabelText("Agency Name")).toBeInvalid();
+    expect(screen.getByLabelText("RERA Agent Registration No.")).toBeInvalid();
     expect(createUserWithEmailAndPassword).not.toHaveBeenCalled();
   });
 
@@ -200,7 +202,7 @@ describe("CustomerSignupPage — agent variant (/agent-signup)", () => {
 
       await fillAgentAndSubmit();
 
-      await waitFor(() => expect(screen.getByText("Agency name is too short.")).toBeInTheDocument());
+      await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Agency name is too short.", expect.any(Object)));
       expect(mockNavigate).not.toHaveBeenCalled();
       expect(sendEmailVerification).not.toHaveBeenCalled();
       // Otherwise the email is stuck: a retry says "already in use", and a
@@ -216,7 +218,7 @@ describe("CustomerSignupPage — agent variant (/agent-signup)", () => {
 
     await fillAgentAndSubmit();
 
-    await waitFor(() => expect(screen.getByText(/signup failed/i)).toBeInTheDocument());
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith(expect.stringMatching(/signup failed/i), expect.any(Object)));
     expect(credential.user.delete).not.toHaveBeenCalled();
   });
 });
@@ -250,7 +252,7 @@ describe("CustomerSignupPage — confirm owner/agent before signup", () => {
     const { user } = await fillWithoutConfirming(props);
     await user.click(screen.getByRole("button", { name: /sign up/i }));
 
-    expect(screen.getByText(message)).toBeInTheDocument();
+    expect(toast.error).toHaveBeenCalledWith(message, expect.any(Object));
     expect(createUserWithEmailAndPassword).not.toHaveBeenCalled();
   });
 
@@ -283,14 +285,14 @@ describe("CustomerSignupPage — backend error messages", () => {
   it("shows the server's message for a 4xx (rate limit)", async () => {
     API.post.mockRejectedValue({ response: { status: 429, data: { message: "Too many attempts. Try again later." } } });
     await fillAndSubmit();
-    await waitFor(() => expect(screen.getByText("Too many attempts. Try again later.")).toBeInTheDocument());
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Too many attempts. Try again later.", expect.any(Object)));
   });
 
   it("shows a generic message, not the 5xx text", async () => {
     API.post.mockRejectedValue({ response: { status: 500, data: { message: "Server error" } } });
     await fillAndSubmit();
-    await waitFor(() => expect(screen.getByText("Signup failed. Please try again.")).toBeInTheDocument());
-    expect(screen.queryByText("Server error")).not.toBeInTheDocument();
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Signup failed. Please try again.", expect.any(Object)));
+    expect(toast.error).not.toHaveBeenCalledWith("Server error", expect.any(Object));
   });
 });
 
@@ -384,7 +386,7 @@ describe("CustomerSignupPage — finish signup (?finish=1)", () => {
 
     await fillFinishAndSubmit();
 
-    await waitFor(() => expect(screen.getByText("That account already exists.")).toBeInTheDocument());
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("That account already exists.", expect.any(Object)));
     expect(firebaseUser.delete).not.toHaveBeenCalled();
     expect(signOut).not.toHaveBeenCalled();
     expect(mockNavigate).not.toHaveBeenCalled();

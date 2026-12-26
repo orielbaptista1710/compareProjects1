@@ -1,6 +1,11 @@
 //frontend-vite/src/config/firebase.js
 import { initializeApp } from "firebase/app";
-import { getAuth } from "firebase/auth";
+import {
+  initializeAuth,
+  indexedDBLocalPersistence,
+  browserLocalPersistence,
+  browserSessionPersistence,
+} from "firebase/auth";
 
 
 const firebaseConfig = {
@@ -15,7 +20,13 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 
-export const CustomerAuth = getAuth(app);
+// Same as getAuth(app), minus its popup/redirect sign-in code, which every visitor
+// would download and we don't use. Adding Google sign-in? Pass
+// browserPopupRedirectResolver to signInWithPopup(). Keep the persistence list:
+// it is getAuth's own, so saved logins keep working.
+export const CustomerAuth = initializeAuth(app, {
+  persistence: [indexedDBLocalPersistence, browserLocalPersistence, browserSessionPersistence],
+});
 export default app;
 
 //this is used to initialize the firebase app and get the auth instance

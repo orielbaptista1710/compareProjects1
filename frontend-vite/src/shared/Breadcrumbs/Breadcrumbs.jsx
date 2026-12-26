@@ -35,7 +35,7 @@ const safeLabel = (value = "") => {
   }
 };
 
-const Breadcrumbs = ({ hasNavbar = false }) => {
+const Breadcrumbs = () => {
   const location = useLocation();
 
   const pathnames = location.pathname
@@ -109,11 +109,7 @@ const Breadcrumbs = ({ hasNavbar = false }) => {
   return (
     <nav
       aria-label="Breadcrumb"
-      className={`breadcrumbs ${
-        hasNavbar
-          ? "breadcrumbs--with-nav"
-          : "breadcrumbs--no-nav"
-      }`}
+      className="breadcrumbs"
     >
       <script type="application/ld+json">
         {JSON.stringify(jsonLd)}
@@ -127,7 +123,7 @@ const Breadcrumbs = ({ hasNavbar = false }) => {
             aria-label="Home"
           >
             <Home
-              size={18}
+              size={16}
               strokeWidth={1.8}
               aria-hidden="true"
             />
@@ -150,8 +146,8 @@ const Breadcrumbs = ({ hasNavbar = false }) => {
             >
               <ChevronRight
                 className="breadcrumbs-chevron"
-                size={17}
-                strokeWidth={1.7}
+                size={14}
+                strokeWidth={2}
                 aria-hidden="true"
               />
 

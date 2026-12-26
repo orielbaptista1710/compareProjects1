@@ -99,6 +99,7 @@ const PricingSection = () => {
               render={({ field }) => (
                 <input
                   type="checkbox"
+                  className="round-check"
                   id="priceNegotiable"
                   checked={!!field.value}
                   onChange={(e) => field.onChange(e.target.checked)}

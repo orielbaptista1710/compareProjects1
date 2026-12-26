@@ -1,51 +1,67 @@
 /* ==========================================================================
    auth-layout.css — customer/agent login + signup page shell.
-   Photo panel on the left, form on the right. All classes are prefixed
+   One floating white card (same look as the Home cards): navy panel
+   with the skyline on the left, form on the right. All classes are prefixed
    cauth- so these global styles can't leak into other routes.
    ========================================================================== */
 
 /* padding-top: the site header (shared/Header) is fixed over the page. */
 .cauth-page {
-  display: grid;
-  grid-template-columns: minmax(0, 45fr) minmax(0, 55fr);
   box-sizing: border-box;
+  display: flex;
   min-height: 100dvh;
-  padding-top: var(--site-header-height);
   width: 100%;
-  background: var(--color-surface);
+  padding: calc(var(--site-header-height) + var(--space-4)) var(--page-gutter) var(--space-6);
+  background:
+    radial-gradient(ellipse 50% 45% at 12% 8%, color-mix(in srgb, var(--color-primary-light) 22%, transparent), transparent),
+    radial-gradient(ellipse 50% 55% at 92% 85%, color-mix(in srgb, var(--color-primary) 18%, transparent), transparent),
+    var(--color-surface);
   color: var(--color-ink);
   font-family: var(--font-body);
 }
 
-/* ── Left: photo with a dark card ── */
-.cauth-panel {
-  display: flex;
-  align-items: flex-end;
-  padding: var(--space-6);
-  background: var(--color-bg-page) url("../../../../assests/images/landingpage.webp") no-repeat center / cover;
+.cauth-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  width: 100%;
+  max-width: 1400px; /* same cap as the footer and the scrolled navbar */
+  margin: 0 auto;
+  padding: var(--space-3);
+  box-sizing: border-box;
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: calc(var(--radius-lg) * 2);
+  box-shadow: var(--shadow-lg);
 }
 
-.cauth-panel-card {
-  width: 100%;
-  max-width: 560px;
-  padding: var(--space-6);
-  border-radius: var(--radius-md);
-  background: var(--color-ink);
+/* ── Left: navy panel, same colour as the navbar and footer ── */
+.cauth-panel {
+  position: relative;
+  isolation: isolate; /* the skyline (z-index -1) stays inside the panel */
+  overflow: hidden;
+  padding: var(--space-6) var(--space-6) 0;
+  border-radius: calc(var(--radius-lg) * 2 - var(--space-3)); /* follows the card's corner */
+  background: var(--color-primary-deep);
   color: var(--color-on-dark);
 }
 
 .cauth-panel-eyebrow {
-  margin: 0 0 var(--space-3);
+  display: inline-block;
+  margin: 0 0 var(--space-4);
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--color-on-dark-line);
+  border-radius: var(--radius-full);
   font-size: var(--text-sm);
   font-weight: var(--weight-semibold);
-  color: var(--color-surface-tint-strong);
+  color: var(--color-on-dark);
 }
 
 .cauth-panel-title {
   margin: 0 0 var(--space-5);
   font-family: var(--font-heading);
   font-size: var(--text-2xl);
-  font-weight: var(--weight-semibold);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-display);
   line-height: 1.2;
   color: var(--color-on-dark);
 }
@@ -63,23 +79,31 @@
   display: flex;
   align-items: flex-start;
   gap: var(--space-3);
-  font-size: var(--text-md);
-  line-height: 1.45;
+  font-size: var(--text-body);
+  line-height: 24px;
   color: var(--color-on-dark-muted);
 }
 
 .cauth-panel-check {
+  display: inline-flex;
   flex-shrink: 0;
-  margin-top: 2px;
-  color: var(--color-surface-tint-strong);
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-full);
+  background: var(--color-primary);
+  color: var(--color-on-dark);
 }
+
+.cauth-panel .hero-skyline { height: 260px; }
 
 /* ── Right: the form ── */
 .cauth-main {
   display: flex;
   justify-content: center;
-  align-items: flex-start;
-  padding: var(--space-7) var(--page-gutter);
+  align-items: flex-start; /* tabs stay at the same height on login and signup */
+  padding: var(--space-6) var(--space-5);
 }
 
 .cauth-card {
@@ -91,7 +115,8 @@
   margin: 0 0 var(--space-2);
   font-family: var(--font-heading);
   font-size: var(--text-3xl);
-  font-weight: var(--weight-semibold);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-display);
   line-height: 1.15;
   color: var(--color-ink);
 }
@@ -103,68 +128,87 @@
   color: var(--color-ink-muted);
 }
 
-/* ── Create account / Log in tabs ── */
-.cauth-tabs {
-  display: flex;
-  gap: var(--space-5);
-  margin-bottom: var(--space-5);
-  border-bottom: 1px solid var(--color-line);
-}
-
-.cauth-tab {
-  margin-bottom: -1px;
-  padding: var(--space-3) 0;
-  border: 0;
-  border-bottom: 2px solid transparent;
-  background: none;
-  font-family: var(--font-body);
-  font-size: var(--text-md);
-  font-weight: var(--weight-medium);
-  color: var(--color-ink-muted);
-  cursor: pointer;
-  transition: color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
-}
-
-.cauth-tab:hover { color: var(--color-ink); }
-
-.cauth-tab.is-active {
-  border-bottom-color: var(--color-primary);
-  font-weight: var(--weight-semibold);
-  color: var(--color-ink);
-  cursor: default;
-}
-
-/* ── Owner / Agent toggle ── */
+/* ── Create account / Log in: same switch as Buy / Rent / Projects ── */
+.cauth-tabs,
 .cauth-toggle {
+  position: relative;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: var(--space-1);
-  margin-bottom: var(--space-5);
   padding: var(--space-1);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-full);
   background: var(--color-ink-fill);
 }
 
-.cauth-toggle-btn {
-  height: var(--control-height);
-  border: 1px solid transparent;
-  border-radius: var(--radius-sm);
-  background: none;
-  font-family: var(--font-body);
-  font-size: var(--text-body);
-  font-weight: var(--weight-medium);
-  color: var(--color-ink-muted);
-  cursor: pointer;
-  transition: background var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+.cauth-tabs { margin-bottom: var(--space-5); }
+
+/* The pill behind the active half; it slides, the buttons only change text colour */
+.cauth-tabs::before,
+.cauth-toggle::before {
+  content: "";
+  position: absolute;
+  inset: var(--space-1) auto var(--space-1) var(--space-1);
+  width: calc((100% - 3 * var(--space-1)) / 2);
+  border-radius: var(--radius-full);
+  transition: transform var(--dur-medium) var(--ease-out);
 }
 
+.cauth-tabs::before {
+  background: var(--color-primary);
+  box-shadow: var(--shadow-brand);
+}
+
+.cauth-toggle::before {
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.cauth-tabs.is-second::before,
+.cauth-toggle.is-second::before { transform: translateX(calc(100% + var(--space-1))); }
+
+/* Login <-> signup is a page change: play the slide once as the new page appears */
+.cauth-tabs.is-switched::before { animation: cauth-pill-to-first var(--dur-medium) var(--ease-out); }
+.cauth-tabs.is-switched.is-second::before { animation-name: cauth-pill-to-second; }
+.cauth-tabs.is-switched .cauth-tab { animation: cauth-tab-off var(--dur-medium) var(--ease-out); }
+.cauth-tabs.is-switched .cauth-tab.is-active { animation-name: cauth-tab-on; }
+.cauth-tabs.is-switched ~ * { animation: cauth-fade var(--dur-medium) var(--ease-out); }
+
+@keyframes cauth-pill-to-first { from { transform: translateX(calc(100% + var(--space-1))); } }
+@keyframes cauth-pill-to-second { from { transform: none; } }
+@keyframes cauth-tab-on { from { color: var(--color-ink-muted); } }
+@keyframes cauth-tab-off { from { color: var(--color-on-dark); } }
+@keyframes cauth-fade { from { opacity: 0; } }
+
+.cauth-tab,
+.cauth-toggle-btn {
+  position: relative; /* text above the pill */
+  height: var(--control-height);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: none;
+  font-family: var(--font-heading);
+  font-size: var(--text-body);
+  font-weight: var(--weight-semibold);
+  color: var(--color-ink-muted);
+  cursor: pointer;
+  transition: color var(--dur-medium) var(--ease-out);
+}
+
+.cauth-tab:hover,
 .cauth-toggle-btn:hover { color: var(--color-ink); }
 
+.cauth-tab.is-active {
+  color: var(--color-on-dark);
+  cursor: default;
+}
+
+/* ── Owner / Agent: quieter (white pill), it is the second choice on the page ── */
+.cauth-toggle { margin-bottom: var(--space-5); }
+
+.cauth-toggle-btn { height: 36px; }
+
 .cauth-toggle-btn.is-active {
-  border-color: var(--color-line);
-  background: var(--color-surface);
-  font-weight: var(--weight-semibold);
-  color: var(--color-ink);
+  color: var(--color-primary);
   cursor: default;
 }
 

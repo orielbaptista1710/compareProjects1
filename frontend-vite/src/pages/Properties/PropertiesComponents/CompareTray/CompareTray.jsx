@@ -1,112 +1,74 @@
-// CompareTray  — Production Ready
+// Selected properties, shown between the cards on the Properties page.
 import React, { useState } from "react";
-import "./CompareTray.css";
-import { X, Eye, ArrowRight } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import { ArrowRight, Eye, Plus, X } from "lucide-react";
 import ComparePanel from "../ComparePanel/ComparePanel";
-import { useNavigate } from "react-router-dom";
-
+import { MAX_COMPARE } from "../../../../hooks/useCompareList";
 import { formatCurrencyShort } from "../../../../utils/formatters";
-import { getPropertyImage } from "../../../../utils/propertyHelpers";
+import { getOptimizedPropertyImage } from "../../../../utils/propertyHelpers";
+import "./CompareTray.css";
 
-const CompareTray = ({ compareList = [], removeFromCompare}) => {
+const CompareTray = ({ compareList = [], removeFromCompare }) => {
   const [openPreview, setOpenPreview] = useState(false);
   const navigate = useNavigate();
+  const properties = compareList.filter(Boolean);
 
-  if (!compareList.length) return null;
-
-  // const handleCardClick = () => {
-  //   navigate(`/property/${property?._id}`);
-  // };  
+  if (!properties.length) return null;
 
   return (
     <>
-      {/* ================== Compare Tray ================== */}
-      <div className="compare-tray">
-        <div className="compare-tray-items">
-          {compareList.map((property, index) => {
-            if (!property) return null;
-
-            const imageSrc = getPropertyImage(property);
-
-            const title = property?.title || "Untitled";
-            const developer =
-              property?.developerName || "Unknown Developer";
-            const price = property?.price || "NA";
-
-            const city =
-              property?.city ||
-              "—";
-
-            const locality =
-              property?.locality ||
-              "—";
-
-            return (
-              <div
-                key={property._id || index}
-                className="compare-card"
-                onClick={() => navigate("/compare")}
-              >
-                <div className="compare-image-wrapper">
-                  <img
-                    src={imageSrc}
-                    alt={title}
-                    className="compare-image"
-                  />
-
+      <section className="compare-tray" aria-label="Selected for compare">
+        <div className="compare-tray-layout">
+          <ul className="compare-tray-items">
+            {properties.map((property) => {
+              const title = property.title || "Untitled";
+              const place = property.locality || property.city;
+              return (
+                <li key={property._id} className="compare-slot">
+                  <Link to="/compare" className="compare-slot-link" title={title}>
+                    <img
+                      src={getOptimizedPropertyImage(property, { width: 120, height: 120 })}
+                      alt=""
+                      className="compare-slot-image"
+                    />
+                    <span className="compare-slot-info">
+                      <span className="compare-slot-title">{title}</span>
+                      <span className="compare-slot-meta">
+                        <strong>{formatCurrencyShort(property.price)}</strong>
+                        {place && ` · ${place}`}
+                      </span>
+                    </span>
+                  </Link>
                   <button
-                    className="compare-remove"
+                    type="button"
+                    className="compare-slot-remove"
                     aria-label={`Remove ${title} from compare`}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      removeFromCompare(property._id);
-                    }}
+                    onClick={() => removeFromCompare(property._id)}
                   >
-                    <X size={16} />
+                    <X size={14} aria-hidden="true" />
                   </button>
-                </div>
+                </li>
+              );
+            })}
+            {Array.from({ length: Math.max(0, MAX_COMPARE - properties.length) }, (_, i) => (
+              <li key={`empty-${i}`} className="compare-slot--empty" aria-hidden="true">
+                <Plus size={16} />
+              </li>
+            ))}
+          </ul>
 
-                <div className="compare-body">
-                  <h3 className="compare-title">
-                    {title}
-                  </h3>
-
-                  <p className="compare-location">
-                    {developer}
-                    <br />
-                    {locality}, {city}
-                  </p>
-
-                  <p className="compare-price">
-                    {formatCurrencyShort(price)}{" "}
-                    <small>onwards</small>
-                  </p>
-                </div>
-              </div>
-            );
-          })}
+          <div className="compare-tray-actions">
+            <button type="button" className="compare-preview-btn" onClick={() => setOpenPreview(true)}>
+              <Eye size={16} aria-hidden="true" />
+              Preview
+            </button>
+            <button type="button" className="compare-page-btn" onClick={() => navigate("/compare")}>
+              Compare <ArrowRight size={16} aria-hidden="true" />
+            </button>
+          </div>
         </div>
+      </section>
 
-        {/* ================== Buttons ================== */}
-        <div className="compare-tray-actions">
-          <button
-            className="compare-preview-btn"
-            onClick={() => setOpenPreview(true)}
-          >
-            <Eye size={16} />
-            Preview
-          </button>
-
-          <button
-            className="compare-page-btn"
-            onClick={() => navigate("/compare")}
-          >
-            Compare <ArrowRight size={16} />
-          </button>
-        </div>
-      </div>
-
-      {/* ================== Compare Panel Overlay ================== */}
       {openPreview && (
         <ComparePanel
           compareList={compareList}

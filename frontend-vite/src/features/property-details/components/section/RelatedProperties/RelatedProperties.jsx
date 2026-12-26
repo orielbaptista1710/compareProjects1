@@ -3,9 +3,9 @@
 import { useEffect, useState, useRef } from "react";
 import "./RelatedProperties.css";
 import { formatCurrencyShort } from "../../../../../utils/formatters";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Home as HomeIcon, ChevronRight } from "lucide-react";
-import { fallbackImg, getPropertyImage, getPropertyLocation } from "../../../../../utils/propertyHelpers";
+import { fallbackImg, getOptimizedImageUrl, getPropertyImage, getPropertyLocation } from "../../../../../utils/propertyHelpers";
 
 function RelatedProperties({ propertyId }) {
   const [data, setData] = useState([]);
@@ -35,8 +35,13 @@ function RelatedProperties({ propertyId }) {
   if (!data.length) return null;
 
   return (
-    <div className="rp-wrapper">
-      <h2 className="rp-title">More from this Project</h2>
+    <div className="pp-card">
+      <div className="rp-head">
+        <h2 className="pp-card__title">Related properties</h2>
+        <Link className="rp-more" to={data[0].city ? `/properties?city=${encodeURIComponent(data[0].city)}` : "/properties"}>
+          View more
+        </Link>
+      </div>
 
       <div className="rp-scroll-container">
         <div className="rp-scroll" ref={scrollRef}>
@@ -55,11 +60,11 @@ function RelatedProperties({ propertyId }) {
                   {hasImage ? (
                     <>
                       <img
-                        src={getPropertyImage(p)}
+                        src={getOptimizedImageUrl(getPropertyImage(p), { width: 560, crop: 'limit' })}
                         alt={p.title}
                         loading="lazy"
                         decoding="async"
-                        onError={(e) => (e.target.src = fallbackImg)}
+                        onError={(e) => { e.target.onerror = null; e.target.src = fallbackImg; }}
                       />
                     </>
                   ) : (
@@ -71,20 +76,19 @@ function RelatedProperties({ propertyId }) {
                 </div>
 
                 <div className="rp-body">
-                  <div className="rp-type">{p.bhk} BHK Flat</div>
+                  <div className="rp-type">{[p.bhk && `${p.bhk} BHK`, p.propertyType].filter(Boolean).join(" · ")}</div>
 
                   <div className="rp-price-row">
                     <span className="rp-price">{formatCurrencyShort(p.price)}</span>
-                    <span className="rp-sep">|</span>
-                    <span className="rp-area">{p.area?.value} sqft</span>
+                    {p.area?.value && <span className="rp-area">{p.area.value} {p.area.unit || "sqft"}</span>}
                   </div>
 
                   <div className="rp-name">{p.title}</div>
                   <div className="rp-location">{getPropertyLocation(p)}</div>
                 </div>
 
-                <button className="rp-btn">
-                  Contact {p.developerName ? "Builder" : "Agent"}
+                <button type="button" className="rp-btn">
+                  View details
                 </button>
 
               </div>
@@ -100,10 +104,6 @@ function RelatedProperties({ propertyId }) {
         >
           <ChevronRight size={22} strokeWidth={2.5} />
         </button>
-      </div>
-
-      <div className="rp-footer">
-        View more properties →
       </div>
 
     </div>

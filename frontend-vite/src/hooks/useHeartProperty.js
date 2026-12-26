@@ -1,6 +1,6 @@
 //frontend-vite/src/hooks/useHeartProperty.js
 import { useMemo, useCallback, useContext } from "react";
-// import { toast } from "react-toastify";
+import toast from "react-hot-toast";
 import { CustomerActivityContext } from "../contexts/CustomerActivityContext";
 import { AuthContext } from "../contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
@@ -19,26 +19,22 @@ function useHeartProperty(propertyId) {
     return heartedIds.includes(propertyId.toString());
   }, [heartedIds, propertyId]);
 
-  // unified toggle
-  const handleToggleHeart = useCallback(async () => {
+  // unified toggle; pass the click event so the heart flies from that button
+  const handleToggleHeart = useCallback(async (event) => {
+    const button = event?.currentTarget;
     if (!currentUser) {
-      // toast.error("Please log in to save properties.");
+      toast.error("Please log in to save properties.", { id: "shortlist" });
       setTimeout(() => navigate("/customer-login"), 1500);
       return;
     }
 
     try {
-      await toggleHeart(propertyId);
-      // toast.success(
-      //   isSaved ? "Removed from shortlist" : "Added to shortlist"
-      // );
+      await toggleHeart(propertyId, button);
     } catch (err) {
+      // toggleHeart has already shown the error toast
       console.error("Toggle heart error:", err);
-      // toast.error("Something went wrong.");
     }
-  }, [currentUser, toggleHeart, propertyId, 
-    // isSaved, 
-    navigate]);
+  }, [currentUser, toggleHeart, propertyId, navigate]);
 
   return { isSaved, handleToggleHeart };
 }

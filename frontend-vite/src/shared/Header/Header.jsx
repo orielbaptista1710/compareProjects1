@@ -2,11 +2,14 @@ import { useState, useEffect, useContext, useCallback, useRef } from "react";
 import { Suspense } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import "./Header.css";
-import { Menu, X, Plus, ChevronRight, Scale } from "lucide-react";
+import { Plus, Scale } from "lucide-react";
+import toast from "react-hot-toast";
 import { AuthContext } from "../../contexts/AuthContext";
 import { menuItems } from "../../database/menuData";
+import { NAV_ICONS } from "../NavigationBar/navIcons";
 import {HeaderAuthSection} from "./Headercomponents/HeaderAuthSection"
 
+import HeaderShortlistLink from "./Headercomponents/HeaderShortlistLink";
 import CitySelector from "./Headercomponents/CitySelector";
 import HeaderMegaMenu from "./Headercomponents/HeaderMegaMenu";
 import HeaderBrowseMenu from "./Headercomponents/HeaderBrowseMenu";
@@ -18,6 +21,8 @@ import { useOutsideClick } from "../../hooks/useOutsideClick";
 
 import { useCompare } from "../../contexts/CompareContext";
 
+import popCompare from "../../utils/popCompare";
+import { postPropertyPath } from "../../utils/postPropertyPath";
 import CompareBar from "../CompareBar/CompareBar";
 
 function Header() { 
@@ -35,9 +40,11 @@ function Header() {
 
   useOutsideClick(isMenuOpen, [menuRef, menuButtonRef], closeMenu);
 
-  // Pop the compare bar open when something is added — except on /compare
-  // itself (e.g. adding a recommended property), where it would cover the page.
+  // When something is added, the compare button pops and the compare bar slides
+  // open — except on /compare itself (e.g. adding a recommended property), where
+  // the bar would cover the page.
   useEffect(() => {
+  if (compareList.length > prevCompareLengthRef.current) popCompare();
   if (compareList.length > prevCompareLengthRef.current && location.pathname !== "/compare") {
     setShowCompareBar(true);
   }
@@ -82,6 +89,19 @@ function Header() {
     setIsMenuOpen(false);
   }, [location.pathname, navigate, setIsMenuOpen]);
 
+  // Scroll to the section a "/page#section" link asked for
+  useEffect(() => {
+    if (location.state && location.state.scrollTo) {
+      const element = document.getElementById(location.state.scrollTo);
+      if (element) {
+        setTimeout(() => {
+          element.scrollIntoView({ behavior: 'smooth' });
+          window.history.replaceState({}, document.title); // clears scroll state
+        }, 100);
+      }
+    }
+  }, [location]);
+
   // Close menu on route change
   useEffect(() => {
     setIsMenuOpen(false);
@@ -89,11 +109,45 @@ function Header() {
 
 
   // Handle logout
-  const handleLogout = useCallback(() => {
-    logout();
+  const handleLogout = useCallback(async () => {
+    const loggingOut = logout();
     setIsMenuOpen(false);
     navigate("/");
+    try {
+      await loggingOut;
+      toast.success("Logged out successfully!");
+    } catch {
+      toast.error("Couldn't log you out. Please try again.");
+    }
   }, [logout, navigate, setIsMenuOpen]);
+
+  // The compare bar has nothing to show while the list is empty, so say why
+  const handleCompareClick = () => {
+    if (compareList.length > 0) {
+      setShowCompareBar((prev) => !prev);
+      return;
+    }
+    toast(
+      (t) => (
+        <span className="compare-empty-toast">
+          <span>
+            <strong>Nothing to compare yet</strong>
+            Add at least 2 properties to compare them side by side.
+          </span>
+          <button
+            type="button"
+            onClick={() => {
+              toast.dismiss(t.id);
+              navigate("/properties");
+            }}
+          >
+            Browse
+          </button>
+        </span>
+      ),
+      { id: "compare", icon: <Scale size={20} strokeWidth={1.75} color="var(--color-primary)" style={{ flexShrink: 0 }} aria-hidden="true" /> }
+    );
+  };
 
   return (
     <>
@@ -118,23 +172,27 @@ function Header() {
         <nav className="header-navbar" role="navigation" aria-label="Main navigation">
           {/* Logo */}
           <div className="header-logo">
-            <img
-              className="logo-img-header"
-              src="/logo.webp"
-              alt="CompareProjects home"
-              fetchPriority="high"
-              loading="eager"
-              decoding="async"
+            <button
+              type="button"
+              className="header-brand"
+              aria-label="CompareProjects home"
               onClick={() => handleScrollToSection("homee")}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  handleScrollToSection("homee");
-                }
-              }}
-              role="button"
-              tabIndex={0}
-            />
+            >
+              <img
+                className="logo-img-header"
+                src="/compare-logo-mark.webp"
+                alt=""
+                width="40"
+                height="40"
+                fetchPriority="high"
+                loading="eager"
+                decoding="async"
+              />
+              <span className="header-brand__name" aria-hidden="true">
+                Compare<span className="header-brand__accent">Projects</span>
+                <sup className="header-brand__tm">TM</sup>
+              </span>
+            </button>
             <CitySelector />
           </div>
 
@@ -142,17 +200,20 @@ function Header() {
           <button
             ref={menuButtonRef}
             className="header-menu-icon"
+            data-heart-target
+            data-compare-target
             onClick={toggleMenu}
             aria-expanded={isMenuOpen}
             aria-label={isMenuOpen ? "Close menu" : "Open menu"}
             aria-controls="main-navigation"
             type="button"
           >
-            {isMenuOpen ? (
-              <X size={24} strokeWidth={2} />
-            ) : (
-              <Menu size={24} strokeWidth={2} />
-            )}
+            {/* Three lines that turn into an X (Header.css, aria-expanded) */}
+            <span className="header-burger" aria-hidden="true">
+              <span />
+              <span />
+              <span />
+            </span>
           </button>
 
         <ul
@@ -168,11 +229,11 @@ function Header() {
           Home
         </button>
       </li>
-      <HeaderBrowseMenu menu={BROWSE_MENUS.projects} closeMenu={closeMenu} signedIn={Boolean(currentUser)} />
-      <HeaderBrowseMenu menu={BROWSE_MENUS.buy} closeMenu={closeMenu} signedIn={Boolean(currentUser)} />
-      <HeaderBrowseMenu menu={BROWSE_MENUS.rent} closeMenu={closeMenu} signedIn={Boolean(currentUser)} />
-      <HeaderMegaMenu menu={OWNER_MENU} closeMenu={closeMenu} signedIn={Boolean(currentUser)} />
-      <HeaderMegaMenu menu={AGENT_MENU} closeMenu={closeMenu} signedIn={Boolean(currentUser)} />
+      <HeaderBrowseMenu menu={BROWSE_MENUS.projects} closeMenu={closeMenu} currentUser={currentUser} />
+      <HeaderBrowseMenu menu={BROWSE_MENUS.buy} closeMenu={closeMenu} currentUser={currentUser} />
+      <HeaderBrowseMenu menu={BROWSE_MENUS.rent} closeMenu={closeMenu} currentUser={currentUser} />
+      <HeaderMegaMenu menu={OWNER_MENU} closeMenu={closeMenu} currentUser={currentUser} />
+      <HeaderMegaMenu menu={AGENT_MENU} closeMenu={closeMenu} currentUser={currentUser} />
       <li>
         {/* need to add dropdown for Builder and agent */}
         <Link to="/" className="header-nav-link" > 
@@ -188,17 +249,20 @@ function Header() {
       <span>Quick Links</span>
     </div>
     <ul className="nav-group">
-      {menuItems.map((item) => (
-        <li key={item.name} className="mobile-nav-item">
+      {menuItems.map((item) => {
+        const Icon = NAV_ICONS[item.path];
+        return (
+        <li key={item.name}>
           <button 
             className="header-nav-link mobile-nav-link"
             onClick={() => handleNavigation(item.path)}
           >
-            <span>{item.name}</span>
-            <ChevronRight size={16} className="mobile-nav-arrow" />
+            {Icon && <Icon size={18} strokeWidth={1.75} aria-hidden="true" />}
+            {item.name}
           </button>
         </li>
-      ))}
+        );
+      })}
     </ul>
   </li>
 
@@ -208,7 +272,8 @@ function Header() {
       <li>
         <button
           className="compare-popup-btn"
-          onClick={() => setShowCompareBar((prev) => !prev)}
+          data-compare-target
+          onClick={handleCompareClick}
           aria-label={`Compare properties (${compareList.length} selected)`}
         >
           {compareList.length > 0 && (
@@ -219,16 +284,19 @@ function Header() {
         </button>
       </li>
       <li>
-        {/* One entry for posting: owners, agents and developers pick their path
-            on /post-property. Developer login lives in the footer. */}
+        <HeaderShortlistLink closeMenu={closeMenu} />
+      </li>
+      <li>
+        {/* One entry for posting: signed-in customers go to the form, everyone else
+            picks their path on /post-property. Developer login lives in the footer. */}
         <button
           className="post-property-btn"
           onClick={() => {
             closeMenu();
-            navigate("/post-property");
+            navigate(postPropertyPath(currentUser));
           }}
         >
-          <Plus size={18} />
+          <Plus size={16} />
           Post property
           <span className="header-post-free" aria-hidden="true">Free</span>
         </button>

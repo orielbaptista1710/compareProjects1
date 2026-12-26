@@ -24,7 +24,7 @@
 
 .header-mega__panel {
   position: absolute;
-  top: 100%;
+  top: calc(100% + var(--space-2));
   left: var(--space-5);
   z-index: 1;
   display: grid;
@@ -32,9 +32,24 @@
   background: var(--color-surface);
   color: var(--color-ink);
   border: 1px solid var(--color-line);
-  border-radius: 0 0 var(--radius-md) var(--radius-md);
+  border-radius: var(--radius-md);
   box-shadow: var(--shadow-pop);
-  overflow: hidden;
+  animation: header-panel-in var(--dur-medium) var(--ease-out);
+}
+
+/* No overflow:hidden (it would clip the hover bridge), so the edge columns
+   round their own outer corners */
+.header-mega__panel > :first-child { border-radius: var(--radius-md) 0 0 var(--radius-md); }
+.header-mega__panel > :last-child { border-radius: 0 var(--radius-md) var(--radius-md) 0; }
+
+/* Hover bridge over the bar-to-panel gap (see HeaderBrowseMenu.css) */
+.header-mega__panel::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: var(--space-6);
 }
 
 /* ── Left rail ── */
@@ -186,18 +201,49 @@ a.header-mega__item:hover {
     justify-content: space-between;
   }
 
+  /* Inline in the drawer: no hover bridge, no outer corners */
+  .header-mega__panel::before {
+    display: none;
+  }
+
+  .header-mega__panel > :first-child,
+  .header-mega__panel > :last-child {
+    border-radius: 0;
+  }
+
   .header-mega__panel {
     position: static;
     display: block;
+    margin: var(--space-1) 0 var(--space-2);
+    padding: var(--space-1);
     border: none;
-    border-bottom: 1px solid var(--color-line);
-    border-radius: 0;
+    border-radius: var(--radius-md);
+    background: var(--color-on-dark-fill);
     box-shadow: none;
   }
 
   .header-mega__rail {
+    padding: var(--space-3);
+    background: none;
     border-right: none;
-    border-bottom: 1px solid var(--color-line);
+    border-bottom: 1px solid var(--color-on-dark-line);
+  }
+
+  .header-mega__rail-label,
+  .header-mega__soon {
+    color: var(--color-on-dark-muted);
+  }
+
+  .header-mega__rail-link,
+  .header-mega__item,
+  .header-mega__item--soon {
+    color: var(--color-on-dark);
+  }
+
+  .header-mega__rail-link:hover,
+  a.header-mega__item:hover {
+    background: var(--color-on-dark-fill);
+    color: var(--color-on-dark);
   }
 
   .header-mega__banner {
@@ -206,6 +252,10 @@ a.header-mega__item:hover {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .header-mega__panel {
+    animation: none;
+  }
+
   .header-mega__chevron,
   .header-mega__rail-link,
   .header-mega__item,

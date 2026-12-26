@@ -22,7 +22,7 @@ export default function CompareEmptyState({ navigate }) {
         </div>
       </div>
 
-      <h3 className="empty-compare__title">Nothing to compare yet</h3>
+      <h2 className="empty-compare__title">Nothing to compare yet</h2>
       <p className="empty-compare__desc">
         Add at least 2 properties to compare prices,<br />amenities, and specifications side by side.
       </p>

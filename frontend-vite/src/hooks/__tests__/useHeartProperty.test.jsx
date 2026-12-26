@@ -135,11 +135,11 @@ describe("useHeartProperty", () => {
     );
 
     await act(async () => {
-      await result.current.handleToggleHeart();
+      await result.current.handleToggleHeart({ currentTarget: "button" });
     });
 
     expect(toggleHeart).toHaveBeenCalledTimes(1);
-    expect(toggleHeart).toHaveBeenCalledWith("property-123");
+    expect(toggleHeart).toHaveBeenCalledWith("property-123", "button");
 
     // Authenticated users should not be redirected.
     expect(navigateMock).not.toHaveBeenCalled();

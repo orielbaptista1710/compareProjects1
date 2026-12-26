@@ -68,7 +68,7 @@ describe("Compare page", () => {
     const { addToCompare } = renderCompare([skyline, greenValley]);
 
     const slotCells = await waitFor(() => {
-      const cells = document.querySelectorAll("thead .ct-slot");
+      const cells = document.querySelectorAll(".ct-cards .ct-slot");
       expect(within(cells[0]).getByText("Lake View Flat")).toBeInTheDocument();
       return cells;
     });
@@ -99,7 +99,7 @@ describe("Compare page", () => {
     renderCompare([skyline, greenValley]);
 
     expect(
-      screen.getByRole("heading", { name: /Skyline Heights vs Green Valley/i })
+      screen.getByRole("region", { name: "Comparison summary" })
     ).toBeInTheDocument();
   });
 

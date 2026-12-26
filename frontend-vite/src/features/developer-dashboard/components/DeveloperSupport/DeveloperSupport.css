@@ -447,14 +447,6 @@ textarea.ds-input {
   gap: var(--space-4);
 }
 
-.ds-field-error {
-  font-size: var(--text-xs);
-  color: var(--ds-red);
-  display: flex;
-  align-items: center;
-  gap: var(--space-1);
-}
-
 /* ── Buttons ─────────────────────────────────────────────────── */
 .ds-btn {
   display: inline-flex;

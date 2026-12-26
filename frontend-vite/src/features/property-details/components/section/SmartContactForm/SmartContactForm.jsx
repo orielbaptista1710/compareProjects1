@@ -20,6 +20,7 @@ import {
   LinearProgress,
 } from "@mui/material";
 
+import toast from "react-hot-toast";
 import { styled } from "@mui/material/styles";
 
 import {
@@ -215,8 +216,8 @@ const SmartContactForm = ({ isInSheet = false }) => {
 
   // Consent has to be a fresh, explicit tick each time (docs/review SEC-07, DPDP).
   const [consent, setConsent] = useState(false);
-  const [consentError, setConsentError] = useState(false);
-  const [error, setError] = useState("");
+  // Only marks the field red; the message itself is a toast.
+  const [hasError, setHasError] = useState(false);
   // Last email we showed a "did you mean" prompt for; sending it again keeps it.
   const [warnedEmail, setWarnedEmail] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -226,6 +227,12 @@ const SmartContactForm = ({ isInSheet = false }) => {
   const { token: turnstileToken, widget: turnstileWidget, reset: resetTurnstile } = useTurnstile();
 
   const currentStep = useMemo(() => steps[step], [step]);
+
+  // One id, so a repeated failure replaces its toast instead of stacking.
+  const showError = useCallback((message) => {
+    setHasError(true);
+    toast.error(message, { id: "smart-contact-form" });
+  }, []);
 
   /* ─────────────────────────────────────────
      OPEN WHEN EMBEDDED IN A SHEET (render-time adjustment)
@@ -274,7 +281,7 @@ const SmartContactForm = ({ isInSheet = false }) => {
         const type = currentStep.type || "text";
 
         if (!validators[type](trimmed)) {
-          setError(errorMessages[type]);
+          showError(errorMessages[type]);
           return;
         }
 
@@ -284,7 +291,7 @@ const SmartContactForm = ({ isInSheet = false }) => {
           const hint = suggestEmail(trimmed);
           if (hint) {
             setWarnedEmail(trimmed);
-            setError(`Did you mean ${hint}? Click Continue again to keep ${trimmed}.`);
+            showError(`Did you mean ${hint}? Click Continue again to keep ${trimmed}.`);
             return;
           }
         }
@@ -299,7 +306,7 @@ const SmartContactForm = ({ isInSheet = false }) => {
       const updated = { ...formData, [currentStep.key]: sanitized };
 
       setFormData(updated);
-      setError("");
+      setHasError(false);
 
       if (step < steps.length - 1) {
         setStep((p) => p + 1);
@@ -307,7 +314,7 @@ const SmartContactForm = ({ isInSheet = false }) => {
       }
 
       if (!consent) {
-        setConsentError(true);
+        toast.error("Please agree to be contacted", { id: "smart-contact-form" });
         return;
       }
 
@@ -323,22 +330,22 @@ const SmartContactForm = ({ isInSheet = false }) => {
         const badStep = steps.findIndex((s) => fieldErrors?.[s.key]);
         if (badStep >= 0) {
           setStep(badStep);
-          setError(fieldErrors[steps[badStep].key][0]);
+          showError(fieldErrors[steps[badStep].key][0]);
         } else {
-          setError("Submission failed. Please try again.");
+          showError("Submission failed. Please try again.");
         }
       } finally {
         setIsSubmitting(false);
         resetTurnstile(); // the token is single-use
       }
     },
-    [step, formData, currentStep, consent, submitToAPI, warnedEmail, turnstileToken, resetTurnstile]
+    [step, formData, currentStep, consent, submitToAPI, warnedEmail, turnstileToken, resetTurnstile, showError]
   );
 
   const handleBack = () => {
     if (step > 0) {
       setStep((p) => p - 1);
-      setError("");
+      setHasError(false);
       setWarnedEmail("");
     }
   };
@@ -346,10 +353,9 @@ const SmartContactForm = ({ isInSheet = false }) => {
   const handleReset = () => {
     setStep(0);
     setFormData({});
-    setError("");
+    setHasError(false);
     setWarnedEmail("");
     setConsent(false);
-    setConsentError(false);
     setIsSubmitted(false);
 
     if (!isInSheet) {
@@ -575,13 +581,6 @@ const SmartContactForm = ({ isInSheet = false }) => {
                       </Box>
                     ))}
 
-                  {/* Card steps have no text field to carry the error. */}
-                  {error && !currentStep.input && (
-                    <Typography fontSize="12px" color="error" role="alert" mt={1.5}>
-                      {error}
-                    </Typography>
-                  )}
-
                   {currentStep.input && (
                     <Box
                       component="form"
@@ -598,8 +597,7 @@ const SmartContactForm = ({ isInSheet = false }) => {
                         inputRef={inputRef}
                         type={currentStep.type}
                         placeholder={currentStep.placeholder}
-                        error={!!error}
-                        helperText={error}
+                        error={hasError}
                         disabled={isSubmitting}
                         slotProps={{
                           htmlInput: {
@@ -617,10 +615,7 @@ const SmartContactForm = ({ isInSheet = false }) => {
                               <Checkbox
                                 size="small"
                                 checked={consent}
-                                onChange={(e) => {
-                                  setConsent(e.target.checked);
-                                  setConsentError(false);
-                                }}
+                                onChange={(e) => setConsent(e.target.checked)}
                                 disabled={isSubmitting}
                                 sx={{ p: 0.5, mr: 1, "&.Mui-checked": { color: "var(--color-primary)" } }}
                               />
@@ -631,11 +626,6 @@ const SmartContactForm = ({ isInSheet = false }) => {
                               </Typography>
                             }
                           />
-                          {consentError && (
-                            <Typography fontSize="12px" color="error" role="alert">
-                              Please agree to be contacted
-                            </Typography>
-                          )}
                           {turnstileWidget}
                         </Box>
                       )}

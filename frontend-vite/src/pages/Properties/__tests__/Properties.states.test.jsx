@@ -2,7 +2,7 @@
 // and when the API fails (cold start, 429, 5xx).
 //
 // The page is rendered for real; the API is served by MSW. Child components
-// that are not about these states (filter panel, contact form, cards) are
+// that are not about these states (filter panel, cards) are
 // stubbed so the test only depends on Properties.jsx.
 //
 // Before the fix a failed request fell
@@ -30,9 +30,6 @@ vi.mock("../../../features/property-filters/components/ResultsHeader/ResultsHead
   default: ({ isLoading, totalMatched }) => (
     <div data-testid="results-header" data-loading={String(isLoading)} data-total={totalMatched} />
   ),
-}));
-vi.mock("../../../features/property-details/components/section/SmartContactForm/SmartContactForm", () => ({
-  default: () => null,
 }));
 vi.mock("../../../features/properties/components/PropertyCard/PropertyCard", () => ({
   default: ({ property }) => <article data-testid="property-card">{property.title}</article>,
@@ -62,6 +59,11 @@ function renderPage() {
       </MemoryRouter>
     </QueryClientProvider>
   );
+}
+
+async function sortByPrice() {
+  await userEvent.click(screen.getByRole("combobox", { name: "Sort properties", hidden: true }));
+  await userEvent.click(screen.getByRole("option", { name: "Price: Low to High" }));
 }
 
 function serveFilters() {
@@ -208,7 +210,7 @@ describe("Properties page states", () => {
     await screen.findByText(/couldn.t load properties/i);
 
     // A new query key with no earlier data: a fresh first load.
-    await userEvent.selectOptions(screen.getByLabelText("Sort properties"), "price-low-high");
+    await sortByPrice();
     await waitFor(() => expect(calls).toBe(2));
     expect(screen.queryByText(/waking up/i)).not.toBeInTheDocument();
   });
@@ -224,7 +226,7 @@ describe("Requests on rapid changes", () => {
     await waitFor(() => expect(get.mock.calls.some(([url]) => url.startsWith("/api/properties?"))).toBe(true));
     const first = get.mock.calls.find(([url]) => url.startsWith("/api/properties?"));
 
-    await userEvent.selectOptions(screen.getByLabelText("Sort properties"), "price-low-high");
+    await sortByPrice();
 
     await waitFor(() => expect(first[1]?.signal?.aborted).toBe(true));
   });
@@ -244,7 +246,7 @@ describe("Requests on rapid changes", () => {
     await waitFor(() => expect(urls.at(-1).searchParams.get("page")).toBe("3"));
     const before = urls.length;
 
-    await userEvent.selectOptions(screen.getByLabelText("Sort properties"), "price-low-high");
+    await sortByPrice();
     await waitFor(() => expect(urls.length).toBe(before + 1));
     // Give any stray extra request a chance to show up.
     await act(async () => { await new Promise((resolve) => setTimeout(resolve, 50)); });
@@ -267,18 +269,6 @@ describe("Overlays (keyboard)", () => {
     await userEvent.keyboard("{Escape}");
 
     expect(container.querySelector(".filters-column")).not.toHaveClass("filters-open");
-  });
-
-  it("the closed contact sheet is inert (not reachable by Tab or screen readers)", async () => {
-    serveFilters();
-    server.use(http.get(LIST, () => HttpResponse.json(page([]))));
-
-    const { container } = renderPage();
-    const sheet = container.querySelector(".contact-sheet");
-    expect(sheet).toHaveAttribute("inert");
-
-    await userEvent.click(screen.getByRole("button", { name: "Enquire about properties", hidden: true }));
-    expect(sheet).not.toHaveAttribute("inert");
   });
 
   it("a slow first load (backend cold start) tells the user it is waking up", async () => {

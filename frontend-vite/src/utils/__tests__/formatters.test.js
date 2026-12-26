@@ -288,6 +288,12 @@ describe("safeText", () => {
     expect(safeText(undefined)).toBe("—");
   });
 
+  it("returns the given fallback instead of the em dash", () => {
+    expect(safeText(null, "TBA")).toBe("TBA");
+    expect(safeText("  ", "")).toBe("");
+    expect(safeText("Pune", "TBA")).toBe("Pune");
+  });
+
   it("returns an em dash for an empty string", () => {
     expect(safeText("")).toBe("—");
   });

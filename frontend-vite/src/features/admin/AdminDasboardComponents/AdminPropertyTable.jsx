@@ -15,6 +15,9 @@ import { posterLabel, posterName } from "../poster";
 import { waitingLabel } from "../waiting";
 import "./AdminPropertyTable.css";
 
+const formatWhen = (value) =>
+  new Date(value).toLocaleString("en-IN", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" });
+
 export default function AdminPropertyTable({
   data,
   page,
@@ -36,6 +39,7 @@ export default function AdminPropertyTable({
       field: "title",
       headerName: "Title",
       flex: 1,
+      minWidth: 180,
       // A pending listing that was reviewed before and then edited: the
       // reviewer should know it isn't new.
       renderCell: ({ value, row }) => (
@@ -54,6 +58,7 @@ export default function AdminPropertyTable({
       field: "postedBy",
       headerName: "Posted by",
       flex: 1,
+      minWidth: 150,
       sortable: false,
       valueGetter: (value, row) => `${posterLabel(row)} · ${posterName(row)}`
     },
@@ -62,15 +67,17 @@ export default function AdminPropertyTable({
       field: "location",
       headerName: "Location",
       flex: 1,
+      minWidth: 130,
       valueGetter: (value, row) => `${row?.city || ""}, ${row?.locality || ""}`
     },
 
-    { field: "propertyType", headerName: "Type", flex: 1 },
+    { field: "propertyType", headerName: "Type", flex: 1, minWidth: 110 },
 
     {
       field: "price",
       headerName: "Price",
       flex: 1,
+      minWidth: 105,
       valueGetter: (value, row) =>
         row?.price
           ? Number(row.price).toLocaleString("en-IN")
@@ -81,6 +88,7 @@ export default function AdminPropertyTable({
       field: "status",
       headerName: "Status",
       flex: 1,
+      minWidth: 105,
       renderCell: ({ value }) => (
         <Chip
           size="small"
@@ -95,10 +103,11 @@ export default function AdminPropertyTable({
       field: "submittedAt",
       headerName: "Submitted",
       flex: 1,
+      minWidth: 165,
       // For an edited listing this is when it was resubmitted, not first posted
       valueGetter: (value, row) =>
         row?.submittedAt
-          ? new Date(row.submittedAt).toLocaleString()
+          ? formatWhen(row.submittedAt)
           : "N/A",
       renderCell: ({ value, row }) => {
         const waiting = row.status === LISTING_STATUS.PENDING ? waitingLabel(row.submittedAt) : null;
@@ -115,15 +124,17 @@ export default function AdminPropertyTable({
       field: "reviewedAt",
       headerName: "Reviewed",
       flex: 1,
+      minWidth: 165,
       valueGetter: (value, row) =>
         row?.reviewedAt
-          ? new Date(row.reviewedAt).toLocaleString()
+          ? formatWhen(row.reviewedAt)
           : "-"
     },
 
     {
       field: "actions",
       headerName: "Actions",
+      width: 210,
       sortable: false,
       renderCell: (params) => {
         const prop = params.row;
@@ -144,7 +155,6 @@ export default function AdminPropertyTable({
               <span>
                 <Button
                   variant="contained"
-                  color="success"
                   size="small"
                   disabled={!canApprove(prop.status) || isApprovingThis}
                   onClick={(e) => {
@@ -161,7 +171,7 @@ export default function AdminPropertyTable({
             </Tooltip>
 
             <Button
-              variant="contained"
+              variant="outlined"
               color="error"
               size="small"
               disabled={!canReject(prop.status) || isRejectingThis}
@@ -182,6 +192,12 @@ export default function AdminPropertyTable({
 
   return (
     <DataGrid
+      className="admin-grid"
+      rowHeight={60}
+      columnBufferPx={2000} // keep the sticky Actions column rendered while scrolling sideways
+      disableRowSelectionOnClick
+      // Nothing to show there while every listing still waits for a decision
+      columnVisibilityModel={{ reviewedAt: rows.some((row) => row.reviewedAt) }}
       rows={rows}
       columns={columns}
       getRowId={(row) => row._id}

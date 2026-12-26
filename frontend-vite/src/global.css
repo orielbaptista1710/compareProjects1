@@ -14,9 +14,65 @@ html{
   height: 100%;
   font-family: var(--font-body);
   overflow-y: scroll;
-  scrollbar-gutter: stable;
+  /* Minimal themed page scrollbar (Firefox, and Chrome/Edge 121+) */
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-line-strong) transparent;
+}
+
+/* scrollbar-color inherits, and in Chrome it turns off ::-webkit-scrollbar rules.
+   Reset it below <html> so components that hide or style their scrollbar with
+   ::-webkit-scrollbar keep working (any class selector still overrides this). */
+body * {
+  scrollbar-width: auto;
+  scrollbar-color: auto;
+}
+
+/* Default for inner scroll boxes (Chrome, Edge, Safari): thin pill thumb,
+   no track, darker grey on hover. Component rules override these. */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+  /* Keep the thumb off rounded card corners (Chrome doesn't clip scrollbars to border-radius) */
+  margin-block: var(--space-4);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-line-strong);
+  border: 3px solid transparent; /* slims the visible thumb to 4px */
+  border-radius: var(--radius-full);
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--color-ink-muted);
+}
+
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* Every heading uses the heading font (Onest); components can still override */
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-heading);
 }
 
 body, p{
   font-size: 1rem;
+}
+
+/* Visitors who turned animations off in their device settings: applies to every page.
+   Near-zero, not none, so code waiting for an animation to end still runs. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+  }
 }

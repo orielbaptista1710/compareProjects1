@@ -1,0 +1,48 @@
+/* The site's round checkbox: enquiry forms (ContactFormm, QuickLinks) and the
+   listing form.
+   Same look as "Only differences" on the compare page. */
+.round-check {
+  appearance: none; /* browsers can't round the native box */
+  display: grid;
+  flex: none;
+  place-items: center;
+  box-sizing: border-box;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  border: 1.5px solid var(--color-ink-muted);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  cursor: pointer;
+  transition: background var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+}
+
+.round-check:hover { border-color: var(--color-primary); }
+
+.round-check:checked {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+}
+
+/* Tick */
+.round-check:checked::before {
+  content: "";
+  width: 4px;
+  height: 8px;
+  margin-top: -2px;
+  border: solid var(--color-on-dark);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.round-check:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.round-check:disabled { opacity: 0.6; cursor: not-allowed; }
+
+/* Windows high contrast drops backgrounds, so use the native box there */
+@media (forced-colors: active) {
+  .round-check { appearance: auto; }
+}

@@ -1,22 +1,17 @@
 // pages/Properties/Properties
-import React, { useState, useEffect, useMemo, useCallback, lazy, Suspense } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useQuery, keepPreviousData } from '@tanstack/react-query';
 import Skeleton from 'react-loading-skeleton';
 
-import { X, SlidersHorizontal, ChevronLeft, MessageCircle } from 'lucide-react';
+import { X, SlidersHorizontal, ChevronLeft } from 'lucide-react';
 
 import PropertyCard       from '../../features/properties/components/PropertyCard/PropertyCard';
-// Lazy: the form is the only thing on this page that needs MUI (~67 KB gzip),
-// and it isn't needed for first paint.
-const SmartContactForm = lazy(() =>
-  import('../../features/property-details/components/section/SmartContactForm/SmartContactForm')
-);
-// import PropertyMap        from '../../features/properties/components/PropertyMap/PropertyMap';
 import FilterPanel        from '../../features/property-filters/components/FilterPanel/FilterPanel';
 import CompareTray        from './PropertiesComponents/CompareTray/CompareTray';
 import ResultsHeader      from '../../features/property-filters/components/ResultsHeader/ResultsHeader';
 import Pagination         from '../../features/properties/components/PropertyPagination/Pagination';
+import SelectMenu         from '../../shared/SelectMenu/SelectMenu';
 import Seo                from '../../database/Seo';
 
 import API from '../../api/api';
@@ -148,7 +143,6 @@ const Properties = ({ addToCompare, removeFromCompare, compareList }) => {
   const [page,          setPage         ] = useState(1);
   const [sortBy,        setSortBy       ] = useState('relevance');
   const [isFilterOpen,  setIsFilterOpen ] = useState(false); 
-  const [isContactOpen, setIsContactOpen] = useState(false);  
 
 
   // URL is the single source of truth for filter state
@@ -230,20 +224,14 @@ if (prevFiltersAndSort.filters !== filters || prevFiltersAndSort.sortBy !== sort
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [page]);
 
-  // Lock body scroll when any overlay is open
-  const anyOverlayOpen = isFilterOpen || isContactOpen;
+  // Lock body scroll while the filter drawer is open
   useEffect(() => {
-    document.body.style.overflow = anyOverlayOpen ? 'hidden' : '';
+    document.body.style.overflow = isFilterOpen ? 'hidden' : '';
     return () => { document.body.style.overflow = ''; };
-  }, [anyOverlayOpen]);
+  }, [isFilterOpen]);
 
-  const closeAllOverlays = useCallback(() => {
-    setIsFilterOpen(false);
-    setIsContactOpen(false);
-  }, []);
-
-  // Escape closes whatever is open
-  useEscapeKey(anyOverlayOpen, closeAllOverlays);
+  const closeFilters = useCallback(() => setIsFilterOpen(false), []);
+  useEscapeKey(isFilterOpen, closeFilters);
 
 
   // ── URL mutation helpers ───────────────────
@@ -382,63 +370,29 @@ if (prevFiltersAndSort.filters !== filters || prevFiltersAndSort.sortBy !== sort
     <div className="properties-page">
       <Seo {...seoData} />
 
-      {/* ── Shared dimming backdrop (filter drawer + contact sheet) ── */}
+      {/* ── Dimming backdrop behind the filter drawer ── */}
       <div
-        className={`overlay-backdrop ${anyOverlayOpen ? 'overlay-backdrop--visible' : ''}`}
-        onClick={closeAllOverlays}
+        className={`overlay-backdrop ${isFilterOpen ? 'overlay-backdrop--visible' : ''}`}
+        onClick={closeFilters}
         aria-hidden="true"
       />
 
       {/* ════════════════════════════════════════════════════════
-          CONTACT BOTTOM SHEET — tablet + mobile only
-          ─────────────────────────────────────────────────────
-          • isInSheet={true} tells SmartContactForm to:
-              – skip the collapsible header toggle
-              – render width:100% (fills the sheet body)
-              – show options in a 2-col grid to use the wider space
-          • The sheet itself is display:none on desktop (CSS)
-      ════════════════════════════════════════════════════════ */}
-      <div
-        className={`contact-sheet ${isContactOpen ? 'contact-sheet--open' : ''}`}
-        role="dialog"
-        aria-modal="true"
-        aria-label="Enquire about properties"
-        // Closed, it is only moved offscreen: keep it out of Tab order and screen readers.
-        inert={!isContactOpen}
-      >
-        {/* Drag-hint handle */}
-        <div className="contact-sheet__handle" aria-hidden="true" />
-
-        <div className="contact-sheet__header">
-          <span className="contact-sheet__title">Get Expert Help</span>
-          <button
-            type="button"
-            className="contact-sheet__close"
-            onClick={() => setIsContactOpen(false)}
-            aria-label="Close enquiry form"
-          >
-            <X size={18} />
-          </button>
-        </div>
-
-        <div className="contact-sheet__body">
-          {/*
-           * isInSheet=true:
-           *   - removes the purple toggle header (sheet already has its own header)
-           *   - keeps the form always expanded
-           *   - renders option buttons in a 2-col grid
-           *   - width: 100% fills the sheet body
-           */}
-          <Suspense fallback={null}>
-            <SmartContactForm isInSheet />
-          </Suspense>
-        </div>
-      </div>
-
-      {/* ════════════════════════════════════════════════════════
           MAIN LAYOUT
       ════════════════════════════════════════════════════════ */}
-      <div className="main-content-container">
+      <ResultsHeader
+        totalMatched={totalProperties}
+        filters={filters}
+        sortBy={sortBy}
+        setSortBy={setSortBy}
+        page={page}
+        limit={PAGE_LIMIT}
+        // On a failed load a count of 0 would read as "no listings".
+        isLoading={isLoading || showLoadError}
+        isFetching={isFetching}
+      />
+
+      <div className="properties-layout">
 
         {/* ── Filter column / drawer ───────────────────────────────────── */}
         <div className={`filters-column ${isFilterOpen ? 'filters-open' : ''}`}>
@@ -447,7 +401,7 @@ if (prevFiltersAndSort.filters !== filters || prevFiltersAndSort.sortBy !== sort
             <button
               type="button"
               className="filter-drawer-back"
-              onClick={() => setIsFilterOpen(false)}
+              onClick={closeFilters}
               aria-label="Close filters"
             >
               <ChevronLeft size={18} />
@@ -484,7 +438,7 @@ if (prevFiltersAndSort.filters !== filters || prevFiltersAndSort.sortBy !== sort
         <div className="property-list-container">
 
           {/* ── Mobile / tablet top bar ──────────────────────────────────
-              [ Filters pill ]  [ Sort — flex:1 ]  [ Enquire pill ]
+              [ Filters pill ]  [ Sort — flex:1 ]
               Hidden on desktop via CSS.
           ─────────────────────────────────────────────────────────────── */}
           <div className="mobile-filter-bar">
@@ -502,40 +456,15 @@ if (prevFiltersAndSort.filters !== filters || prevFiltersAndSort.sortBy !== sort
               )}
             </button>
 
-            <select
+            <SelectMenu
               className="mobile-sort-select"
+              label="Sort properties"
+              options={SORT_OPTIONS}
               value={sortBy}
-              onChange={(e) => setSortBy(e.target.value)}
-              aria-label="Sort properties"
-            >
-              {SORT_OPTIONS.map(({ value, label }) => (
-                <option key={value} value={value}>{label}</option>
-              ))}
-            </select>
-
-            <button
-              type="button"
-              className="mobile-enquire-btn"
-              onClick={() => setIsContactOpen(true)}
-              aria-label="Enquire about properties"
-            >
-              <MessageCircle size={14} />
-              Enquire
-            </button>
+              onChange={setSortBy}
+            />
 
           </div>
-
-          <ResultsHeader
-            totalMatched={totalProperties}
-            filters={filters}
-            sortBy={sortBy}
-            setSortBy={setSortBy}
-            page={page}
-            limit={PAGE_LIMIT}
-            // On a failed load a count of 0 would read as "no listings".
-            isLoading={isLoading || showLoadError}
-            isFetching={isFetching}
-          />
 
           {/* Active filter chips */}
           {activeChips.length > 0 && (
@@ -620,22 +549,6 @@ if (prevFiltersAndSort.filters !== filters || prevFiltersAndSort.sortBy !== sort
             onPageChange={setPage}
             isFetching={isFetching}
           />
-        </div>
-
-        {/* ── Right sidebar — desktop only ────────────────────────────────
-            SmartContactForm here has no isInSheet prop (defaults false),
-            so it renders with its normal collapsible toggle header.
-            The sidebar CSS constrains it to ~380px width.
-        ─────────────────────────────────────────────────────────────── */}
-        <div className="contact-and-sideview">
-          <Suspense fallback={null}>
-            <SmartContactForm />
-          </Suspense>
-          {/* <PropertyMap
-            properties={properties}
-            city={filters.city}
-            locality={filters.locality}
-          /> */}
         </div>
 
       </div>

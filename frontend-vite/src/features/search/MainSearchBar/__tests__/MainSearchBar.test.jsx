@@ -62,7 +62,7 @@ describe("MainSearchBar", () => {
   it("searches every city when nothing is chosen", async () => {
     await userEvent.setup().click((render(<MainSearchBar />), search()));
 
-    expect(navigate).toHaveBeenCalledWith("/properties?listedBy=developer");
+    expect(navigate).toHaveBeenCalledWith("/properties?intent=buy");
     expect(setCity).not.toHaveBeenCalled();
   });
 
@@ -73,7 +73,7 @@ describe("MainSearchBar", () => {
     await user.click(screen.getByText("pick-city"));
     await user.click(search());
 
-    expect(navigate).toHaveBeenCalledWith("/properties?listedBy=developer&city=Pune");
+    expect(navigate).toHaveBeenCalledWith("/properties?intent=buy&city=Pune");
     expect(setCity).toHaveBeenCalledWith("Pune");
   });
 
@@ -84,7 +84,7 @@ describe("MainSearchBar", () => {
     await user.click(screen.getByText("pick-locality"));
     await user.click(search());
 
-    expect(navigate).toHaveBeenCalledWith("/properties?listedBy=developer&city=Pune&locality=Baner");
+    expect(navigate).toHaveBeenCalledWith("/properties?intent=buy&city=Pune&locality=Baner");
   });
 
   it("sends typed text as a trimmed search without touching the city", async () => {
@@ -94,7 +94,7 @@ describe("MainSearchBar", () => {
     await user.click(screen.getByText("pick-text"));
     await user.click(search());
 
-    expect(navigate).toHaveBeenCalledWith("/properties?listedBy=developer&search=lodha+park");
+    expect(navigate).toHaveBeenCalledWith("/properties?intent=buy&search=lodha+park");
     expect(setCity).not.toHaveBeenCalled();
   });
 
@@ -105,7 +105,7 @@ describe("MainSearchBar", () => {
     await user.click(screen.getByText("pick-blank"));
     await user.click(search());
 
-    expect(navigate).toHaveBeenCalledWith("/properties?listedBy=developer");
+    expect(navigate).toHaveBeenCalledWith("/properties?intent=buy");
   });
 
   it("includes property-type pills in the query", async () => {
@@ -117,7 +117,7 @@ describe("MainSearchBar", () => {
     await user.click(screen.getByRole("button", { name: "Villa" }));
     await user.click(search());
 
-    expect(navigate).toHaveBeenCalledWith("/properties?propertyType=Villa&listedBy=developer&city=Pune");
+    expect(navigate).toHaveBeenCalledWith("/properties?propertyType=Villa&intent=buy&city=Pune");
   });
 
   // The /properties page reads its filters back with parseFiltersFromURL; what
@@ -156,17 +156,17 @@ describe("MainSearchBar", () => {
     await user.click(screen.getByText("pick-city"));
     await user.click(screen.getByText("press-enter"));
 
-    expect(navigate).toHaveBeenCalledWith("/properties?listedBy=developer&city=Pune");
+    expect(navigate).toHaveBeenCalledWith("/properties?intent=buy&city=Pune");
   });
 
   describe("Projects / Buy / Rent scope", () => {
     const tab = (name) => screen.getByRole("button", { name });
 
-    it("starts on Projects", () => {
+    it("starts on Buy", () => {
       render(<MainSearchBar />);
 
-      expect(tab("Projects")).toHaveAttribute("aria-pressed", "true");
-      expect(tab("Buy")).toHaveAttribute("aria-pressed", "false");
+      expect(tab("Buy")).toHaveAttribute("aria-pressed", "true");
+      expect(tab("Projects")).toHaveAttribute("aria-pressed", "false");
       expect(tab("Rent")).toHaveAttribute("aria-pressed", "false");
     });
 
@@ -225,7 +225,7 @@ describe("MainSearchBar", () => {
       render(<MainSearchBar />);
       const scope = () => JSON.parse(screen.getByTestId("dropdown-scope").textContent);
 
-      expect(scope()).toEqual({ listedBy: "developer" });
+      expect(scope()).toEqual({ intent: "buy" });
       await user.click(tab("Rent"));
       expect(scope()).toEqual({ intent: "rent" });
     });

@@ -93,17 +93,17 @@ describe("CompareContext", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "add Skyline Heights" }));
     fireEvent.click(screen.getByRole("button", { name: "add Green Valley" }));
-    expect(screen.getByText("2 selected")).toBeInTheDocument();
+    expect(screen.getByText("2 of 4 selected")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: /compare now/i }));
     expect(
-      await screen.findByRole("heading", { name: /Skyline Heights vs Green Valley/i })
+      await screen.findByRole("region", { name: "Comparison summary" })
     ).toBeInTheDocument();
 
     fireEvent.click(screen.getAllByRole("button", { name: "Remove from comparison" })[0]);
-    expect(screen.getByText("1 selected")).toBeInTheDocument();
+    expect(screen.getByText("1 of 4 selected")).toBeInTheDocument();
     // Summary needs at least two properties
-    expect(screen.queryByRole("heading", { name: / vs /i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Comparison summary" })).not.toBeInTheDocument();
     await waitFor(() => expect(stored().map((p) => p._id)).toEqual(["p2"]));
 
     fireEvent.click(screen.getAllByRole("button", { name: /clear all/i })[0]);
@@ -125,7 +125,7 @@ describe("CompareContext", () => {
     }
     fireEvent.click(screen.getByRole("button", { name: "add Property 5" }));
     expect(screen.getByTestId("status")).toHaveTextContent("limit");
-    expect(screen.getByText("4 selected")).toBeInTheDocument();
+    expect(screen.getByText("4 of 4 selected")).toBeInTheDocument();
   });
 
   it("restores the list from localStorage on a fresh load", async () => {
@@ -136,7 +136,7 @@ describe("CompareContext", () => {
 
     renderApp("/compare");
 
-    expect(screen.getByText("1 selected")).toBeInTheDocument();
+    expect(screen.getByText("1 of 4 selected")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Green Valley" })).toBeInTheDocument();
   });
 });

@@ -73,6 +73,7 @@ const MultiCheckboxGroup = React.memo(({ name, options }) => {
           >
             <input
               type="checkbox"
+              className="round-check"
               checked={selected.includes(optValue)}
               onChange={() => toggle(optValue)}
             />

@@ -1,13 +1,36 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import "./CompareSectionNav.css";
 
 const cssPx = (el, name) => parseFloat(getComputedStyle(el).getPropertyValue(name)) || 0;
 
-// Section links + the "Only differences" switch. One markup: a sticky chip
-// row on small screens, a sticky sidebar from 1100px (CSS only). The active
+// Section links + the "Only differences" switch, in one sticky row. The active
 // section is local state, so scrolling re-renders only this component.
 const CompareSectionNav = ({ sections, diffOnly, onDiffOnlyChange, diffDisabled }) => {
   const [active, setActive] = useState(sections[0]?.id);
+  const listRef = useRef(null);
+  const pillRef = useRef(null);
+  const jumpEndsAt = useRef(0);
+
+  // Slide the blue pill behind the active link (CSS animates it), and keep
+  // that link in view when the row itself scrolls sideways.
+  useLayoutEffect(() => {
+    const list = listRef.current;
+    const link = list?.querySelector(".is-active");
+    if (!link) return;
+
+    const place = () => {
+      pillRef.current.style.width = `${link.offsetWidth}px`;
+      pillRef.current.style.transform = `translateX(${link.offsetLeft}px)`;
+    };
+    place();
+    list.scrollTo?.({ left: link.offsetLeft - (list.clientWidth - link.offsetWidth) / 2, behavior: "smooth" });
+
+    // Link widths change when the web font loads or the screen is resized
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(place);
+    observer.observe(link);
+    return () => observer.disconnect();
+  }, [active, sections]);
 
   useEffect(() => {
     if (typeof IntersectionObserver === "undefined") return;
@@ -16,6 +39,8 @@ const CompareSectionNav = ({ sections, diffOnly, onDiffOnlyChange, diffDisabled 
     // A section is "active" while it crosses a band ~25–35% down the viewport.
     const observer = new IntersectionObserver(
       (entries) => {
+        // Scrolling to a clicked section passes the others; don't light them up
+        if (entries[0].time < jumpEndsAt.current) return;
         const hit = entries.find((e) => e.isIntersecting);
         if (hit) setActive(hit.target.id.replace("compare-", ""));
       },
@@ -32,12 +57,14 @@ const CompareSectionNav = ({ sections, diffOnly, onDiffOnlyChange, diffDisabled 
     // Land below the fixed site header, chip row and sticky property bar.
     const offset = cssPx(target, "--chrome-h") + cssPx(target, "--nav-h") + cssPx(target, "--mini-h") + 8;
     window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY - offset, behavior: "smooth" });
+    jumpEndsAt.current = e.timeStamp + 1000;
     setActive(id);
   };
 
   return (
     <nav className="csn" aria-label="Comparison sections">
-      <ul className="csn__list">
+      <ul className="csn__list" ref={listRef}>
+        <li className="csn__pill" ref={pillRef} aria-hidden="true" />
         {sections.map((s) => (
           <li key={s.id}>
             <a

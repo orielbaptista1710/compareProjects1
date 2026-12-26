@@ -1,11 +1,14 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import toast from "react-hot-toast";
 import API from "../../../api/api";
 import DeveloperPopup from "../DeveloperPopup";
 
 vi.mock("../../../api/api", () => ({
   default: { post: vi.fn() },
 }));
+
+vi.mock("react-hot-toast", () => ({ default: { error: vi.fn() } }));
 
 // jsdom can't load Cloudflare's script, so the bot-check hook is stubbed.
 const turnstile = vi.hoisted(() => ({ token: "cf-token", reset: vi.fn() }));
@@ -34,7 +37,7 @@ describe("DeveloperPopup", () => {
   it("asks for all fields before sending", () => {
     render(<DeveloperPopup isOpen onClose={vi.fn()} />);
     submit();
-    expect(screen.getByRole("alert")).toHaveTextContent("Please fill in all fields.");
+    expect(toast.error).toHaveBeenCalledWith("Please fill in all fields.", expect.any(Object));
     expect(API.post).not.toHaveBeenCalled();
   });
 
@@ -43,7 +46,7 @@ describe("DeveloperPopup", () => {
     fill();
     fireEvent.click(screen.getByRole("checkbox")); // untick
     submit();
-    expect(screen.getByRole("alert")).toHaveTextContent(/agree to be contacted/);
+    expect(toast.error).toHaveBeenCalledWith(expect.stringMatching(/agree to be contacted/), expect.any(Object));
     expect(API.post).not.toHaveBeenCalled();
   });
 
@@ -93,7 +96,7 @@ describe("DeveloperPopup", () => {
     render(<DeveloperPopup isOpen onClose={vi.fn()} />);
     fill();
     submit();
-    expect(await screen.findByRole("alert")).toHaveTextContent("Something went wrong");
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith(expect.stringMatching(/Something went wrong/), expect.any(Object)));
     expect(screen.getByLabelText("Your name")).toHaveValue("Asha Rao");
   });
 

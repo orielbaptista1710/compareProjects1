@@ -1,0 +1,361 @@
+/* ProfileSidebar.css: profile page sidebar and user pill (psb- prefix, tokens only).
+   Icons sit 18px from the inner edge, so they stay put while the panel narrows. */
+
+.psb {
+  --psb-row: 44px;
+  --psb-gap: var(--space-1);
+  position: sticky;
+  top: calc(var(--site-header-height) + var(--space-4));
+  z-index: 20;
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  gap: var(--space-3);
+  box-sizing: border-box;
+  width: 264px;
+  height: calc(100dvh - var(--site-header-height) - var(--space-4) * 2);
+  max-height: 760px;
+  padding: var(--space-3);
+  border-radius: calc(var(--radius-lg) + var(--space-3));
+  background: var(--color-primary-deep);
+  box-shadow: var(--shadow-lg);
+  color: var(--color-on-dark);
+  font-family: var(--font-body);
+  transition: width var(--dur-medium) var(--ease-out);
+}
+
+.psb button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.psb button:focus-visible {
+  outline: 2px solid var(--color-primary-light);
+  outline-offset: 2px;
+}
+
+.psb-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+
+/* ── Title and collapse button ── */
+.psb-head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  height: 40px;
+}
+
+.psb-title {
+  padding-left: var(--space-3);
+  font-family: var(--font-heading);
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+}
+
+.psb-toggle {
+  position: absolute;
+  right: var(--space-2);
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-on-dark-muted);
+  transition: background var(--dur-fast) var(--ease-out);
+}
+
+.psb-toggle:hover { background: var(--color-on-dark-fill); color: var(--color-on-dark); }
+
+/* ── Rows ── */
+.psb-cta,
+.psb-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  box-sizing: border-box;
+  width: 100%;
+  height: var(--psb-row);
+  padding: 0 18px;
+  border: 0;
+  border-radius: var(--radius-full);
+  font-size: var(--text-body);
+  font-weight: var(--weight-medium);
+  text-align: left;
+  transition: background var(--dur-fast) var(--ease-out), color var(--dur-medium) var(--ease-out);
+}
+
+.psb-cta svg,
+.psb-item svg { flex-shrink: 0; }
+
+.psb-cta {
+  flex-shrink: 0;
+  background: var(--color-primary);
+  color: var(--color-on-dark);
+  font-weight: var(--weight-semibold);
+}
+
+.psb-cta:hover,
+.psb-cta[aria-current] { background: var(--color-primary-dark); }
+.psb-cta[aria-current] { box-shadow: inset 0 0 0 2px var(--color-primary-light); }
+
+.psb-nav {
+  flex: 1;
+  min-height: 0;
+}
+
+.psb-list {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--psb-gap);
+  max-height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden auto;
+  list-style: none;
+  scrollbar-width: none;
+}
+
+.psb-list > li { flex-shrink: 0; }
+
+/* White highlight that slides to the open tab */
+.psb-list.has-active::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--psb-row);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  transform: translateY(calc(var(--psb-active) * (var(--psb-row) + var(--psb-gap))));
+  transition: transform var(--dur-medium) var(--ease-out);
+}
+
+.psb-item {
+  background: transparent;
+  color: var(--color-on-dark-muted);
+}
+
+.psb-item:hover { background: var(--color-on-dark-fill); color: var(--color-on-dark); }
+.psb-item[aria-current] { color: var(--color-primary-deep); font-weight: var(--weight-semibold); }
+
+.psb-badge {
+  display: grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  margin-left: auto;
+  padding: 0 var(--space-1);
+  box-sizing: border-box;
+  border-radius: var(--radius-full);
+  background: var(--color-primary);
+  color: var(--color-on-dark);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+}
+
+/* ── User pill ── */
+.psb-user {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.psb-pill {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  box-sizing: border-box;
+  width: 100%;
+  height: 56px;
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--color-on-dark-fill);
+  box-shadow: inset 0 0 0 1px var(--color-on-dark-line);
+  color: var(--color-on-dark);
+  text-align: left;
+  transition: background var(--dur-fast) var(--ease-out);
+}
+
+.psb-pill:hover,
+.psb-pill[aria-expanded="true"] { background: var(--color-on-dark-line); }
+
+.psb-avatar {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-primary-deep);
+  font-family: var(--font-heading);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+}
+
+.psb-verified {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: var(--radius-full);
+  background: var(--color-success);
+  box-shadow: 0 0 0 2px var(--color-primary-deep);
+  color: var(--color-on-dark);
+}
+
+.psb-pill-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.psb-pill-text strong {
+  overflow: hidden;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  text-overflow: ellipsis;
+}
+
+.psb-pill-text span { font-size: var(--text-xs); color: var(--color-on-dark-muted); }
+.psb-pill-chevron { flex-shrink: 0; margin-right: var(--space-2); color: var(--color-on-dark-muted); }
+
+.psb-menu {
+  position: absolute;
+  bottom: calc(100% + var(--space-2));
+  left: 0;
+  z-index: 1;
+  box-sizing: border-box;
+  width: 240px;
+  padding: var(--space-2);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-pop);
+  color: var(--color-ink);
+  transform-origin: bottom left;
+  animation: psb-menu-in var(--dur-fast) var(--ease-out);
+}
+
+@keyframes psb-menu-in {
+  from { opacity: 0; transform: translateY(var(--space-2)) scale(0.97); }
+}
+
+.psb-menu-email {
+  margin: 0 0 var(--space-1);
+  padding: var(--space-2) var(--space-3) var(--space-3);
+  border-bottom: 1px solid var(--color-line);
+  font-size: var(--text-help);
+  color: var(--color-ink-muted);
+  overflow-wrap: anywhere;
+}
+
+.psb-menu button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 40px;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-ink);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+}
+
+.psb-menu button:hover { background: var(--color-ink-fill); }
+.psb-menu .psb-menu-logout { color: var(--color-error-text); }
+.psb-menu .psb-menu-logout:hover { background: var(--color-error-bg); }
+
+/* ── Collapsed: icons only, names as tooltips ── */
+@media (min-width: 961px) {
+  .psb.is-collapsed { width: 80px; }
+  .psb.is-collapsed .psb-text { opacity: 0; pointer-events: none; }
+
+  .psb.is-collapsed .psb-badge {
+    position: absolute;
+    top: 2px;
+    right: 4px;
+    min-width: 18px;
+    height: 18px;
+    box-shadow: 0 0 0 2px var(--color-primary-deep);
+  }
+
+  .psb.is-collapsed .psb-cta .psb-text,
+  .psb.is-collapsed .psb-item .psb-text { width: 0; }
+
+  .psb.is-collapsed [data-tip]:is(:hover, :focus-visible)::after {
+    content: attr(data-tip);
+    position: absolute;
+    left: calc(100% + var(--space-5));
+    z-index: 2;
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-sm);
+    background: var(--color-ink);
+    color: var(--color-on-dark);
+    font-size: var(--text-help);
+    font-weight: var(--weight-medium);
+    white-space: nowrap;
+    pointer-events: none;
+  }
+}
+
+/* A scrolling list would cut the tooltips off; every row fits from this height */
+@media (min-width: 961px) and (min-height: 720px) {
+  .psb.is-collapsed .psb-list { overflow: visible; }
+}
+
+/* ── Tablet and phone: user pill on top, menu as one swipeable row ── */
+@media (max-width: 960px) {
+  .psb {
+    position: relative;
+    top: auto;
+    flex-flow: row wrap;
+    align-items: center;
+    width: 100%;
+    height: auto;
+    max-height: none;
+  }
+
+  .psb-head { display: none; }
+  .psb-user { flex: 1; min-width: 0; }
+  .psb-cta { order: 1; width: auto; }
+  .psb-nav { order: 2; flex: 0 0 100%; min-width: 0; }
+
+  .psb-list {
+    flex-direction: row;
+    overflow: auto hidden;
+  }
+
+  .psb-list.has-active::before { content: none; }
+  .psb-item { width: auto; padding: 0 var(--space-4); gap: var(--space-2); }
+  .psb-item[aria-current] { background: var(--color-surface); }
+
+  .psb-menu {
+    top: calc(100% + var(--space-2));
+    bottom: auto;
+    transform-origin: top left;
+  }
+}
+
+@media (max-width: 480px) {
+  /* The icon alone keeps the name readable; the button keeps its aria-label */
+  .psb-cta { width: 56px; height: 56px; }
+  .psb-cta .psb-text { display: none; }
+}

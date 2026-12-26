@@ -30,18 +30,29 @@ describe("ComparePanel", () => {
 
   it("ignores null entries in the list", () => {
     renderPanel({ compareList: [skyline, null] });
-    expect(screen.getByRole("heading", { name: /comparing 1 properties/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /comparing 1 property/i })).toBeInTheDocument();
   });
 
   it("renders one column per property across every comparison row", () => {
     renderPanel();
 
-    for (const label of ["Property", "Price", "Location", "BHK / Area", "Status", "RERA", "Amenities"]) {
+    for (const label of ["Price", "Location", "BHK / Area", "Status", "RERA", "Amenities"]) {
       expect(rowCells(label)).toHaveLength(2);
     }
     expect(rowCells("RERA")[0]).toHaveTextContent("Approved");
     expect(rowCells("RERA")[1]).toHaveTextContent("Not listed");
     expect(rowCells("BHK / Area")[0]).toHaveTextContent("2 BHK · 1000 sqft");
+  });
+
+  it("marks the best value in a row, and only that one", () => {
+    renderPanel();
+
+    // Skyline Heights is cheaper and ready to move; both have the same area.
+    for (const label of ["Price", "Status"]) {
+      expect(within(rowCells(label)[0]).getByRole("img", { name: "Best" })).toBeInTheDocument();
+      expect(within(rowCells(label)[1]).queryByRole("img")).not.toBeInTheDocument();
+    }
+    expect(within(rowCells("BHK / Area")[0]).queryByRole("img")).not.toBeInTheDocument();
   });
 
   it("removes a property but stays open while others remain", () => {
@@ -71,10 +82,10 @@ describe("ComparePanel", () => {
     expect(props.onClose).toHaveBeenCalledTimes(3);
   });
 
-  it("navigates to the property page when a thumbnail is clicked", () => {
+  it("navigates to the property page when a card is clicked", () => {
     renderPanel();
 
-    fireEvent.click(screen.getByRole("img", { name: "View Green Valley" }));
+    fireEvent.click(screen.getByRole("link", { name: "View Green Valley" }));
 
     expect(screen.getByTestId("location")).toHaveTextContent("/property/p2");
   });

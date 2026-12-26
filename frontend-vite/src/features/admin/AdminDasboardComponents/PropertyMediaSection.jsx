@@ -1,19 +1,18 @@
 // src/components/Admin/PropertyMediaSection.js
 import { Box, Typography, Stack } from "@mui/material";
-
-const FALLBACK = "https://placehold.co/600x400/EBEBEB/555/png?text=No+image";
+import { fallbackImg } from "../../../utils/placeholderImage";
 
 const Img = ({ src, alt, width = 120, height = 80 }) => (
   <Box
     component="img"
-    src={src || FALLBACK}
+    src={src || fallbackImg}
     alt={alt}
     width={width}
     height={height}
     sx={{ borderRadius: 1, objectFit: "cover" }}
     onError={(e) => {
       e.target.onerror = null;
-      e.target.src = FALLBACK;
+      e.target.src = fallbackImg;
     }}
   />
 );
@@ -26,7 +25,7 @@ export default function PropertyMediaSection({ property }) {
   return (
     <Box>
       {/* ---------------- COVER IMAGE ---------------- */}
-      <Typography variant="h6" gutterBottom>
+      <Typography variant="subtitle2" gutterBottom>
         Cover Image
       </Typography>
       {coverImage?.url ? (
@@ -36,8 +35,8 @@ export default function PropertyMediaSection({ property }) {
       )}
 
       {/* ---------------- GALLERY ---------------- */}
-      <Box mt={3}>
-        <Typography variant="h6">Gallery Images</Typography>
+      <Box sx={{ mt: 3 }}>
+        <Typography variant="subtitle2">Gallery Images</Typography>
         {galleryImages?.length ? (
           <Stack direction="row" spacing={2} sx={{ overflowX: "auto", py: 1 }}>
             {galleryImages.map((img, i) => (
@@ -50,8 +49,8 @@ export default function PropertyMediaSection({ property }) {
       </Box>
 
       {/* ---------------- FLOOR PLANS ---------------- */}
-      <Box mt={3}>
-        <Typography variant="h6">Floor Plans</Typography>
+      <Box sx={{ mt: 3 }}>
+        <Typography variant="subtitle2">Floor Plans</Typography>
         {floorPlans?.length ? (
           <Stack direction="row" spacing={2} sx={{ overflowX: "auto", py: 1 }}>
             {floorPlans.map((fp, i) => (
@@ -67,8 +66,8 @@ export default function PropertyMediaSection({ property }) {
       </Box>
 
       {/* ---------------- MEDIA FILES ---------------- */}
-      <Box mt={3}>
-        <Typography variant="h6">Media Files</Typography>
+      <Box sx={{ mt: 3 }}>
+        <Typography variant="subtitle2">Media Files</Typography>
 
         {mediaFiles?.length ? (
           <Stack direction="row" spacing={2} sx={{ overflowX: "auto", py: 1 }}>
@@ -94,8 +93,8 @@ export default function PropertyMediaSection({ property }) {
       </Box>
 
       {/* ---------------- VIRTUAL TOURS ---------------- */}
-      <Box mt={3}>
-        <Typography variant="h6">Virtual Tours</Typography>
+      <Box sx={{ mt: 3 }}>
+        <Typography variant="subtitle2">Virtual Tours</Typography>
 
         {virtualTours?.length ? (
           <Stack direction="row" spacing={2} sx={{ overflowX: "auto", py: 1 }}>

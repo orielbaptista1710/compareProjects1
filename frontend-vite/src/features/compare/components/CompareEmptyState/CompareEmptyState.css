@@ -8,13 +8,13 @@
   align-items: center;
   justify-content: center;
   text-align: center;
-  padding: 5rem 1.5rem;
+  min-height: 55vh;
+  padding: var(--space-7) var(--space-5);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
   font-family: var(--font-body);
-  margin: 0 auto;
-    max-width: 1400px;
-    min-height: 80vh;
-    width: 100%;
-
 }
 
 /* ── Illustration ── */
@@ -78,11 +78,12 @@
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  padding: 0.65rem 1.4rem;
+  height: var(--control-height);
+  padding: 0 var(--space-5);
   background: var(--color-primary);
   color: var(--color-on-dark);
   border: none;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-full);
   font-family: var(--font-heading);
   font-size: var(--text-sm);
   font-weight: var(--weight-semibold);

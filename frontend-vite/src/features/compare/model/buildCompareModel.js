@@ -13,6 +13,16 @@ const toCell = (value) => {
 
 const hasDifferences = (cells) => new Set(cells).size > 1;
 
+// Which cells hold the best value. None when fewer than two are known or they
+// all score the same; cells that read the same as the winner share the crown.
+const bestCells = (scores, cells) => {
+  const known = scores.filter(Number.isFinite);
+  const top = Math.max(...known);
+  if (known.length < 2 || top === Math.min(...known)) return cells.map(() => false);
+  const winner = cells[scores.indexOf(top)];
+  return cells.map((cell) => cell === winner);
+};
+
 // Adds hasDiff: does any row in this section differ? Lets "Only differences"
 // mode show "All the same" instead of an empty section.
 const withHasDiff = (section) => ({ ...section, hasDiff: section.rows.some((r) => r.isDiff) });
@@ -22,7 +32,9 @@ const buildFieldSection = (section, properties) => {
   for (const row of section.rows) {
     const cells = properties.map((p) => toCell(row.get(p)));
     if (cells.every((c) => c === EMPTY)) continue;
-    rows.push({ id: row.id, label: row.label, kind: row.kind, cells, isDiff: hasDifferences(cells) });
+    const isDiff = hasDifferences(cells);
+    const best = isDiff && row.score ? bestCells(properties.map(row.score), cells) : undefined;
+    rows.push({ id: row.id, label: row.label, kind: row.kind, cells, isDiff, best });
   }
   return rows.length ? withHasDiff({ id: section.id, title: section.title, rows }) : null;
 };
@@ -55,11 +67,13 @@ const buildAmenitySection = (properties) => {
       return { id: `amenity-${key}`, label, kind: "check", cells, isDiff: hasDifferences(cells) };
     });
 
+  const counts = sets.map((s) => s.size);
   return withHasDiff({
     id: "amenities",
     title: "Amenities & Features",
     rows,
-    counts: sets.map((s) => s.size),
+    counts,
+    bestCounts: bestCells(counts, counts),
     total: labels.size,
   });
 };

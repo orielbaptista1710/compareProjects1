@@ -1,265 +1,258 @@
 /* shared/Footer/Footer.css
-   Every class is prefixed `site-footer__` — plain CSS is global across SPA
-   routes, so generic names here would restyle other pages. */
+   Every class is prefixed `site-footer__`: plain CSS is global across SPA
+   routes, so generic names here would restyle other pages. Tokens only.
+   Floating rounded navy card (navbar colour), white content. Top: brand block
+   + three columns. Bottom: copyright, legal links, back to top. */
 
 .site-footer {
-  /* Dark brand surface (--color-primary-deep) so the white logo works here too.
-     Text is --color-on-dark (white) for emphasis, --color-on-dark-muted for body. */
-  background: var(--color-primary-deep);
-  color: var(--color-on-dark-muted);
+  margin-top: var(--space-7);
+  padding: 0 var(--page-gutter) var(--space-4);
   font-family: var(--font-body);
-  font-size: var(--text-body);
+  font-size: var(--text-sm);
   line-height: 1.5;
 }
 
-.site-footer__inner {
-  max-width: 1440px;
+.site-footer__card {
+  max-width: 1400px;
   margin: 0 auto;
-  padding: 0 var(--page-gutter);
+  padding: var(--space-7) var(--space-7) var(--space-5);
+  background: var(--color-primary-deep);
+  border-radius: calc(var(--radius-lg) * 2);
+  color: var(--color-on-dark);
 }
 
 .site-footer ul {
-  list-style: none;
   margin: 0;
   padding: 0;
+  list-style: none;
 }
 
 .site-footer a {
   color: inherit;
   text-decoration: none;
-  border-radius: var(--radius-sm);
-  transition: color var(--dur-fast) var(--ease-out);
+  transition: color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
 }
 
-.site-footer a:hover { color: var(--color-on-dark); }
+.site-footer a:hover { color: var(--color-on-dark-muted); }
 
 .site-footer a:focus-visible,
-.site-footer__tab:focus-visible {
+.site-footer button:focus-visible {
   outline: 2px solid var(--color-on-dark);
   outline-offset: 2px;
-}
-
-/* ── Popular searches ─────────────────────────────────────────────────────── */
-.site-footer__searches {
-  padding: var(--space-6) 0;
-  border-bottom: 1px solid var(--color-on-dark-line);
-}
-
-.site-footer__searches-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-3, 12px) var(--space-6, 32px);
-  margin-bottom: var(--space-5, 24px);
-}
-
-.site-footer__searches-title {
-  margin: 0;
-  color: var(--color-on-dark);
-  font-family: var(--font-heading);
-  font-size: var(--text-lg, 1.125rem);
-  font-weight: var(--weight-semibold, 600);
-  line-height: 1.3;
-}
-
-.site-footer__tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2, 8px);
-}
-
-.site-footer__tab {
-  min-height: 40px;
-  padding: 0 var(--space-4, 16px);
-  border: 1px solid var(--color-on-dark-line);
-  border-radius: var(--radius-full);
-  background: transparent;
-  color: var(--color-on-dark);
-  font-family: var(--font-heading);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-semibold);
-  white-space: nowrap;
-  cursor: pointer;
-  transition: background var(--dur-fast) var(--ease-out),
-              border-color var(--dur-fast) var(--ease-out),
-              color var(--dur-fast) var(--ease-out);
-}
-
-.site-footer__tab:hover {
-  border-color: var(--color-on-dark-muted);
-  background: var(--color-on-dark-fill);
-}
-
-.site-footer__tab--active,
-.site-footer__tab--active:hover {
-  background: var(--color-on-dark);
-  border-color: var(--color-on-dark);
-  color: var(--color-primary-deep);
-}
-
-.site-footer__search-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--space-3, 12px) var(--space-6, 32px);
-}
-
-.site-footer__search-grid a {
-  display: inline-block;
-  max-width: 100%;
-  overflow-wrap: anywhere;
-}
-
-.site-footer__search-grid--enter {
-  animation: site-footer-fade var(--dur-medium, 300ms) var(--ease-out, ease-out);
-}
-
-@keyframes site-footer-fade {
-  from { opacity: 0; transform: translateY(4px); }
-  to   { opacity: 1; transform: none; }
-}
-
-/* Skeleton while the links load */
-.site-footer__skeleton {
-  display: block;
-  width: 70%;
-  height: 14px;
-  margin: var(--space-1) 0;
   border-radius: var(--radius-sm);
-  background: linear-gradient(90deg, var(--color-on-dark-fill) 25%, var(--color-on-dark-line) 50%, var(--color-on-dark-fill) 75%);
-  background-size: 200% 100%;
-  animation: site-footer-shimmer 1.4s infinite;
 }
 
-.site-footer__skeleton--title { width: 160px; height: 20px; }
-
-@keyframes site-footer-shimmer {
-  from { background-position: 200% 0; }
-  to   { background-position: -200% 0; }
-}
-
-/* ── Brand + link columns ─────────────────────────────────────────────────── */
+/* ── Top: brand + columns ─────────────────────────────────────────────────── */
 .site-footer__main {
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(0, 3fr);
-  gap: var(--space-6, 32px) var(--space-7, 48px);
-  padding: var(--space-7, 48px) 0;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: var(--space-7);
 }
 
-.site-footer__logo-link { display: inline-block; }
+.site-footer__brand {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
 
+.site-footer .site-footer__logo-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* Logo mark on a white tile: the blue mark needs it on navy */
 .site-footer__logo {
+  flex-shrink: 0;
+  box-sizing: border-box;
+  width: 56px;
+  height: 56px;
+  padding: var(--space-1);
+  background: var(--color-surface);
+  border-radius: var(--radius-md);
+  object-fit: contain;
+}
+
+.site-footer__wordmark {
   display: block;
-  width: auto;
-  height: 40px;
+  font-family: var(--font-heading);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+/* Trademark: plain superscript "TM", sized in em like the navbar */
+.site-footer__tm {
+  margin-left: 0.15em;
+  vertical-align: 1.2em;
+  font-family: var(--font-body);
+  font-size: 0.45em;
+  font-weight: var(--weight-semibold);
+  line-height: 1;
 }
 
 .site-footer__tagline {
-  max-width: 420px;
-  margin: var(--space-4, 16px) 0 var(--space-5, 24px);
-  line-height: 1.75;
+  display: block;
+  font-size: var(--text-xs);
+}
+
+.site-footer .site-footer__about {
+  max-width: 42ch;
+  font-size: inherit;
+  margin: 0;
 }
 
 .site-footer__social {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2, 8px) var(--space-5, 24px);
+  gap: var(--space-2) var(--space-4);
 }
 
-.site-footer__social a {
+.site-footer .site-footer__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: var(--control-height);
+  padding: 0 var(--space-5);
+  background: var(--color-primary);
+  border-radius: var(--radius-full);
   color: var(--color-on-dark);
-  font-weight: var(--weight-medium);
+  font-family: var(--font-heading);
+  font-weight: var(--weight-semibold);
 }
 
-.site-footer__social a:hover { color: var(--color-on-dark-muted); }
+.site-footer .site-footer__cta:hover {
+  background: var(--color-primary-dark);
+  color: var(--color-on-dark);
+}
 
-.site-footer__cols {
+.site-footer__cta svg { transition: transform var(--dur-fast) var(--ease-out); }
+
+.site-footer__cta:hover svg { transform: translateX(3px); }
+
+.site-footer__links {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-6, 32px);
+  grid-template-columns: repeat(2, max-content);
+  gap: var(--space-7);
 }
 
 .site-footer__col-title {
-  margin: 0 0 var(--space-4, 16px);
-  color: var(--color-on-dark);
+  margin: 0 0 var(--space-3);
   font-family: var(--font-heading);
-  font-size: var(--text-md, 1rem);
-  font-weight: var(--weight-semibold, 600);
-  line-height: 1.4;
+  font-size: var(--text-md);
+  font-weight: var(--weight-bold);
+  color: var(--color-on-dark);
 }
 
 .site-footer__col-list {
-  display: grid;
-  gap: var(--space-3, 12px);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
 }
 
-.site-footer__col-list a,
-.site-footer__col-list span { overflow-wrap: anywhere; }
+/* Links nudge right on hover (inline-flex: transforms skip inline boxes) */
+.site-footer__col-list a { display: inline-flex; }
 
-/* ── Bottom bar ───────────────────────────────────────────────────────────── */
+.site-footer__col-list a:hover { transform: translateX(3px); }
+
+.site-footer__contact-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.site-footer__contact-item svg { flex-shrink: 0; }
+
+/* ── Bottom: copyright, legal links, back to top ──────────────────────────── */
 .site-footer__bottom {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-3, 12px) var(--space-6, 32px);
-  padding: var(--space-5, 24px) 0 var(--space-6, 32px);
+  gap: var(--space-3) var(--space-5);
+  margin-top: var(--space-6);
+  padding-top: var(--space-5);
   border-top: 1px solid var(--color-on-dark-line);
-  font-size: var(--text-sm, 0.875rem);
+  font-size: var(--text-xs);
 }
 
-.site-footer__copy { margin: 0; }
+.site-footer .site-footer__copy {
+  margin: 0;
+  font-size: inherit;
+  color: inherit;
+}
 
 .site-footer__legal {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2, 8px) var(--space-5, 24px);
+  gap: var(--space-2) var(--space-5);
 }
 
-.site-footer__legal a {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+.site-footer__top {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 36px;
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-primary-deep);
+  font-family: var(--font-heading);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-out);
 }
+
+.site-footer__top:hover { background: var(--color-surface-tint-strong); }
+
+/* The shared focus rule squares the corners; keep the pills round */
+.site-footer .site-footer__cta:focus-visible,
+.site-footer .site-footer__top:focus-visible { border-radius: var(--radius-full); }
 
 /* ── Responsive ───────────────────────────────────────────────────────────── */
 @media (max-width: 1024px) {
-  .site-footer__search-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .site-footer__main { grid-template-columns: 1fr; }
-}
+  .site-footer__card { padding: var(--space-6) var(--space-5) var(--space-5); }
 
-@media (max-width: 768px) {
-  .site-footer__search-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3, 12px) var(--space-5, 24px); }
-  .site-footer__main { padding: var(--space-6, 32px) 0; }
-
-  /* One scrollable row of pills instead of wrapping into a block */
-  .site-footer__tabs {
-    flex-wrap: nowrap;
-    width: calc(100% + 2 * var(--page-gutter));
-    margin: 0 calc(-1 * var(--page-gutter));
-    padding: 2px var(--page-gutter);
-    overflow-x: auto;
-    scrollbar-width: none;
+  .site-footer__main {
+    grid-template-columns: auto auto;
+    justify-content: space-between;
+    gap: var(--space-6);
   }
-  .site-footer__tabs::-webkit-scrollbar { display: none; }
-  .site-footer__tab { flex-shrink: 0; }
+
+  .site-footer__brand { grid-column: 1 / -1; }
 }
 
-@media (max-width: 480px) {
-  .site-footer__cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .site-footer__cols > :last-child { grid-column: 1 / -1; }
-  .site-footer__bottom { flex-direction: column-reverse; align-items: flex-start; }
+@media (max-width: 640px) {
+  .site-footer__card {
+    padding-inline: var(--space-4);
+    border-radius: var(--radius-lg);
+  }
+
+  .site-footer__main { grid-template-columns: minmax(0, 1fr); }
+
+  .site-footer__links {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-5);
+  }
+
+  .site-footer__wordmark { font-size: var(--text-lg); }
+
+  .site-footer__bottom {
+    flex-direction: column;
+    align-items: flex-start;
+  }
 }
 
-@media (max-width: 340px) {
-  .site-footer__search-grid { grid-template-columns: 1fr; }
-}
-
-/* Touch screens: 44px targets (WCAG 2.5.5) for pills and stacked links */
+/* Touch screens: bigger targets (WCAG 2.5.5) for stacked links */
 @media (pointer: coarse) {
-  .site-footer__tab { min-height: var(--control-height, 44px); }
-  .site-footer__search-grid a,
   .site-footer__col-list a,
-  .site-footer__social a,
-  .site-footer__legal a {
+  .site-footer__legal a,
+  .site-footer__social a {
     display: inline-flex;
     align-items: center;
     min-height: 32px;
@@ -267,18 +260,18 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .site-footer__search-grid--enter,
-  .site-footer__skeleton { animation: none; }
   .site-footer a,
-  .site-footer__tab { transition: none; }
-}
+  .site-footer__cta svg,
+  .site-footer__top { transition: none; }
 
-@media (forced-colors: active) {
-  .site-footer__tab--active { outline: 2px solid Highlight; }
+  .site-footer__col-list a:hover,
+  .site-footer__cta:hover svg { transform: none; }
 }
 
 @media print {
-  .site-footer { background: var(--color-surface); color: var(--color-ink); }
-  .site-footer__searches,
-  .site-footer__social { display: none; }
+  .site-footer__card { background: var(--color-surface); }
+  .site-footer .site-footer__card * { color: var(--color-ink); }
+  .site-footer__social,
+  .site-footer .site-footer__cta,
+  .site-footer__top { display: none; }
 }

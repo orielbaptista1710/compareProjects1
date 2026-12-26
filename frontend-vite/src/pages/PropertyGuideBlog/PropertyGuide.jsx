@@ -1,3 +1,4 @@
+import toast from "react-hot-toast";
 import { useEffect, useState } from "react";
 import API from "../../api/api";
 
@@ -52,6 +53,7 @@ const PropertyGuide = () => {
         setArticles(data.slice(4, 10));
       } catch (error) {
         console.error("Failed to fetch news", error);
+        toast.error("Couldn't load the latest news. Please try again later.", { id: "news" });
       }
     };
     fetchNews();

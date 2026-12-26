@@ -24,19 +24,18 @@ describe("CompareTray", () => {
     expect(screen.queryByRole("button", { name: /preview/i })).not.toBeInTheDocument();
   });
 
-  it("shows title, developer and location for each property", () => {
+  it("shows title, price and location for each property", () => {
     renderTray();
 
     expect(screen.getByText("Skyline Heights")).toBeInTheDocument();
-    expect(screen.getByText(/Andheri, Mumbai/)).toBeInTheDocument();
-    expect(screen.getByText(/Baner, Pune/)).toBeInTheDocument();
+    expect(screen.getByText(/Andheri/)).toBeInTheDocument();
+    expect(screen.getByText(/Baner/)).toBeInTheDocument();
   });
 
   it("falls back to placeholders when fields are missing", () => {
     renderTray([makeProperty({ title: "", developerName: "", city: "", locality: "", price: undefined })]);
 
     expect(screen.getByText("Untitled")).toBeInTheDocument();
-    expect(screen.getByText(/Unknown Developer/)).toBeInTheDocument();
     expect(screen.getByText(/Price on Request/)).toBeInTheDocument();
   });
 

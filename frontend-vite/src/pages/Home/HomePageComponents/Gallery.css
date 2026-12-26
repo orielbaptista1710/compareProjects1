@@ -1,251 +1,282 @@
-/* ============================================================
-   Gallery — "Find Your City"
-   Prefix: gal-
-   Same layout as original, refined for production
-   ============================================================ */
+/* Home "Find your city" (Gallery). Prefix: gal- (CSS is global). Tokens only.
+   After the owner's reference, on the plain page background: a centred
+   heading (city in brand blue), a line, a filled blue button and a round
+   outline arrow button; then up to 7 locality photo cards in a curved 3D row.
+   Position classes (l3..l1, c, r1..r3) turn the outer cards inward and set
+   them lower, like a gentle arc. Phones: a flat swipe row.
+   Side padding matches the other home sections. */
 
-/* ── Custom properties ────────────────────────────────────── */
 .gal-section {
-  --gal-accent:      var(--color-accent-red);
-  --gal-text:        var(--color-text-primary);
-  --gal-text-muted:  var(--color-text-muted);
-  --gal-surface:     var(--color-surface);
-  --gal-radius:      14px;
-  --gal-shadow:      var(--shadow-md);
-  --gal-shadow-hover:var(--shadow-lg);
-  --gal-transition:  0.32s cubic-bezier(0.4, 0, 0.2, 1);
+  padding: var(--space-6) var(--space-4);
+  font-family: var(--font-body);
+  color: var(--color-ink);
 }
 
-/* ── Section ──────────────────────────────────────────────── */
-.gal-section {
-  padding: 72px 0 64px;
-  background: var(--gal-surface);
-  width: 100%;
-}
+/* ---------- Intro ---------- */
 
-/* ── Section header ───────────────────────────────────────── */
-.gal-header {
-  text-align: center;
-  margin-bottom: 40px;
+.gal-intro {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
+  max-width: 640px;
+  margin: 0 auto var(--space-6);
+  text-align: center;
+}
+
+.gal-accent {
+  width: 64px;
+  height: 3px;
+  margin-bottom: var(--space-4);
+  border-radius: var(--radius-full);
+  background: var(--color-primary);
 }
 
 .gal-heading {
-  font-size: clamp(1.5rem, 3vw, 2.125rem);
-  font-weight: 700;
-  color: var(--gal-text);
-  letter-spacing: -0.025em;
-  line-height: 1.15;
   margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+  line-height: 1.1;
+  letter-spacing: var(--tracking-display);
 }
 
-.gal-underline {
-  width: 40px;
-  height: 3px;
-  background: var(--gal-accent);
-  border-radius: 2px;
+.gal-heading-city {
+  color: var(--color-primary);
 }
 
-/* ── Layout container ─────────────────────────────────────── */
-.gal-container {
-  max-width: 1080px;
-  margin: 0 auto;
-  padding: 0 20px;
+.gal-subtitle {
+  margin: var(--space-2) 0 var(--space-5);
+  font-size: var(--text-body);
+  color: var(--color-ink-muted);
+}
+
+.gal-actions {
   display: flex;
-  flex-direction: column;
-  gap: 14px;
+  align-items: center;
+  gap: var(--space-3);
 }
 
-/* ── Secondary grid ───────────────────────────────────────── */
-.gal-secondary-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 14px;
+/* Filled blue by default; white on hover (same as the other home buttons) */
+.gal-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 44px;
+  padding: 0 var(--space-5);
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-full);
+  background: var(--color-primary);
+  color: var(--color-on-dark);
+  font-family: var(--font-heading);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
 }
 
-/* ── Base card ────────────────────────────────────────────── */
+.gal-cta:hover {
+  background: var(--color-surface);
+  color: var(--color-primary);
+}
+
+.gal-round {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  cursor: pointer;
+  transition:
+    border-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
+}
+
+.gal-round:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+/* ---------- Curved card row ---------- */
+
+.gal-arc {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0 0 var(--space-5);
+  list-style: none;
+  perspective: 1400px;
+}
+
+.gal-arc-item {
+  flex: 0 1 220px;
+  transition: transform var(--dur-slow) var(--ease-out);
+}
+
+.gal-arc-item--l1 { transform: rotateY(14deg) translateY(var(--space-3)); }
+.gal-arc-item--l2 { transform: rotateY(24deg) translateY(var(--space-6)); }
+.gal-arc-item--l3 { transform: rotateY(32deg) translateY(var(--space-7)); }
+.gal-arc-item--r1 { transform: rotateY(-14deg) translateY(var(--space-3)); }
+.gal-arc-item--r2 { transform: rotateY(-24deg) translateY(var(--space-6)); }
+.gal-arc-item--r3 { transform: rotateY(-32deg) translateY(var(--space-7)); }
+
+.gal-arc-item:hover,
+.gal-arc-item:focus-within {
+  transform: translateY(calc(-1 * var(--space-2)));
+}
+
 .gal-card {
   position: relative;
-  border-radius: var(--gal-radius);
+  display: block;
+  width: 100%;
+  height: 300px;
+  padding: 0;
   overflow: hidden;
+  border: none;
+  border-radius: var(--radius-lg);
+  background: var(--color-ink-fill);
+  box-shadow: var(--shadow-lg);
+  color: var(--color-on-dark);
+  text-align: left;
   cursor: pointer;
-  box-shadow: var(--gal-shadow);
-  /* keyboard focus ring */
-  outline: none;
 }
 
 .gal-card:focus-visible {
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent-red) 35%, transparent);
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
 }
 
-/* Featured card height */
-.gal-card--featured {
-  height: 300px;
-}
-
-/* Secondary card height */
-.gal-card--secondary {
-  height: 200px;
-}
-
-/* ── Image ────────────────────────────────────────────────── */
 .gal-card__img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  display: block;
-  transition: transform var(--gal-transition);
-  will-change: transform;
+  transition: transform var(--dur-slow) var(--ease-out);
 }
 
 .gal-card:hover .gal-card__img {
-  transform: scale(1.04);
+  transform: scale(1.05);
 }
 
-/* ── Gradient overlay ─────────────────────────────────────── */
-.gal-card__overlay {
+/* Bottom fade for the name */
+.gal-card::after {
+  content: "";
   position: absolute;
-  inset: 0;
+  inset: auto 0 0;
+  height: 45%;
   background: linear-gradient(
     to top,
-    color-mix(in srgb, var(--color-ink) 72%, transparent) 0%,
-    color-mix(in srgb, var(--color-ink) 28%, transparent) 55%,
-    color-mix(in srgb, var(--color-ink) 6%, transparent) 100%
+    color-mix(in srgb, var(--color-ink) 75%, transparent),
+    transparent
   );
-  transition: opacity var(--gal-transition);
 }
 
-.gal-card:hover .gal-card__overlay {
-  opacity: 0.88;
-}
-
-/* ── Card content ─────────────────────────────────────────── */
-.gal-card__content {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  padding: 20px 22px;
-  color: var(--color-on-dark);
-}
-
-/* Title */
 .gal-card__title {
-  font-size: 1.6rem;
-  font-weight: 700;
-  margin: 0 0 5px;
-  line-height: 1.15;
-  text-shadow: 0 1px 4px color-mix(in srgb, var(--color-ink) 35%, transparent);
-  letter-spacing: -0.015em;
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 1;
+  padding: var(--space-4);
+  font-family: var(--font-heading);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+  line-height: 1.2;
 }
 
-.gal-card--secondary .gal-card__title {
-  font-size: 1.15rem;
+.gal-cta:focus-visible,
+.gal-round:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
 }
 
-/* Description */
-.gal-card__desc {
-  font-size: 0.82rem;
-  line-height: 1.45;
-  margin: 0 0 12px;
-  color: color-mix(in srgb, var(--color-on-dark) 88%, transparent);
-  text-shadow: 0 1px 2px color-mix(in srgb, var(--color-ink) 30%, transparent);
-  max-width: 420px;
-}
+/* ---------- Breakpoints (padding matches .ra-section) ---------- */
 
-.gal-card--secondary .gal-card__desc {
-  font-size: 0.78rem;
-  margin-bottom: 10px;
-}
-
-/* ── Explore button ───────────────────────────────────────── */
-.gal-explore-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: color-mix(in srgb, var(--color-on-dark) 15%, transparent);
-  color: var(--color-on-dark);
-  padding: 6px 14px;
-  border-radius: 50px;
-  font-size: 0.82rem;
-  font-weight: 600;
-  border: 1px solid color-mix(in srgb, var(--color-on-dark) 40%, transparent);
-  cursor: pointer;
-  width: fit-content;
-  backdrop-filter: blur(6px);
-  transition: background var(--gal-transition),
-              border-color var(--gal-transition),
-              transform var(--gal-transition);
-  letter-spacing: 0.01em;
-}
-
-
-.gal-btn__arrow {
-  width: 13px;
-  height: 13px;
-  flex-shrink: 0;
-  transition: transform var(--gal-transition);
-}
-
-.gal-explore-btn:hover .gal-btn__arrow {
-  transform: translateX(3px);
-}
-
-/* ── Responsive ───────────────────────────────────────────── */
-@media (max-width: 992px) {
-  .gal-card--featured  { height: 260px; }
-  .gal-card--secondary { height: 175px; }
-
-  .gal-card__title { font-size: 1.3rem; }
-  .gal-card--secondary .gal-card__title { font-size: 1.05rem; }
-}
-
-@media (max-width: 768px) {
-  .gal-section { padding: 52px 0 44px; }
-
-  .gal-container { gap: 10px; }
-  .gal-secondary-grid { gap: 10px; }
-
-  .gal-card--featured  { height: 230px; }
-  .gal-card--secondary { height: 160px; }
-
-  .gal-card__title { font-size: 1.2rem; }
-  .gal-card--secondary .gal-card__title { font-size: 0.95rem; }
-  .gal-card__desc { font-size: 0.78rem; }
-}
-
-@media (max-width: 576px) {
-  .gal-section { padding: 40px 0 36px; }
-
-  .gal-container { padding: 0 14px; }
-
-  .gal-secondary-grid { grid-template-columns: 1fr; }
-
-  .gal-card--featured  { height: 210px; }
-  .gal-card--secondary { height: 155px; }
-
-  .gal-card__content { padding: 16px 16px; }
-
-  .gal-card__title { font-size: 1.1rem; }
-  .gal-card--secondary .gal-card__title { font-size: 0.95rem; }
-
-  .gal-explore-btn {
-    padding: 5px 12px;
-    font-size: 0.78rem;
+@media (min-width: 481px) {
+  .gal-section {
+    padding-inline: var(--space-5);
   }
 }
 
-/* ── Reduced motion ───────────────────────────────────────── */
+@media (min-width: 769px) {
+  .gal-section {
+    padding: var(--space-6) calc(var(--space-6) + var(--space-2));
+  }
+}
+
+@media (min-width: 1025px) {
+  .gal-section {
+    padding: var(--space-7);
+  }
+
+  .gal-heading {
+    font-size: var(--text-3xl);
+  }
+}
+
+@media (min-width: 1201px) {
+  .gal-section {
+    padding: var(--space-7) calc(var(--space-6) * 2);
+  }
+}
+
+/* Tablets: only the five middle cards */
+@media (max-width: 1100px) {
+  .gal-arc-item--l3,
+  .gal-arc-item--r3 {
+    display: none;
+  }
+}
+
+/* Phones: flat swipe row, no tilt */
+@media (max-width: 640px) {
+  .gal-arc {
+    justify-content: flex-start;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    perspective: none;
+    padding-bottom: var(--space-2);
+  }
+
+  .gal-arc::-webkit-scrollbar {
+    display: none;
+  }
+
+  .gal-arc-item,
+  .gal-arc-item--l3,
+  .gal-arc-item--r3 {
+    display: block;
+    flex: 0 0 62%;
+    transform: none;
+    scroll-snap-align: center;
+  }
+
+  /* Busiest locality first on phones */
+  .gal-arc-item--c {
+    order: -1;
+  }
+
+  .gal-card {
+    height: 240px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .gal-arc-item,
   .gal-card__img,
-  .gal-card__overlay,
-  .gal-explore-btn,
-  .gal-btn__arrow {
+  .gal-cta,
+  .gal-round {
     transition: none;
+  }
+
+  .gal-card:hover .gal-card__img {
+    transform: none;
   }
 }

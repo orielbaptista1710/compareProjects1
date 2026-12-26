@@ -1,11 +1,12 @@
 //frontend-vite/src/pages/Home/HomePageComponents/CompareBar.jsx
 import React, { useCallback, useEffect, useRef } from "react";
-import { X, Trash2 } from "lucide-react";
+import { ArrowRight, Building2, Trash2, X } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import "./CompareBar.css";
 
 import { formatCurrencyShort } from "../../utils/formatters";
 import { getPropertyImage } from "../../utils/propertyHelpers";
+import { MAX_COMPARE } from "../../hooks/useCompareList";
 
 const CompareBar = ({ compareList, removeFromCompare, setCompareList, isOpen, onClose }) => {
   const navigate = useNavigate();
@@ -43,47 +44,49 @@ const CompareBar = ({ compareList, removeFromCompare, setCompareList, isOpen, on
   if (!visible) return null;
 
   return (
-    <div className="compare-bar-wrapper" ref={wrapperRef}>
-      <div className="compare-bar">
-        <div className="compare-scroll">
+    <section className="cbar-wrapper" ref={wrapperRef} aria-label="Selected for compare">
+      <div className="cbar">
+        <ul className="cbar-slots">
           {compareList.map((property) => (
-            <div key={property._id} className="compare-item">
-              <img
-                src={getPropertyImage(property)}
-                alt={property?.title}
-                className="compare-item-image"
-              />
-              <div className="compare-item-info">
-                <p className="compare-item-title">{property.title}</p>
-                <p className="compare-item-price">
-                  {formatCurrencyShort(property.price)}
-                </p>
+            <li key={property._id} className="cbar-slot">
+              <img src={getPropertyImage(property)} alt={property.title} className="cbar-image" />
+              <div className="cbar-info">
+                <p className="cbar-title" title={property.title}>{property.title}</p>
+                <p className="cbar-price">{formatCurrencyShort(property.price)}</p>
               </div>
               <button
-                className="compare-remove-btn"
+                type="button"
+                className="cbar-icon-btn"
                 onClick={() => removeFromCompare(property._id)}
                 aria-label={`Remove ${property.title} from compare`}
               >
-                <X size={14} />
+                <X size={14} aria-hidden="true" />
               </button>
-            </div>
+            </li>
           ))}
-        </div>
+          {Array.from({ length: Math.max(0, MAX_COMPARE - compareList.length) }, (_, i) => (
+            <li key={`empty-${i}`} className="cbar-slot cbar-slot--empty" aria-hidden="true">
+              <Building2 size={20} strokeWidth={1.5} />
+            </li>
+          ))}
+        </ul>
 
-        <div className="comparebar-actions">
-          <span className="compare-count">{compareList.length} selected</span>
-          <button className="compare-clear-btn" onClick={clearAll}>
-            <Trash2 size={14} strokeWidth={1.5} /> Clear All
-          </button>
-          <button className="compare-now-btn" onClick={goToComparePage}>
-            Compare Now
-          </button>
-          <button className="compare-close-btn" onClick={onClose} aria-label="Hide compare bar">
-            <X size={16} />
+        <div className="cbar-status">
+          <span className="cbar-count">{compareList.length} of {MAX_COMPARE} selected</span>
+          <button type="button" className="cbar-clear" onClick={clearAll}>
+            <Trash2 size={14} aria-hidden="true" />
+            Clear all
           </button>
         </div>
+        <button type="button" className="cbar-compare" onClick={goToComparePage}>
+          Compare Now
+          <ArrowRight size={16} aria-hidden="true" />
+        </button>
+        <button type="button" className="cbar-icon-btn cbar-close" onClick={onClose} aria-label="Hide compare bar">
+          <X size={18} aria-hidden="true" />
+        </button>
       </div>
-    </div>
+    </section>
   );
 };
 

@@ -1,23 +1,18 @@
 // HeaderMegaMenu: the "For Owners" / "For Agents" dropdown in the header.
-// Opens on click (works for touch and keyboard); closes on Escape, an outside
-// click, or choosing a link. Content comes from headerMenus.js. Post Property
-// goes to the signup page for visitors and to /post-property once signed in.
-import { useId, useRef, useState } from "react";
+// Open/close behaviour is shared with HeaderBrowseMenu (hooks/useHoverMenu):
+// hover on desktop, click/touch/keyboard toggles, one menu at a time. Content comes from headerMenus.js. Post Property
+// goes to the signup page for visitors; signed in, see utils/postPropertyPath.js.
+import { useId } from "react";
 import { Link } from "react-router-dom";
 import { ChevronDown } from "lucide-react";
-import { useOutsideClick } from "../../../hooks/useOutsideClick";
-import { useEscapeKey } from "../../../hooks/useEscapeKey";
+import { useHoverMenu } from "../hooks/useHoverMenu";
+import { postPropertyPath } from "../../../utils/postPropertyPath";
 import "./HeaderMegaMenu.css";
 
-export default function HeaderMegaMenu({ menu, closeMenu, signedIn = false }) {
-  const [open, setOpen] = useState(false);
-  const rootRef = useRef(null);
+export default function HeaderMegaMenu({ menu, closeMenu, currentUser = null }) {
+  const { open, close, toggle, rootRef, panelRef, rootProps } = useHoverMenu();
   const panelId = useId();
-  const postPath = signedIn ? "/post-property" : menu.signupPath;
-
-  const close = () => setOpen(false);
-  useOutsideClick(open, [rootRef], close);
-  useEscapeKey(open, close);
+  const postPath = currentUser ? postPropertyPath(currentUser, menu.postAs) : menu.signupPath;
 
   // A link was chosen: close this menu and the mobile drawer
   const handleNavigate = () => {
@@ -26,13 +21,13 @@ export default function HeaderMegaMenu({ menu, closeMenu, signedIn = false }) {
   };
 
   return (
-    <li className="header-mega" ref={rootRef}>
+    <li className="header-mega" ref={rootRef} {...rootProps}>
       <button
         type="button"
         className="header-nav-link header-mega__trigger"
         aria-expanded={open}
         aria-controls={open ? panelId : undefined}
-        onClick={() => setOpen((isOpen) => !isOpen)}
+        onClick={toggle}
       >
         {menu.label}
         <ChevronDown
@@ -43,7 +38,7 @@ export default function HeaderMegaMenu({ menu, closeMenu, signedIn = false }) {
       </button>
 
       {open && (
-        <div id={panelId} className="header-mega__panel">
+        <div id={panelId} ref={panelRef} className="header-mega__panel">
           <div className="header-mega__rail">
             <span className="header-mega__rail-label">{menu.railLabel}</span>
             <Link to="/property-guide" className="header-mega__rail-link" onClick={handleNavigate}>

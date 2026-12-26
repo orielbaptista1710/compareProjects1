@@ -2,6 +2,7 @@
 import { useState, useContext } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { Eye, EyeOff } from "lucide-react";
+import toast from "react-hot-toast";
 import API from "../../../api/api";
 import { AuthContext } from "../../../contexts/AuthContext";
 
@@ -10,6 +11,7 @@ import "./authStyles/auth-layout.css";
 import "./authStyles/auth-responsive.css";
 
 import AuthMarketingPanel from "./AuthMarketingPanel";
+import AuthTabs from "./AuthTabs";
 
 import { signInWithEmailAndPassword, sendPasswordResetEmail, signOut } from "firebase/auth";
 import { CustomerAuth } from "../../../config/firebase";
@@ -28,6 +30,10 @@ const FIREBASE_ERRORS = {
 // firebase-login's 404 code (API_CONTRACT.md): Firebase account, no profile.
 const PROFILE_NOT_FOUND = "PROFILE_NOT_FOUND";
 
+// One id, so a repeated failure replaces its toast instead of stacking.
+const LOGIN_TOAST = { id: "customer-login" };
+const showError = (message) => toast.error(message, LOGIN_TOAST);
+
 // isAgent: the /agent-login variant — same Firebase login (agents are customer
 // accounts with an approved agent application); only the wording and the
 // signup link differ.
@@ -36,7 +42,6 @@ const CustomerLoginPage = ({ isAgent = false }) => {
     emailOrPhone:     "",
     customerPassword: "",
   });
-  const [error, setError]               = useState("");
   const [loading, setLoading]           = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [resetSent, setResetSent]       = useState(false);
@@ -50,15 +55,13 @@ const CustomerLoginPage = ({ isAgent = false }) => {
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
-    if (error) setError("");
   };
 
   // ── Login ────────────────────────────────────────────────────
   const handleSubmit = async (e) => {
   e.preventDefault();
-  setError("");
   if (!form.emailOrPhone.trim() || !form.customerPassword) {
-    return setError("Please fill in both fields.");
+    return showError("Please fill in both fields.");
   }
 
   setLoading(true);
@@ -79,6 +82,7 @@ const CustomerLoginPage = ({ isAgent = false }) => {
     // the Mongo record and come back 401; load the profile again now, before
     // the profile page reads it. No token to store — the interceptor handles it.
     await auth?.refreshUser?.();
+    toast.success("Logged in successfully!", LOGIN_TOAST);
     navigate("/customer-profile");
 
   } catch (err) {
@@ -97,14 +101,14 @@ const CustomerLoginPage = ({ isAgent = false }) => {
     // suspended): show its reason and don't leave them half signed in.
     if (err.response) {
       try { await signOut(CustomerAuth); } catch { /* already signed out */ }
-      setError(
+      showError(
         (err.response.status < 500 && err.response.data?.message) ||
         "Login failed. Please try again."
       );
       return;
     }
 
-    setError(FIREBASE_ERRORS[err.code] || "Login failed. Please try again.");
+    showError(FIREBASE_ERRORS[err.code] || "Login failed. Please try again.");
   } finally {
     setLoading(false);
   }
@@ -115,11 +119,10 @@ const CustomerLoginPage = ({ isAgent = false }) => {
     const email = form.emailOrPhone.trim();
 
     if (!email || !/\S+@\S+\.\S+/.test(email)) {
-      return setError("Enter your email address above, then click Forgot Password.");
+      return showError("Enter your email address above, then click Forgot Password.");
     }
 
     setResetLoading(true);
-    setError("");
 
     try {
       await sendPasswordResetEmail(CustomerAuth, email);
@@ -136,112 +139,100 @@ const CustomerLoginPage = ({ isAgent = false }) => {
   // ── Render ───────────────────────────────────────────────────
   return (
     <div className="cauth-page">
-      <AuthMarketingPanel isAgent={isAgent} />
+      <div className="cauth-shell">
+        <AuthMarketingPanel isAgent={isAgent} />
 
-      <main className="cauth-main">
-        <div className="cauth-card">
-          <h1 className="cauth-title">{isAgent ? "Agent Login" : "Customer Login"}</h1>
-          <p className="cauth-subtitle">
-            Access your account to continue. Owners and agents log in with the same account.
-          </p>
+        <main className="cauth-main">
+          <div className="cauth-card">
+            {/* No Owner/Agent toggle here: login is the same for both, the account decides. */}
+            <AuthTabs active="login" isAgent={isAgent} />
 
-          {/* Looks like tabs; each one just opens the matching existing page. No
-              Owner/Agent toggle here: login is the same for both, the account decides. */}
-          <nav className="cauth-tabs" aria-label="Account">
-            <button
-              type="button"
-              className="cauth-tab"
-              onClick={() => navigate(isAgent ? "/agent-signup" : "/customer-signup")}
-            >
-              Create account
-            </button>
-            <button type="button" className="cauth-tab is-active" aria-current="page">
-              Log in
-            </button>
-          </nav>
-
-          {finishSignup && (
-            <p className="cauth-hint" role="status">Log in to finish signing up.</p>
-          )}
-
-          <form onSubmit={handleSubmit} className="cauth-form" noValidate>
-
-            <div className="cauth-field">
-              <label htmlFor="emailOrPhone">Email Address</label>
-              <input
-                className="cauth-input"
-                name="emailOrPhone"
-                id="emailOrPhone"
-                type="email"
-                placeholder="Your email"
-                value={form.emailOrPhone}
-                onChange={handleChange}
-                autoComplete="email"
-                required
-              />
-            </div>
-
-            <div className="cauth-field">
-              <div className="cauth-label-row">
-                <label htmlFor="customerPassword">Password</label>
-                {resetSent ? (
-                  <span className="cauth-reset-sent" role="status">
-                    Reset email sent — check your inbox
-                  </span>
-                ) : (
-                  <button
-                    type="button"
-                    className="cauth-textlink"
-                    onClick={handleForgotPassword}
-                  >
-                    {resetLoading ? "Sending..." : "Forgot password?"}
-                  </button>
-                )}
-              </div>
-              <div className="cauth-password">
-                <input
-                  className="cauth-input"
-                  name="customerPassword"
-                  id="customerPassword"
-                  type={showPassword ? "text" : "password"}
-                  placeholder="Your password"
-                  value={form.customerPassword}
-                  onChange={handleChange}
-                  autoComplete="current-password"
-                  required
-                />
-                <button
-                  type="button"
-                  className="cauth-show"
-                  aria-label="Show password"
-                  aria-pressed={showPassword}
-                  onClick={() => setShowPassword(!showPassword)}
-                >
-                  {showPassword
-                    ? <EyeOff size={18} aria-hidden="true" />
-                    : <Eye size={18} aria-hidden="true" />}
-                </button>
-              </div>
-            </div>
-
-            {error && <p className="cauth-error cauth-error--global" role="alert">{error}</p>}
-
-            <button
-              type="submit"
-              className="cauth-submit"
-              disabled={loading}
-            >
-              {loading ? "Logging in..." : "Login"}
-            </button>
-
-            <p className="cauth-switch">
-              Don't have an account?{" "}
-              <button type="button" onClick={() => navigate(isAgent ? "/agent-signup" : "/customer-signup")}>Sign up</button>
+            <h1 className="cauth-title">{isAgent ? "Agent Login" : "Customer Login"}</h1>
+            <p className="cauth-subtitle">
+              Access your account to continue. Owners and agents log in with the same account.
             </p>
 
-          </form>
-        </div>
-      </main>
+            {finishSignup && (
+              <p className="cauth-hint" role="status">Log in to finish signing up.</p>
+            )}
+
+            <form onSubmit={handleSubmit} className="cauth-form" noValidate>
+
+              <div className="cauth-field">
+                <label htmlFor="emailOrPhone">Email Address</label>
+                <input
+                  className="cauth-input"
+                  name="emailOrPhone"
+                  id="emailOrPhone"
+                  type="email"
+                  placeholder="Your email"
+                  value={form.emailOrPhone}
+                  onChange={handleChange}
+                  autoComplete="email"
+                  required
+                />
+              </div>
+
+              <div className="cauth-field">
+                <div className="cauth-label-row">
+                  <label htmlFor="customerPassword">Password</label>
+                  {resetSent ? (
+                    <span className="cauth-reset-sent" role="status">
+                      Reset email sent — check your inbox
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      className="cauth-textlink"
+                      onClick={handleForgotPassword}
+                    >
+                      {resetLoading ? "Sending..." : "Forgot password?"}
+                    </button>
+                  )}
+                </div>
+                <div className="cauth-password">
+                  <input
+                    className="cauth-input"
+                    name="customerPassword"
+                    id="customerPassword"
+                    type={showPassword ? "text" : "password"}
+                    placeholder="Your password"
+                    value={form.customerPassword}
+                    onChange={handleChange}
+                    autoComplete="current-password"
+                    required
+                  />
+                  <button
+                    type="button"
+                    className="cauth-show"
+                    aria-label="Show password"
+                    aria-pressed={showPassword}
+                    onClick={() => setShowPassword(!showPassword)}
+                  >
+                    {showPassword
+                      ? <EyeOff size={18} aria-hidden="true" />
+                      : <Eye size={18} aria-hidden="true" />}
+                  </button>
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                className="cauth-submit"
+                disabled={loading}
+              >
+                {loading ? "Logging in..." : "Login"}
+              </button>
+
+              <p className="cauth-switch">
+                Don't have an account?{" "}
+                <button type="button" onClick={() => navigate(isAgent ? "/agent-signup" : "/customer-signup")}>Sign up</button>
+              </p>
+
+            </form>
+          </div>
+        </main>
+      </div>
     </div>
   );
 };

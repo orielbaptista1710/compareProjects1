@@ -68,15 +68,15 @@ const getAmenityCount = (property) => {
   ).size;
 };
 
-const getPossessionScore = (property) => {
-  if (
-    property.possessionStatus === "Ready to Move" ||
-    property.possessionStatus === "Immediate"
-  ) {
+export const getPossessionScore = (property) => {
+  // Stored both ways ("Ready To Move" on most listings), so ignore capitals
+  const status = property.possessionStatus?.toLowerCase();
+
+  if (status === "ready to move" || status === "immediate") {
     return 1;
   }
 
-  if (property.possessionStatus === "Under Construction") {
+  if (status === "under construction") {
     return 0.5;
   }
 
@@ -288,4 +288,13 @@ export const scoreProperties = (
         : {}),
     };
   });
+};
+
+// The highest-scoring property, or null when there is nothing to recommend.
+export const getBestPick = (properties) => {
+  const best = scoreProperties(properties).reduce(
+    (top, p) => (!top || p.comparisonScore > top.comparisonScore ? p : top),
+    null
+  );
+  return best?.comparisonScore > 0 ? best : null;
 };

@@ -1,29 +1,51 @@
-// ComparePanel 
-import React, { useMemo, useRef, useCallback } from "react";
-import { X, MapPin, Trash2 } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+// Quick preview of the selected properties, opened from CompareTray.
+import React, { useCallback, useMemo, useRef } from "react";
+import { ArrowRight, Check, Crown, X } from "lucide-react";
+import { Link } from "react-router-dom";
 
 import { useOutsideClick } from "../../../../hooks/useOutsideClick";
 import { useEscapeKey } from "../../../../hooks/useEscapeKey";
 import { formatCurrencyShort } from "../../../../utils/formatters";
-import { getPropertyImage, getPropertyLocation } from "../../../../utils/propertyHelpers";
+import { getOptimizedPropertyImage, getPropertyLocation } from "../../../../utils/propertyHelpers";
+import { buildQuickLook } from "../../../../features/customer-dashboard/CustomerProfileDashComponents/tabs/compareQuickLook";
 import "./ComparePanel.css";
+
+const bhkAndArea = (p) =>
+  [p.bhk && `${p.bhk} BHK`, p.area?.value && `${p.area.value} ${p.area.unit || "sq.ft"}`]
+    .filter(Boolean)
+    .join(" · ");
+
+// `best` names the buildQuickLook row that decides the green pill.
+const ROWS = [
+  { label: "Price", best: "price", className: "compare-preview-cell--price", render: (p) => formatCurrencyShort(p.price) },
+  { label: "Location", render: getPropertyLocation },
+  { label: "BHK / Area", best: "area", render: bhkAndArea },
+  { label: "Status", best: "possession", render: (p) => p.possessionStatus },
+  {
+    label: "RERA",
+    render: (p) =>
+      p.reraApproved ? (
+        <span className="compare-preview-approved"><Check size={14} strokeWidth={2.5} aria-hidden="true" /> Approved</span>
+      ) : (
+        <span className="compare-preview-muted">Not listed</span>
+      ),
+  },
+  { label: "Amenities", render: (p) => p.amenities?.slice(0, 3).join(", ") },
+];
 
 const ComparePanel = ({
   compareList = [],
   onClose = () => {},
   removeFromCompare = () => {},
 }) => {
-  const navigate = useNavigate();
-
   const panelRef = useRef(null);
   const columns = useMemo(() => compareList.filter(Boolean), [compareList]);
+  const quickLook = useMemo(
+    () => Object.fromEntries(buildQuickLook(columns).map((row) => [row.id, row.cells])),
+    [columns]
+  );
 
-
-  // Close on outside click
   useOutsideClick(true, [panelRef], onClose);
-
-  // Close on Escape key
   useEscapeKey(true, onClose);
 
   const handleRemove = useCallback(
@@ -37,169 +59,81 @@ const ComparePanel = ({
   if (!columns.length) return null;
 
   return (
-    <div
-      className="cp-backdrop"
-      role="dialog"
-      aria-modal="true"
-      aria-label="Compare properties"
-    >
-      <div className="cp-panel" ref={panelRef}>
-
-        {/* Header */}
-        <div className="cp-header">
-          <h2 className="cp-title">
-            Comparing <span>{columns.length}</span> Properties
+    <div className="compare-preview-backdrop" role="dialog" aria-modal="true" aria-label="Compare properties">
+      <div className="compare-preview-panel" ref={panelRef} style={{ "--compare-preview-cols": columns.length }}>
+        <div className="compare-preview-header">
+          <h2 className="compare-preview-title">
+            Comparing {columns.length} {columns.length === 1 ? "property" : "properties"}
           </h2>
-          <button
-            className="cp-close"
-            onClick={onClose}
-            aria-label="Close comparison panel"
-          >
-            <X size={18} strokeWidth={1.5} />
+          <button type="button" className="compare-preview-close" onClick={onClose} aria-label="Close comparison panel">
+            <X size={18} aria-hidden="true" />
           </button>
         </div>
 
-        {/* Scrollable body */}
-        <div className="cp-body">
-          <table className="cp-table" role="table">
+        <div className="compare-preview-body">
+          <table className="compare-preview-table">
             <thead>
               <tr>
-                <th className="cp-label-col" scope="col" />
-                {columns.map((p, i) => (
-                  <th key={p._id || i} className="cp-prop-col" scope="col">
-                    <div className="cp-prop-header">
-                      <img
-                        src={getPropertyImage(p)}
-                        alt={p.title || "Property"}
-                        className="cp-thumb"
-                        loading="lazy"
-                        onClick={() => navigate(`/property/${p._id}`)}
-                        aria-label={`View ${p.title || "property"}`}
-                        style={{ cursor: "pointer" }}
-                      />
-                      <button
-                        className="cp-remove"
-                        onClick={() => handleRemove(p._id)}
-                        aria-label={`Remove ${p.title || "property"}`}
-                      >
-                        <Trash2 size={13} strokeWidth={1.5} />
-                      </button>
-                    </div>
-                  </th>
-                ))}
+                <td className="compare-preview-label-col" />
+                {columns.map((p) => {
+                  const title = p.title || "Untitled";
+                  return (
+                    <th key={p._id} className="compare-preview-prop" scope="col">
+                      <div className="compare-preview-card">
+                        <Link to={`/property/${p._id}`} className="compare-preview-card-link" aria-label={`View ${title}`}>
+                          <img
+                            src={getOptimizedPropertyImage(p, { width: 480, height: 240 })}
+                            alt=""
+                            className="compare-preview-thumb"
+                          />
+                          <span className="compare-preview-prop-title">{title}</span>
+                          {p.propertyType && <span className="compare-preview-prop-type">{p.propertyType}</span>}
+                        </Link>
+                        <button
+                          type="button"
+                          className="compare-preview-remove"
+                          onClick={() => handleRemove(p._id)}
+                          aria-label={`Remove ${title}`}
+                        >
+                          <X size={14} aria-hidden="true" />
+                        </button>
+                      </div>
+                    </th>
+                  );
+                })}
               </tr>
             </thead>
-
             <tbody>
-
-              {/* Title */}
-              <Row label="Property">
-                {columns.map((p, i) => (
-                  <td key={p._id || i} className="cp-cell">
-                    <span className="cp-prop-title">{p.title || "—"}</span>
-                    <span className="cp-prop-type">{p.propertyType || ""}</span>
-                  </td>
-                ))}
-              </Row>
-
-              {/* Price */}
-              <Row label="Price">
-                {columns.map((p, i) => (
-                  <td key={p._id || i} className="cp-cell cp-cell--price">
-                    {formatCurrencyShort(p.price)}
-                  </td>
-                ))}
-              </Row>
-
-              {/* Location */}
-              <Row label="Location">
-                {columns.map((p, i) => (
-                  <td key={p._id || i} className="cp-cell">
-                    <span className="cp-location">
-                      <MapPin size={11} strokeWidth={1.5} />
-                      {getPropertyLocation(p) || "—"}
-                    </span>
-                  </td>
-                ))}
-              </Row>
-
-              {/* BHK + Area */}
-              <Row label="BHK / Area">
-                {columns.map((p, i) => (
-                  <td key={p._id || i} className="cp-cell">
-                    {p.bhk ? `${p.bhk} BHK` : "—"}
-                    {p.area?.value
-                      ? ` · ${p.area.value} ${p.area.unit || "sq.ft"}`
-                      : ""}
-                  </td>
-                ))}
-              </Row>
-
-              {/* Status */}
-              <Row label="Status">
-                {columns.map((p, i) => (
-                  <td key={p._id || i} className="cp-cell">
-                    <StatusBadge value={p.possessionStatus} />
-                  </td>
-                ))}
-              </Row>
-
-              {/* RERA */}
-              <Row label="RERA">
-                {columns.map((p, i) => (
-                  <td key={p._id || i} className="cp-cell">
-                    {p.reraApproved
-                      ? <span className="cp-badge cp-badge--yes">Approved</span>
-                      : <span className="cp-badge cp-badge--no">Not listed</span>}
-                  </td>
-                ))}
-              </Row>
-
-              {/* Amenities */}
-              <Row label="Amenities">
-                {columns.map((p, i) => (
-                  <td key={p._id || i} className="cp-cell">
-                    {p.amenities?.length
-                      ? p.amenities.slice(0, 3).join(", ")
-                      : "—"}
-                  </td>
-                ))}
-              </Row>
-
+              {ROWS.map(({ label, best, className = "", render }) => (
+                <tr key={label}>
+                  <th className="compare-preview-row-label" scope="row">{label}</th>
+                  {columns.map((p, i) => {
+                    const value = render(p) || "—";
+                    return (
+                      <td key={p._id} className={`compare-preview-cell ${className}`}>
+                        {quickLook[best]?.[i].best ? (
+                          <span className="compare-preview-best">
+                            {value} <Crown size={14} role="img" aria-label="Best" />
+                          </span>
+                        ) : (
+                          value
+                        )}
+                      </td>
+                    );
+                  })}
+                </tr>
+              ))}
             </tbody>
           </table>
         </div>
 
-        {/* Footer */}
-        <div className="cp-footer">
-          {/* <button className="cp-btn cp-btn--ghost" onClick={onClose}>
-            Close
-          </button> */}
-          <a href="/compare" className="cp-btn cp-btn--primary">
-            Full Comparison →
-          </a>
+        <div className="compare-preview-footer">
+          <Link to="/compare" className="compare-preview-cta">
+            Full comparison <ArrowRight size={16} aria-hidden="true" />
+          </Link>
         </div>
-
       </div>
     </div>
-  );
-};
-
-/* ── helpers ── */
-const Row = ({ label, children }) => (
-  <tr className="cp-row">
-    <th className="cp-row-label" scope="row">{label}</th>
-    {children}
-  </tr>
-);
-
-const StatusBadge = ({ value }) => {
-  if (!value) return <span>—</span>;
-  const ready = /ready|immediate/i.test(value);
-  return (
-    <span className={`cp-badge ${ready ? "cp-badge--yes" : "cp-badge--pending"}`}>
-      {value}
-    </span>
   );
 };
 

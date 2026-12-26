@@ -1,348 +1,302 @@
+/* Floating navy glass pill, the bottom twin of the navbar (Header.css). */
+
 /* While the bar is showing, leave room for it under the page content. */
 body {
   padding-bottom: var(--compare-bar-height, 0px);
 }
 
-/* Compare Bar Wrapper */
-.compare-bar-wrapper {
+/* The wrapper's padding is the gap around the pill; the page stays clickable there. */
+.cbar-wrapper {
   position: fixed;
   bottom: 0;
   left: 0;
   right: 0;
   z-index: 1000;
-  background: white;
-  border-top: 1px solid var(--color-border);
-  box-shadow: var(--shadow-md);
-  animation: slideUp var(--dur-medium) ease;
+  padding: 0 var(--page-gutter) var(--space-3);
+  font-family: var(--font-body);
+  pointer-events: none;
+  animation: cbar-in var(--dur-medium) var(--ease-out);
 }
 
-@keyframes slideUp {
-  from {
-    transform: translateY(100%);
-  }
-  to {
-    transform: translateY(0);
-  }
+@keyframes cbar-in {
+  from { opacity: 0; transform: translateY(100%); }
 }
 
-/* Main Bar Container */
-.compare-bar {
-  max-width: 1400px;
-  margin: 0 auto;
-  padding: var(--space-4) var(--space-5);
+.cbar {
   display: flex;
   align-items: center;
   gap: var(--space-5);
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: var(--space-2) var(--space-4) var(--space-2) var(--space-2);
+  box-sizing: border-box;
+  background: color-mix(in srgb, var(--color-primary-deep) 94%, transparent);
+  border: 1px solid var(--color-on-dark-line);
+  border-radius: var(--radius-full);
+  box-shadow: var(--shadow-pop);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  color: var(--color-on-dark);
+  pointer-events: auto;
 }
 
-/* Scrollable Items Section */
-.compare-scroll {
+/* ── Slots: one per property that can be compared ── */
+.cbar-slots {
   flex: 1;
-  display: flex;
-  gap: var(--space-3);
-  overflow-x: auto;
-  scroll-behavior: smooth;
-  padding: var(--space-1) 0;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr)); /* MAX_COMPARE */
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.compare-scroll::-webkit-scrollbar {
-  height: 6px;
-}
-
-.compare-scroll::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.compare-scroll::-webkit-scrollbar-thumb {
-  background: var(--color-line-strong);
-  border-radius: 3px;
-}
-
-.compare-scroll::-webkit-scrollbar-thumb:hover {
-  background: var(--color-placeholder);
-}
-
-/* Individual Compare Item */
-.compare-item {
-  flex: 0 0 auto;
+.cbar-slot {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: var(--space-3);
-  background: var(--color-surface-muted);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  padding: var(--space-2) var(--space-3);
-  position: relative;
-  transition: all 0.2s ease;
+  gap: var(--space-2);
+  height: 52px;
+  padding: var(--space-1);
+  box-sizing: border-box;
+  background: var(--color-on-dark-fill);
+  border: 1px solid transparent;
+  border-radius: var(--radius-full);
 }
 
-.compare-item:hover {
-  background: var(--color-surface-active);
-  border-color: var(--color-text-disabled);
+.cbar-slot--empty {
+  justify-content: center;
+  background: none;
+  border: 1px dashed var(--color-on-dark-line);
+  color: var(--color-on-dark-line);
 }
 
-.compare-item-image {
-  width: 70px;
-  height: 50px;
+.cbar-image {
+  flex: none;
+  width: 42px;
+  height: 42px;
   object-fit: cover;
-  border-radius: var(--radius-sm);
-  background: var(--color-border);
+  border-radius: var(--radius-full);
 }
 
-.compare-item-info {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
+.cbar-info {
+  flex: 1;
   min-width: 0;
-  max-width: 180px;
 }
 
-.compare-item-title {
-  font-size: var(--text-sm);
-  font-weight: var(--weight-semibold);
-  color: var(--color-text-primary);
+.cbar-title,
+.cbar-price {
   margin: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  line-height: 1.25;
 }
 
-.compare-item-price {
+.cbar-title {
   font-size: var(--text-help);
-  font-weight: var(--weight-bold);
-  color: var(--color-primary);
-  margin: 0;
+  font-weight: var(--weight-medium);
+  color: var(--color-on-dark-muted);
 }
 
-/* Remove Button */
-.compare-remove-btn {
-  position: absolute;
-  top: 4px;
-  right: 4px;
-  width: 20px;
-  height: 20px;
-  border: none;
-  background: color-mix(in srgb, var(--color-error-text) 10%, transparent);
-  color: var(--color-error-text);
-  border-radius: 50%;
+.cbar-price {
+  font-family: var(--font-heading);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}
+
+/* ── Buttons ── */
+.cbar-icon-btn {
+  flex: none;
   display: flex;
   align-items: center;
   justify-content: center;
-  cursor: pointer;
-  transition: all 0.2s ease;
+  width: 36px;
+  height: 36px;
   padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-full);
+  color: var(--color-on-dark-muted);
+  cursor: pointer;
+  transition: background var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
 }
 
-.compare-remove-btn:hover {
-  background: var(--color-error-text);
-  color: white;
-  transform: scale(1.1);
+.cbar-icon-btn:hover {
+  background: var(--color-on-dark-line);
+  color: var(--color-on-dark);
 }
 
-/* Actions Section */
-.comparebar-actions {
+.cbar-slot .cbar-icon-btn {
+  width: 24px;
+  height: 24px;
+  margin-right: var(--space-1);
+}
+
+.cbar-status {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
-}
-
-.compare-count {
-  font-size: var(--text-sm);
-  font-weight: var(--weight-semibold);
-  color: var(--color-text-muted);
+  gap: var(--space-4);
   white-space: nowrap;
 }
 
-.compare-clear-btn {
-  display: flex;
+.cbar-count {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}
+
+.cbar-clear {
+  display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  background: transparent;
-  border: 1px solid var(--color-border);
-  color: var(--color-text-muted);
-  padding: var(--space-2) var(--space-4);
-  border-radius: var(--radius-sm);
+  height: 40px;
+  padding: 0 var(--space-4);
+  background: var(--color-on-dark-fill);
+  border: 1px solid var(--color-on-dark-muted);
+  border-radius: var(--radius-full);
+  color: var(--color-on-dark);
+  font-family: var(--font-heading);
   font-size: var(--text-sm);
   font-weight: var(--weight-semibold);
   cursor: pointer;
-  transition: all 0.2s ease;
-  white-space: nowrap;
+  transition: background var(--dur-fast) var(--ease-out);
 }
 
-.compare-clear-btn:hover {
-  background: var(--color-surface-muted);
-  border-color: var(--color-text-disabled);
-  color: var(--color-text-secondary);
+.cbar-clear:hover {
+  background: var(--color-on-dark-line);
 }
 
-.compare-now-btn {
-  background: var(--color-primary);
-  color: white;
-  border: none;
-  padding: var(--space-3) var(--space-5);
-  border-radius: var(--radius-sm);
-  font-size: var(--text-body);
-  font-weight: var(--weight-semibold);
-  cursor: pointer;
-  transition: all 0.2s ease;
-  white-space: nowrap;
-}
-
-.compare-now-btn:hover {
-  background: var(--color-primary-dark);
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px color-mix(in srgb, var(--color-primary) 25%, transparent);
-}
-
-.compare-now-btn:active {
-  transform: translateY(0);
-}
-
-/* Close Bar Button */
-.compare-close-btn {
-  display: flex;
+.cbar-compare {
+  flex: none;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
-  border: 1px solid var(--color-border);
-  background: transparent;
-  color: var(--color-text-muted);
-  border-radius: var(--radius-sm);
+  gap: var(--space-2);
+  height: var(--control-height);
+  padding: 0 var(--space-5);
+  background: var(--color-surface);
+  border: none;
+  border-radius: var(--radius-full);
+  color: var(--color-primary-deep);
+  font-family: var(--font-heading);
+  font-size: var(--text-body);
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
   cursor: pointer;
-  transition: all 0.2s ease;
-  flex-shrink: 0;
+  transition: background var(--dur-fast) var(--ease-out);
 }
 
-.compare-close-btn:hover {
-  background: var(--color-surface-active);
-  border-color: var(--color-text-disabled);
-  color: var(--color-text-secondary);
+.cbar-compare:hover {
+  background: var(--color-surface-tint-strong);
 }
 
-.compare-close-btn:focus-visible {
-  outline: 2px solid var(--color-primary);
+.cbar-close {
+  margin-left: calc(-1 * var(--space-3));
+}
+
+.cbar button:focus-visible {
+  outline: 2px solid var(--color-on-dark);
   outline-offset: 2px;
 }
 
-
-
-/* Responsive Design */
-@media (max-width: 1024px) {
-  .compare-bar {
-    padding: var(--space-4) var(--space-5);
+/* Smaller screens: round photos only, and the pill hugs its content */
+@media (max-width: 1279px) {
+  .cbar {
+    width: fit-content;
+    max-width: 100%;
     gap: var(--space-4);
   }
 
-  .compare-item-info {
-    max-width: 150px;
+  .cbar-slots {
+    flex: 0 1 auto;
+    grid-template-columns: repeat(4, minmax(0, 52px)); /* MAX_COMPARE */
+    gap: var(--space-3);
   }
 
-  .comparebar-actions {
-    gap: var(--space-3);
+  .cbar-slot {
+    height: auto;
+    aspect-ratio: 1;
+    padding: 0;
+    border: none;
+  }
+
+  .cbar-slot--empty {
+    border: 1px dashed var(--color-on-dark-line);
+  }
+
+  .cbar-image {
+    width: 100%;
+    height: 100%;
+  }
+
+  .cbar-info {
+    display: none;
+  }
+
+  /* Remove sits on the photo's corner */
+  .cbar-slot .cbar-icon-btn {
+    position: absolute;
+    top: -4px;
+    right: -10px;
+    margin: 0;
+    background: var(--color-surface);
+    color: var(--color-primary-deep);
+  }
+
+  .cbar-slot .cbar-icon-btn:hover {
+    background: var(--color-surface-tint-strong);
   }
 }
 
-@media (max-width: 768px) {
-  .compare-bar {
-    flex-direction: column;
-    padding: var(--space-3) var(--space-4);
+/* Phone: no room for the count and Clear all; the slots show the count */
+@media (max-width: 767px) {
+  .cbar-wrapper {
+    padding-inline: var(--space-3);
+  }
+
+  .cbar {
     gap: var(--space-3);
+    padding-right: var(--space-2);
   }
 
-  .compare-scroll {
-    width: 100%;
+  .cbar-status,
+  .cbar-compare svg {
+    display: none;
   }
 
-  .compare-item {
-    flex: 0 0 auto;
-    min-width: 200px;
+  .cbar-compare {
+    padding: 0 var(--space-3);
+    font-size: var(--text-sm);
   }
 
-  .comparebar-actions {
-    width: 100%;
+  .cbar-close {
+    width: 28px;
+    height: 28px;
+    margin-left: calc(-1 * var(--space-2));
+  }
+}
+
+/* Very narrow phones: photos on their own row so they stay tappable */
+@media (max-width: 359px) {
+  .cbar {
+    flex-wrap: wrap;
+    padding: var(--space-3);
+    border-radius: var(--radius-lg);
+  }
+
+  .cbar-slots {
+    flex-basis: 100%;
     justify-content: space-between;
   }
 
-  .compare-count {
-    font-size: var(--text-help);
-  }
-
-  .compare-clear-btn {
-    padding: var(--space-2) var(--space-3);
-    font-size: var(--text-help);
-  }
-
-  .compare-now-btn {
+  .cbar-compare {
     flex: 1;
-    padding: var(--space-3) var(--space-5);
-  }
-  .compare-close-btn {
-    width: 30px;
-    height: 30px;
   }
 }
 
-@media (max-width: 480px) {
-  .compare-bar {
-    padding: var(--space-3) var(--space-3);
-  }
-
-  .compare-item {
-    min-width: 180px;
-    padding: var(--space-2) var(--space-3);
-    gap: var(--space-3);
-  }
-
-  .compare-item-image {
-    width: 60px;
-    height: 45px;
-  }
-
-  .compare-item-info {
-    max-width: 120px;
-  }
-
-  .compare-item-title {
-    font-size: var(--text-help);
-  }
-
-  .compare-item-price {
-    font-size: var(--text-xs);
-  }
-
-  .compare-remove-btn {
-    width: 18px;
-    height: 18px;
-  }
-
-  .compare-count {
-    font-size: var(--text-xs);
-  }
-
-  .compare-clear-btn {
-    padding: var(--space-2) var(--space-3);
-    font-size: var(--text-xs);
-    gap: var(--space-1);
-  }
-
-  .compare-now-btn {
-    padding: var(--space-2) var(--space-4);
-    font-size: var(--text-sm);
-  }
-}
-
-/* Focus States for Accessibility */
-.compare-remove-btn:focus-visible,
-.compare-clear-btn:focus-visible,
-.compare-now-btn:focus-visible {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 2px;
-}
-
-/* Print Styles */
 @media print {
-  .compare-bar-wrapper {
+  .cbar-wrapper {
     display: none;
   }
 }

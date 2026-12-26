@@ -1,15 +1,15 @@
-/* // HomeHero.css  */
+/* HomeHero.css
+   White hero with soft blue light and an inline SVG skyline (HeroSkyline.jsx)
+   along the bottom, so the blue glass header stands out on top. Tokens only. */
 .home-hero {
   position: relative;
+  isolation: isolate; /* glow and skyline sit behind the content */
+  z-index: 1; /* open search dropdowns stay above the next section */
+  /* No overflow:hidden: it clipped the search dropdowns. Glow and skyline stay inside on their own. */
   width: 100%;
   min-height: 100vh;
   min-height: 100svh; /* excludes a phone's collapsing address bar; vh is the fallback */
-  background: 
-    /* linear-gradient(to bottom,
-      color-mix(in srgb, var(--color-ink) 30%, transparent) 0%,
-      color-mix(in srgb, var(--color-ink) 50%, transparent) 50%,
-      color-mix(in srgb, var(--color-ink) 70%, transparent) 100%), */
-    url("../../../assests/images/bg_image.webp") no-repeat center center / cover;
+  background: var(--color-surface);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -18,11 +18,23 @@
   padding: calc(var(--site-header-height) + var(--space-6)) var(--page-gutter) var(--space-7);
 }
 
-/* From 1200px the NavigationBar is also fixed, under the header. */
+/* From 1200px the NavigationBar also sits under the header. */
 @media (min-width: 1200px) {
   .home-hero {
     padding-top: calc(var(--site-header-height) + var(--site-navbar-height) + var(--space-6));
   }
+}
+
+/* Soft brand-blue light pools behind the headline and search card */
+.hero-glow {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 60% 45% at 50% 40%, color-mix(in srgb, var(--color-primary) 10%, transparent), transparent 70%),
+    radial-gradient(ellipse 35% 30% at 12% 15%, color-mix(in srgb, var(--color-primary-light) 12%, transparent), transparent 70%),
+    radial-gradient(ellipse 35% 30% at 88% 20%, color-mix(in srgb, var(--color-primary-light) 10%, transparent), transparent 70%);
 }
 
 .hero-content {
@@ -30,77 +42,71 @@
   width: 100%;
   text-align: center;
   max-width: 1360px;
-  color: var(--color-ink); /* the hero image is light, so text is dark */
+  color: var(--color-ink);
 }
 
-/* Headline: brand navy into brand blue. */
+/* Headline: two lines, navy then brand blue */
 .hero-content .h1-hero-content {
   font-size: var(--text-display);
   font-weight: var(--weight-bold);
-  line-height: 1.15;
+  line-height: 1.1;
+  letter-spacing: var(--tracking-display);
   margin-bottom: var(--space-3);
-
   color: var(--color-primary-deep);
 }
 
-/* The gradient is on this span only. If it sat on the h1 it would also paint
-   through the rotating words stacked inside it. */
-.hero-content .hero-title-rest {
-  color: var(--color-primary); /* fallback if background-clip isn't supported */
-  background: linear-gradient(90deg, var(--color-primary-deep) 0%, var(--color-primary) 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+.hero-line {
+  display: block;
+}
+
+.hero-line--accent {
+  color: var(--color-primary);
+}
+
+/* Rotating phrase: all phrases stacked in one grid cell (sized to the
+   longest). The active one sits in place; the previous one slides up and
+   out; the rest wait below, invisible, ready to slide up in. */
+.hero-rotator {
+  display: grid;
+  overflow: hidden;
+  padding-bottom: 0.1em; /* room for descenders under the clip */
+}
+
+.hero-phrase {
+  grid-area: 1 / 1;
+  opacity: 0;
+  transform: translateY(0.7em);
+  transition:
+    opacity var(--dur-slow) var(--ease-out),
+    transform var(--dur-slow) var(--ease-out);
+}
+
+.hero-phrase.is-active {
+  opacity: 1;
+  transform: none;
+}
+
+.hero-phrase.is-previous {
+  opacity: 0;
+  transform: translateY(-0.7em);
 }
 
 .hero-content .p-hero-content {
   font-size: var(--text-xl);
   font-weight: var(--weight-medium);
   margin-bottom: var(--space-6);
-  color: var(--color-ink);
+  color: var(--color-ink-muted);
 }
 
-/* The selected city sits on a yellow highlight, like a marker pen: amber text
-   would be unreadable on this light image, dark text on amber is not. */
+/* The selected city: plain bold brand blue */
 .hero-content .p-hero-content strong {
-  padding: 0 var(--space-2);
-  border-radius: var(--radius-sm);
-  background: var(--color-highlight);
-  color: var(--color-ink);
+  color: var(--color-primary);
   font-weight: var(--weight-semibold);
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
-}
-
-/* ---------- Rotating first word ----------
-   The words share one grid cell (so the line never changes width) and take
-   turns sliding up into view. Without motion only the first word shows. */
-.hero-rotator {
-  display: inline-grid;
-  justify-items: end; /* short words sit against "to", not floating before it */
-  overflow: hidden;
-  vertical-align: top;
-  /* room for descenders, which overflow:hidden would otherwise clip */
-  padding-bottom: 0.12em;
-  margin-bottom: -0.12em;
-}
-
-.hero-rotator-word {
-  grid-area: 1 / 1;
-  background: linear-gradient(90deg, var(--color-primary) 0%, var(--color-primary-light) 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-.hero-rotator-word:not(:first-child) {
-  visibility: hidden; /* shown by the animation, only when motion is allowed */
 }
 
 /* ---------- Motion ----------
-   The subtitle rises in once on load. Where the browser supports scroll-driven
-   animation it also fades and drifts up as the page scrolls away from the hero.
-   Both are skipped for people who ask for reduced motion. */
+   The subtitle rises in once on load (skipped for reduced motion). It no longer
+   fades out on scroll. */
 @keyframes hero-rise {
   from {
     opacity: 0;
@@ -112,65 +118,15 @@
   }
 }
 
-@keyframes hero-scroll-away {
-  to {
-    opacity: 0;
-    transform: translateY(calc(-1 * var(--space-5)));
-  }
-}
-
 @media (prefers-reduced-motion: no-preference) {
   .hero-content .p-hero-content {
-    animation: hero-rise var(--dur-medium) var(--ease-out) 150ms both;
-  }
-
-  @supports (animation-timeline: scroll()) {
-    .hero-content .p-hero-content {
-      animation:
-        hero-rise var(--dur-medium) var(--ease-out) 150ms both,
-        hero-scroll-away linear both;
-      animation-timeline: auto, scroll(root block);
-      animation-range: normal, 0 50vh;
-    }
+    animation: hero-rise var(--dur-medium) var(--ease-out) var(--dur-slow) both;
   }
 }
 
-/* Four words, 2.8s each. A word slides up in (0.5s), holds, then slides up out
-   and is completely gone (by 24%) before the next one starts (at 25%), so two
-   words are never on screen together. Enter eases out, exit eases in. */
-@keyframes hero-word-cycle {
-  0% {
-    opacity: 0;
-    transform: translateY(100%);
-    visibility: visible;
-    animation-timing-function: var(--ease-out);
-  }
-  4.5% {
-    opacity: 1;
-    transform: none;
-  }
-  20% {
-    opacity: 1;
-    transform: none;
-    animation-timing-function: ease-in;
-  }
-  23% {
-    opacity: 0;
-    transform: translateY(-100%);
-  }
-  100% {
-    opacity: 0;
-    transform: translateY(-100%);
-    visibility: visible;
+@media (prefers-reduced-motion: reduce) {
+  .hero-phrase {
+    transition: none;
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .hero-rotator-word {
-    animation: hero-word-cycle 11.2s linear infinite both;
-  }
-
-  .hero-rotator-word:nth-child(2) { animation-delay: 2.8s; }
-  .hero-rotator-word:nth-child(3) { animation-delay: 5.6s; }
-  .hero-rotator-word:nth-child(4) { animation-delay: 8.4s; }
-}

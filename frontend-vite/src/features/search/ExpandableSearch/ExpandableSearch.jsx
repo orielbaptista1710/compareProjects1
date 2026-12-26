@@ -4,8 +4,9 @@ import React, { useState,
   useEffect, useCallback } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, Home, Sparkles } from "lucide-react";
+import { ArrowRight, Home, MessageSquareText } from "lucide-react";
 import PropertyCardSmall from "../Propertycardsmall/PropertyCardSmall";
+import PopularSearchChips from "../../../shared/PopularSearches/PopularSearchChips";
 import { useOutsideClick } from "../../../hooks/useOutsideClick";
 import { useEscapeKey } from "../../../hooks/useEscapeKey";
 import { useDebounce } from "../../../hooks/useDebounceHook";
@@ -200,6 +201,9 @@ const ExpandableSearch = ({ scopeParams = NO_SCOPE }) => {
   // Gate visibility off the raw query length too, so clearing the input
   // hides the dropdown immediately instead of waiting for the debounce.
   const shouldShowDropdown = isOpen && trimmedRawQuery.length >= 2;
+  // Focused but (nearly) empty: show popular searches instead of results.
+  const showPopular = isOpen && trimmedRawQuery.length < 2;
+  const anyPanelOpen = shouldShowDropdown || showPopular;
 
   // Closing only hides the dropdown — the typed text stays, so a stray tap
   // (or the start of a scroll on mobile) doesn't wipe what the user wrote.
@@ -208,8 +212,8 @@ const ExpandableSearch = ({ scopeParams = NO_SCOPE }) => {
     setHighlightIndex(-1);
   }, []);
 
-  useOutsideClick(shouldShowDropdown, outsideClickRefs, closeDropdown);
-  useEscapeKey(shouldShowDropdown, closeDropdown);
+  useOutsideClick(anyPanelOpen, outsideClickRefs, closeDropdown);
+  useEscapeKey(anyPanelOpen, closeDropdown);
 
   // Keep the keyboard-highlighted result visible in a scrolling dropdown.
   useEffect(() => {
@@ -259,12 +263,36 @@ const ExpandableSearch = ({ scopeParams = NO_SCOPE }) => {
   const showResults = shouldShowDropdown && !isBusy && !error;
   const hasItems = showResults && items.length > 0;
 
+  // The hero puts this box near the bottom of the screen, so the dropdown can
+  // open below the fold. Scroll just enough to show it, but never so far that
+  // the input slides under the fixed site header.
+  const dropdownRef = useRef(null);
+  useEffect(() => {
+    if (!anyPanelOpen) return undefined;
+    const frame = requestAnimationFrame(() => {
+      const panel = dropdownRef.current;
+      const wrapper = wrapperRef.current;
+      if (!panel || !wrapper) return;
+      const overflow = panel.getBoundingClientRect().bottom - window.innerHeight + 16;
+      if (overflow <= 0) return;
+      const header = parseFloat(
+        getComputedStyle(document.documentElement).getPropertyValue("--site-header-height")
+      ) || 70;
+      const room = wrapper.getBoundingClientRect().top - header - 16;
+      const by = Math.min(overflow, Math.max(room, 0));
+      if (by <= 0) return;
+      const smooth = !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+      window.scrollBy({ top: by, behavior: smooth ? "smooth" : "auto" });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [anyPanelOpen, hasItems, items.length]);
+
   return (
     <div className="search-wrapper" ref={wrapperRef}>
       <div className="ai-search-container">
         <form className="ai-search-form" onSubmit={handleSubmit} role="search">
           <div className="ai-input-wrapper">
-            <Sparkles size={18} className="ai-search-icon" aria-hidden="true" />
+            <MessageSquareText size={18} className="ai-search-icon" aria-hidden="true" />
             <input
               id="property-search-input"
               value={query}
@@ -298,8 +326,14 @@ const ExpandableSearch = ({ scopeParams = NO_SCOPE }) => {
         </form>
       </div>
 
+      {showPopular && (
+        <div className="search-results-dropdown search-results-dropdown--popular" ref={dropdownRef}>
+          <PopularSearchChips />
+        </div>
+      )}
+
       {shouldShowDropdown && (
-        <div className="search-results-dropdown">
+        <div className="search-results-dropdown" ref={dropdownRef}>
           {isBusy && (
             <div className="search-loading" role="status" aria-live="polite">
               <span className="loading-spinner" aria-hidden="true" />

@@ -1,587 +1,554 @@
-/* ================================================
-   DISCOVER FEATURED PROJECTS — Production Grade
-   Aesthetic: Luxury Real Estate / Editorial Dark
-   Fonts from styles/tokens.css: --font-heading (headings, buttons)
-   + --font-body (text)
-================================================ */
+/* Home "Featured projects". Prefix: dfp- (CSS is global). Tokens only.
+   Light section: header (title, subtext, "Explore all" pill) over a
+   one-row carousel (3 in view on desktop) of full-photo cards with white text on the photo. Hover / focus slides a white details sheet up.
+   Width and side padding are matched by .home-bbt (Browse by type). */
 
-/* ── CSS Custom Properties ── */
 .dfp-section {
-  --dfp-dark:       var(--color-showcase-bg);
-  --dfp-panel:      var(--color-showcase-panel);
-  --dfp-border:     color-mix(in srgb, var(--color-on-dark) 7%, transparent);
-  --dfp-gold:       var(--color-showcase-gold);
-  --dfp-gold-light: var(--color-showcase-gold-light);
-  --dfp-text:       var(--color-showcase-text);
-  --dfp-muted:      color-mix(in srgb, var(--color-showcase-text) 55%, transparent);
-  --dfp-glass-bg:   var(--color-showcase-glass);
-  --dfp-radius:     18px;
-  --dfp-transition: 0.42s cubic-bezier(0.4, 0, 0.2, 1);
-
-  /* Layout */
-  display: grid;
-  grid-template-columns: 0.48fr 2fr;
-  gap: 28px;
-  padding: 64px 64px;
-  max-width: 1500px;
   margin: 0 auto;
+  padding: var(--space-6) var(--space-4);
   font-family: var(--font-body);
+  color: var(--color-ink);
 }
 
-/* ════════════════════════════
-   INFO PANEL
-════════════════════════════ */
-.dfp-info {
-  background: var(--dfp-dark);
-  border-radius: var(--dfp-radius);
-  border: 1px solid var(--dfp-border);
-  overflow: hidden;
-  position: relative;
-  /* Subtle decorative corner accent */
-}
+/* ---------- Header ---------- */
 
-.dfp-info::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 3px;
-  background: linear-gradient(90deg, var(--dfp-gold) 0%, transparent 100%);
-}
-
-.dfp-info::after {
-  content: '';
-  position: absolute;
-  bottom: -80px;
-  right: -80px;
-  width: 220px;
-  height: 220px;
-  background: radial-gradient(circle, color-mix(in srgb, var(--dfp-gold) 7%, transparent) 0%, transparent 70%);
-  pointer-events: none;
-}
-
-.dfp-info-inner {
-  padding: 36px 32px 40px;
+.dfp-header {
   display: flex;
-  flex-direction: column;
-  height: 100%;
-  min-height: 360px;
-  position: relative;
-  z-index: 1;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-4);
+  margin-bottom: var(--space-5);
 }
 
-/* Eyebrow */
-.dfp-eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 24px;
-  color: var(--dfp-gold);
-  font-size: var(--text-xs);
-  font-weight: 500;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-}
-
-.dfp-eyebrow-line {
-  display: block;
-  width: 28px;
-  height: 1px;
-  background: var(--dfp-gold);
-  opacity: 0.8;
-}
-
-/* Heading */
 .dfp-heading {
-  font-family: var(--font-heading);
-  font-size: clamp(1.625rem, 2vw, 2.375rem);
-  font-weight: 600;
-  line-height: 1.18;
-  color: var(--dfp-text);
-  letter-spacing: -0.01em;
-  margin: 0 0 20px;
-}
-
-.dfp-heading em {
-  font-style: italic;
-  color: var(--dfp-gold-light);
-}
-
-/* Sub-text */
-.dfp-subtext {
-  font-size: var(--text-sm);
-  line-height: 1.7;
-  color: var(--dfp-muted);
-  margin: 0 0 32px;
-  font-weight: 300;
-  flex-grow: 1;
-}
-
-/* Stats row */
-.dfp-stats {
-  display: flex;
-  align-items: center;
-  gap: 0;
-  margin-bottom: 36px;
-  padding: 20px 0;
-  border-top: 1px solid var(--dfp-border);
-  border-bottom: 1px solid var(--dfp-border);
-}
-
-.dfp-stat {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  flex: 1;
-  text-align: center;
-}
-
-.dfp-stat-num {
+  margin: 0;
   font-family: var(--font-heading);
   font-size: var(--text-xl);
-  font-weight: var(--weight-semibold);
-  color: var(--dfp-gold-light);
-  line-height: 1;
-  letter-spacing: -0.01em;
+  font-weight: var(--weight-bold);
+  line-height: 1.25;
+  color: var(--color-ink);
 }
 
-.dfp-stat-label {
-  font-size: var(--text-xs);
-  color: var(--dfp-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  font-weight: 400;
+.dfp-heading-city {
+  color: var(--color-primary);
 }
 
-.dfp-stat-divider {
-  width: 1px;
-  height: 32px;
-  background: var(--dfp-border);
-  flex-shrink: 0;
+.dfp-subtext {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-sm);
+  color: var(--color-ink-muted);
 }
 
-/* CTA Button */
+.dfp-controls,
+.dfp-arrows {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.dfp-arrow {
+  display: grid;
+  place-items: center;
+  width: var(--control-height);
+  height: var(--control-height);
+  padding: 0;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  cursor: pointer;
+  transition: background var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+}
+
+.dfp-arrow:hover {
+  background: var(--color-primary);
+  color: var(--color-on-dark);
+}
+
 .dfp-cta {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  background: transparent;
-  color: var(--dfp-text);
-  border: 1px solid color-mix(in srgb, var(--dfp-gold) 45%, transparent);
-  padding: 13px 22px;
-  border-radius: 8px;
+  gap: var(--space-2);
+  height: 44px;
+  padding: 0 var(--space-5);
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-full);
+  background: var(--color-primary);
+  color: var(--color-surface);
   font-family: var(--font-heading);
-  font-size: var(--text-help);
-  font-weight: 500;
-  letter-spacing: 0.02em;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
   cursor: pointer;
-  transition: background var(--dfp-transition),
-              border-color var(--dfp-transition),
-              color var(--dfp-transition),
-              transform 0.2s ease;
-  align-self: flex-start;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
 }
 
+.dfp-cta svg {
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+/* Filled blue by default; outline style on hover (owner's choice) */
 .dfp-cta:hover {
-  background: var(--dfp-gold);
-  border-color: var(--dfp-gold);
-  color: var(--dfp-dark);
-  transform: translateY(-2px);
+  background: var(--color-surface);
+  color: var(--color-primary);
 }
 
-.dfp-cta:active {
-  transform: translateY(0);
+.dfp-cta:hover svg {
+  transform: translateX(3px);
 }
 
-.dfp-cta:focus-visible {
-  outline: 2px solid var(--dfp-gold);
-  outline-offset: 3px;
-}
+/* ---------- Card row ---------- */
 
-/* ════════════════════════════
-   CARDS GRID
-════════════════════════════ */
+/* Three equal cards in view; the rest scroll sideways. The block padding (taken
+   back by the margin) leaves room for the card shadow, which scrolling clips. */
 .dfp-cards {
   display: grid;
-  grid-template-columns: 1.15fr 1fr;
-  gap: 20px;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - 2 * var(--space-4)) / 3);
+  grid-template-rows: 240px;
+  gap: var(--space-4);
+  margin-block: calc(-1 * var(--space-2)) calc(-1 * var(--space-5));
+  padding-block: var(--space-2) var(--space-5);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
 }
 
-/* ── Single Card ── */
+.dfp-cards::-webkit-scrollbar {
+  display: none;
+}
+
 .dfp-card {
   position: relative;
-  border-radius: var(--dfp-radius);
+  scroll-snap-align: start;
   overflow: hidden;
-  min-height: 340px;
+  border-radius: calc(var(--radius-md) * 2);
+  background: var(--color-ink-fill); /* shows only while the photo loads */
+  box-shadow: var(--shadow-sm);
   cursor: pointer;
   isolation: isolate;
-  border: 1px solid var(--dfp-border);
-  transition: transform var(--dfp-transition),
-              box-shadow var(--dfp-transition),
-              border-color var(--dfp-transition);
+  transition: box-shadow var(--dur-medium) var(--ease-out);
 }
 
-.dfp-card--large {
-  min-height: 380px;
+.dfp-card:hover,
+.dfp-card.is-open {
+  box-shadow: var(--shadow-lg);
 }
 
-.dfp-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 20px 60px color-mix(in srgb, var(--dfp-dark) 45%, transparent);
-  border-color: color-mix(in srgb, var(--dfp-gold) 25%, transparent);
-}
-
+/* Inside, because the row clips anything outside it */
 .dfp-card:focus-visible {
-  outline: 2px solid var(--dfp-gold);
-  outline-offset: 3px;
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
 }
 
-/* ── Image ── */
+/* Photo fills the whole card, no fade or tint */
 .dfp-card-img {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  z-index: 0;
-  transition: transform 0.65s cubic-bezier(0.25, 0.46, 0.45, 0.94),
-              filter 0.42s ease;
+  transition: transform var(--dur-slow) var(--ease-out);
 }
 
-.dfp-card:hover .dfp-card-img {
-  transform: scale(1.06);
-  filter: brightness(0.75);
+.dfp-card.is-open .dfp-card-img {
+  transform: scale(1.05);
 }
 
-/* ── RERA Badge ── */
-.dfp-card-badge {
+
+/* ---------- Tags on the photo ---------- */
+
+/* Top left, clear of the shortlist heart (CardHeart.css) at the top right */
+.dfp-card-tags {
   position: absolute;
-  top: 16px;
-  left: 16px;
-  z-index: 3;
-  background: color-mix(in srgb, var(--dfp-dark) 82%, transparent);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  border: 1px solid color-mix(in srgb, var(--dfp-gold) 40%, transparent);
-  color: var(--dfp-gold-light);
-  font-family: var(--font-body);
+  top: var(--space-3);
+  left: var(--space-3);
+  max-width: calc(100% - 40px - 3 * var(--space-3));
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.dfp-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-ink);
   font-size: var(--text-xs);
-  font-weight: 500;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  padding: 5px 12px;
-  border-radius: 999px;
-  transition: opacity var(--dfp-transition);
+  font-weight: var(--weight-semibold);
+  box-shadow: var(--shadow-sm);
 }
 
-.dfp-card:hover .dfp-card-badge {
-  opacity: 0;
+.dfp-tag--featured {
+  background: var(--color-highlight-tint);
+  color: var(--color-highlight-ink);
 }
 
-/* ── Overlay (always visible, fades on hover) ── */
+.dfp-tag--rera {
+  color: var(--color-success);
+}
+
+/* ---------- Name, place, price on the photo ---------- */
+
+/* Place, title, price at the bottom left; room on the right for the arrow */
 .dfp-card-overlay {
   position: absolute;
   inset: 0;
   z-index: 1;
-  padding: 24px 22px;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  background: linear-gradient(
-    to top,
-    color-mix(in srgb, var(--dfp-dark) 88%, transparent) 0%,
-    color-mix(in srgb, var(--dfp-dark) 40%, transparent) 45%,
-    transparent 100%
-  );
-  transition: opacity var(--dfp-transition);
+  gap: var(--space-1);
+  padding: var(--space-5) calc(var(--space-5) + 40px + var(--space-3)) var(--space-5) var(--space-5);
+  color: var(--color-on-dark);
+  /* No fade behind the text, so a soft shadow keeps it readable on bright photos */
+  text-shadow: 0 1px 2px color-mix(in srgb, var(--color-ink) 70%, transparent), 0 0 12px color-mix(in srgb, var(--color-ink) 45%, transparent);
+  transition:
+    opacity var(--dur-medium) var(--ease-out),
+    transform var(--dur-medium) var(--ease-out);
 }
 
-.dfp-card:hover .dfp-card-overlay {
-  opacity: 0.15;
+.dfp-card.is-open .dfp-card-overlay {
+  opacity: 0;
+  transform: translateY(var(--space-3));
 }
 
 .dfp-card-location {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  color: var(--dfp-gold-light);
+  gap: var(--space-1);
   font-size: var(--text-xs);
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  margin-bottom: 8px;
-  opacity: 0.9;
+  color: var(--color-on-dark);
+}
+
+.dfp-card-location svg {
+  flex-shrink: 0;
 }
 
 .dfp-card-title {
+  margin: 0;
   font-family: var(--font-heading);
-  font-size: clamp(1.125rem, 1.6vw, 1.5rem);
-  font-weight: 600;
-  color: var(--color-on-dark);
-  margin: 0 0 6px;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
   line-height: 1.25;
-  letter-spacing: -0.01em;
-  text-shadow: 0 1px 6px color-mix(in srgb, var(--dfp-dark) 50%, transparent);
+  color: var(--color-on-dark);
+  /* Long project names: two lines, then "…" */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .dfp-card-price {
-  font-size: var(--text-help);
-  color: var(--color-on-dark-muted);
   margin: 0;
-  font-weight: 400;
+  font-size: var(--text-sm);
+  color: var(--color-on-dark);
+  white-space: nowrap;
 }
 
-/* ════════════════════════════
-   GLANCE PANEL (hover state)
-════════════════════════════ */
+.dfp-card-price strong {
+  font-family: var(--font-heading);
+  font-size: var(--text-md);
+  color: var(--color-on-dark);
+}
+
+/* Round arrow at the bottom right (the whole card is the link) */
+.dfp-card-arrow {
+  position: absolute;
+  right: var(--space-5);
+  bottom: var(--space-5);
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-primary-deep);
+  box-shadow: var(--shadow-md);
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.dfp-card:hover .dfp-card-arrow {
+  transform: translateX(2px);
+}
+
+/* ---------- Details sheet (hover / focus) ---------- */
+
 .dfp-glance {
   position: absolute;
-  top: 0;
-  right: 0;
-  height: 100%;
-  width: 58%;
+  left: var(--space-2);
+  right: var(--space-2);
+  bottom: var(--space-2);
   z-index: 2;
-
-  background: var(--dfp-glass-bg);
-  backdrop-filter: blur(20px) saturate(160%);
-  -webkit-backdrop-filter: blur(20px) saturate(160%);
-  border-left: 1px solid color-mix(in srgb, var(--dfp-gold) 14%, transparent);
-
-  padding: 22px 20px 20px;
   display: flex;
   flex-direction: column;
-  gap: 0;
-
-  /* Hidden by default — slide from right */
-  transform: translateX(100%);
+  gap: var(--space-2);
+  max-height: calc(100% - 2 * var(--space-2));
+  overflow-y: auto;
+  padding: var(--space-2) var(--space-3) var(--space-3);
+  border-radius: calc(var(--radius-md) * 1.5);
+  background: color-mix(in srgb, var(--color-surface) 96%, transparent);
+  backdrop-filter: blur(12px);
+  box-shadow: var(--shadow-pop);
   opacity: 0;
-  transition: transform var(--dfp-transition),
-              opacity 0.32s ease;
+  transform: translateY(calc(100% + var(--space-2)));
+  visibility: hidden;
+  transition:
+    transform var(--dur-slow) var(--ease-out),
+    opacity var(--dur-medium) var(--ease-out),
+    visibility 0s linear var(--dur-slow);
 }
 
 .dfp-glance--active {
-  transform: translateX(0);
   opacity: 1;
+  transform: none;
+  visibility: visible;
+  transition:
+    transform var(--dur-slow) var(--ease-out),
+    opacity var(--dur-medium) var(--ease-out),
+    visibility 0s;
 }
 
-/* Glance header */
 .dfp-glance-header {
-  margin-bottom: 16px;
-  padding-bottom: 14px;
-  border-bottom: 1px solid var(--dfp-border);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.dfp-glance-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
 }
 
 .dfp-glance-title {
-  display: block;
   font-family: var(--font-heading);
-  font-size: var(--text-lg);
-  font-weight: 600;
-  color: var(--dfp-text);
-  line-height: 1.25;
-  margin-bottom: 4px;
+  font-size: var(--text-md);
+  font-weight: var(--weight-bold);
+  color: var(--color-ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .dfp-glance-sub {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
   font-size: var(--text-xs);
-  color: var(--dfp-gold);
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-  font-weight: 500;
+  color: var(--color-ink-muted);
 }
 
-/* Stats grid (2-column) */
+.dfp-glance-sub svg {
+  color: var(--color-primary);
+}
+
+.dfp-glance-price {
+  flex-shrink: 0;
+  font-family: var(--font-heading);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+  color: var(--color-primary);
+}
+
+/* Flat fact list: three columns split by thin lines, no boxes */
 .dfp-glance-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0;
-  flex: 1;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  row-gap: var(--space-2);
+  margin: 0;
 }
 
 .dfp-glance-item {
   display: flex;
   flex-direction: column;
-  gap: 3px;
-  padding: 10px 0;
-  border-bottom: 1px solid var(--dfp-border);
-}
-
-.dfp-glance-item:nth-last-child(-n+2) {
-  border-bottom: none;
+  gap: 2px;
+  min-width: 0;
+  padding: 0 var(--space-3);
+  border-left: 1px solid var(--color-line);
 }
 
 .dfp-glance-label {
   font-size: var(--text-xs);
-  color: var(--dfp-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  font-weight: 500;
+  color: var(--color-ink-muted);
 }
 
 .dfp-glance-value {
-  font-size: var(--text-help);
-  font-weight: 500;
-  color: var(--dfp-text);
-  line-height: 1.3;
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--color-ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-/* Description excerpt */
 .dfp-glance-desc {
-  font-size: var(--text-xs);
-  color: var(--dfp-muted);
-  line-height: 1.6;
-  margin: 12px 0 14px;
-  font-weight: 300;
-  font-style: italic;
-  border-top: 1px solid var(--dfp-border);
-  padding-top: 12px;
+  margin: 0;
+  font-size: var(--text-help);
+  line-height: 1.5;
+  color: var(--color-ink-muted);
 }
 
-/* Glance CTA */
-.dfp-glance-cta {
+.dfp-glance-item:nth-child(3n + 1) {
+  padding-left: 0;
+  border-left: 0;
+}
+
+/* Cards are short: one row of the three key facts and no description,
+   so the sheet never needs to scroll */
+.dfp-glance-item:nth-child(n + 4),
+.dfp-glance-desc {
+  display: none;
+}
+
+.dfp-glance-actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.dfp-glance-compare {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  background: var(--dfp-gold);
-  color: var(--dfp-dark);
-  border: none;
-  padding: 10px 16px;
-  border-radius: 7px;
-  font-family: var(--font-heading);
-  font-size: var(--text-xs);
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  cursor: pointer;
-  width: 100%;
   justify-content: center;
-  transition: background 0.2s ease, transform 0.2s ease;
-  margin-top: auto;
+  gap: var(--space-1);
+  flex-shrink: 0;
+  height: 44px;
+  padding: 0 var(--space-5);
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-primary);
+  font-family: var(--font-heading);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+
+.dfp-glance-compare:hover {
+  background: var(--color-primary-tint);
+}
+
+/* Already in the list, or the list is full: shown but inactive */
+.dfp-glance-compare[aria-disabled="true"],
+.dfp-glance-compare[aria-disabled="true"]:hover {
+  border-color: var(--color-line-strong);
+  background: var(--color-surface-subtle);
+  color: var(--color-ink-muted);
+  cursor: default;
+}
+
+.dfp-glance-cta {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  height: 44px;
+  border: none;
+  border-radius: var(--radius-full);
+  background: var(--color-primary);
+  color: var(--color-surface);
+  font-family: var(--font-heading);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+  box-shadow: var(--shadow-brand);
+  transition: background-color var(--dur-fast) var(--ease-out);
 }
 
 .dfp-glance-cta:hover {
-  background: var(--dfp-gold-light);
-  transform: translateY(-1px);
+  background: var(--color-primary-dark);
 }
 
-.dfp-glance-cta:active {
-  transform: translateY(0);
+.dfp-arrow:focus-visible,
+.dfp-cta:focus-visible,
+.dfp-glance-compare:focus-visible,
+.dfp-glance-cta:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
 }
 
-/* ════════════════════════════
-   RESPONSIVE
-════════════════════════════ */
-@media (max-width: 1200px) {
+/* ---------- Breakpoints (padding matches .home-bbt) ---------- */
+
+@media (min-width: 481px) {
   .dfp-section {
-    grid-template-columns: 0.6fr 2fr;
-    padding: 56px 48px;
+    padding-inline: var(--space-5);
   }
 }
 
-@media (max-width: 1024px) {
+@media (min-width: 769px) {
   .dfp-section {
-    grid-template-columns: 1fr;
-    padding: 48px 40px;
-  }
-
-  .dfp-info-inner {
-    min-height: unset;
-  }
-
-  .dfp-stats {
-    max-width: 360px;
-  }
-
-  /* Tablet: glance slides up */
-  .dfp-glance {
-    width: 100%;
-    height: auto;
-    max-height: 60%;
-    top: auto;
-    bottom: 0;
-    right: 0;
-    border-left: none;
-    border-top: 1px solid color-mix(in srgb, var(--dfp-gold) 14%, transparent);
-    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-    transform: translateY(100%);
-  }
-
-  .dfp-glance--active {
-    transform: translateY(0);
-  }
-
-  .dfp-glance-grid {
-    grid-template-columns: repeat(3, 1fr);
-  }
-
-  .dfp-card:hover .dfp-card-overlay {
-    opacity: 1;
+    padding: var(--space-6) calc(var(--space-6) + var(--space-2));
   }
 }
 
-@media (max-width: 768px) {
+@media (min-width: 1025px) {
   .dfp-section {
-    padding: 40px 24px;
-    gap: 20px;
-  }
-
-  .dfp-cards {
-    grid-template-columns: 1fr;
-  }
-
-  .dfp-card,
-  .dfp-card--large {
-    min-height: 280px;
-  }
-
-  .dfp-glance-grid {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
-@media (max-width: 480px) {
-  .dfp-section {
-    padding: 32px 16px;
-    gap: 16px;
-  }
-
-  .dfp-info-inner {
-    padding: 28px 24px 32px;
+    padding: var(--space-6) var(--space-7);
   }
 
   .dfp-heading {
     font-size: var(--text-2xl);
   }
 
-  .dfp-glance {
-    padding: 16px;
-  }
+}
 
-  .dfp-glance-grid {
-    grid-template-columns: 1fr 1fr;
+@media (min-width: 1201px) {
+  .dfp-section {
+    padding: var(--space-6) calc(var(--space-6) * 2);
   }
 }
 
-/* ════════════════════════════
-   ACCESSIBILITY
-════════════════════════════ */
+/* Tablets: two in view. Phones: one, with the next one peeking in */
+@media (max-width: 1100px) {
+  .dfp-cards {
+    grid-auto-columns: calc((100% - var(--space-4)) / 2);
+  }
+}
+
+@media (max-width: 700px) {
+  .dfp-cards {
+    grid-auto-columns: 88%;
+  }
+}
+
+@media (max-width: 480px) {
+  .dfp-card-title {
+    font-size: var(--text-md);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .dfp-card,
   .dfp-card-img,
-  .dfp-glance,
   .dfp-card-overlay,
+  .dfp-glance,
+  .dfp-glance--active,
   .dfp-cta,
-  .dfp-glance-cta {
-    transition: none !important;
+  .dfp-cta svg,
+  .dfp-glance-compare {
+    transition: none;
+  }
+
+  .dfp-card.is-open .dfp-card-img {
+    transform: none;
   }
 }
 
 @media print {
-  .dfp-section {
-    grid-template-columns: 1fr;
-  }
-  .dfp-glance,
-  .dfp-cta,
-  .dfp-glance-cta {
+  .dfp-glance {
     display: none;
   }
 }

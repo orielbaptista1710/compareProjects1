@@ -8,6 +8,7 @@ import CompareEmptyState from "../../features/compare/components/CompareEmptySta
 import CompareTable from "../../features/compare/components/CompareTable/CompareTable";
 import CompareSectionNav from "../../features/compare/components/CompareSectionNav/CompareSectionNav";
 import CompareErrorBoundary from "../../features/compare/components/CompareErrorBoundary/CompareErrorBoundary";
+import HeroSkyline from "../Home/HomePageComponents/HeroSkyline";
 import AddSlot from "../../features/compare/components/AddSlot/AddSlot";
 import { EmptySlot, RecommendedSlot } from "../../features/compare/components/RecommendedSlot/RecommendedSlot";
 import { buildCompareModel } from "../../features/compare/model/buildCompareModel";
@@ -73,36 +74,55 @@ function Compare({ compareList, setCompareList, removeFromCompare, addToCompare 
 
   return (
     <div className="compare-page">
-      <header className="compare-topbar">
-        <button type="button" className="compare-topbar__back" onClick={goBack} aria-label="Go back">
-          <ArrowLeft size={20} strokeWidth={1.75} />
-        </button>
-        <div>
-          <h1 className="compare-topbar__title">Compare Properties</h1>
-          <p className="compare-topbar__sub">Compare up to {MAX_COMPARE} properties side by side</p>
-        </div>
-      </header>
+      <div className={`compare-stage${properties.length > 0 ? " compare-stage--joined" : ""}`}>
+        <HeroSkyline />
+        <header className="compare-topbar">
+          <button type="button" className="compare-topbar__back" onClick={goBack} aria-label="Go back">
+            <ArrowLeft size={20} strokeWidth={1.75} />
+          </button>
+          <div className="compare-topbar__text">
+            <h1 className="compare-topbar__title">Compare Properties</h1>
+            <p className="compare-topbar__sub">Compare up to {MAX_COMPARE} properties side by side</p>
+          </div>
+          {properties.length > 0 && (
+            <div className="compare-actions">
+              <button type="button" className="compare-btn compare-btn--ghost" onClick={clearAll}>
+                <Trash2 size={16} strokeWidth={1.75} aria-hidden="true" /> Clear All
+              </button>
+              <button
+                type="button"
+                className="compare-btn compare-btn--primary"
+                onClick={goToProperties}
+                disabled={properties.length >= MAX_COMPARE}
+              >
+                <Plus size={16} strokeWidth={1.75} aria-hidden="true" /> Add More
+              </button>
+            </div>
+          )}
+        </header>
 
-      <CompareSummary properties={properties} />
+        <CompareSummary properties={properties} />
+      </div>
 
       {properties.length === 0 ? (
         <CompareEmptyState navigate={navigate} />
       ) : (
         <div className="compare-page__body">
-          <CompareSectionNav
-            sections={sections}
-            diffOnly={diffActive}
-            onDiffOnlyChange={setDiffOnly}
-            diffDisabled={properties.length < 2}
-          />
-
-          {/* data-diff-only is read by CSS only, so toggling it doesn't re-render the table */}
+          {/* data-diff-only is read by CSS only, so toggling it doesn't re-render the table body */}
           <div className="compare-page__main" data-diff-only={diffActive || undefined}>
             <CompareErrorBoundary resetKey={properties.map((p) => p._id).join(",")}>
               <CompareTable
                 properties={properties}
                 sections={sections}
                 slots={slots}
+                toolbar={
+                  <CompareSectionNav
+                    sections={sections}
+                    diffOnly={diffActive}
+                    onDiffOnlyChange={setDiffOnly}
+                    diffDisabled={properties.length < 2}
+                  />
+                }
                 onRemove={removeFromCompare}
                 onView={viewProperty}
               />
@@ -130,19 +150,6 @@ function Compare({ compareList, setCompareList, removeFromCompare, addToCompare 
                 </div>
               </section>
             )}
-
-            <div className="compare-actions">
-              <button className="compare-btn compare-btn--ghost" onClick={clearAll}>
-                <Trash2 size={14} strokeWidth={1.5} /> Clear All
-              </button>
-              <button
-                className="compare-btn compare-btn--primary"
-                onClick={goToProperties}
-                disabled={properties.length >= MAX_COMPARE}
-              >
-                <Plus size={14} strokeWidth={1.5} /> Add More
-              </button>
-            </div>
           </div>
         </div>
       )}

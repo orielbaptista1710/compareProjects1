@@ -1,14 +1,23 @@
 // Row definitions for the compare table. Each getter returns a display
 // value, or null/"" when the property doesn't have it (rendered as "—").
 // Rows where every property is empty are dropped by buildCompareModel.
+// `score` (higher is better, null = unknown) is only on rows with a clear
+// winner; the best value gets the crown.
 import { formatCurrencyShort, formatIndianNumber, fmtArea, fmtDate } from "../../../utils/formatters";
-import { getAreaInSqft } from "../../../utils/compareScoring";
+import { getAreaInSqft, getPossessionScore } from "../../../utils/compareScoring";
 import { floorText } from "../../listings/floor";
 
-export const getPricePerSqft = (p) => {
+const pricePerSqft = (p) => {
   const value = p.pricePerSqft ?? (p.price > 0 ? p.price / getAreaInSqft(p.area) : null);
-  return Number.isFinite(value) && value > 0 ? `₹${formatIndianNumber(Math.round(value))}/sq ft` : null;
+  return Number.isFinite(value) && value > 0 ? value : null;
 };
+
+export const getPricePerSqft = (p) => {
+  const value = pricePerSqft(p);
+  return value ? `₹${formatIndianNumber(Math.round(value))}/sq ft` : null;
+};
+
+const lowerIsBetter = (value) => (value > 0 ? -value : null);
 
 const emptyDash = (v) => (v === "—" ? null : v);
 
@@ -20,8 +29,8 @@ export const COMPARE_SECTIONS = [
       { id: "type", label: "Property Type", get: (p) => p.propertyType },
       { id: "group", label: "Category", get: (p) => p.propertyGroup },
       { id: "bhk", label: "BHK", get: (p) => (p.bhk ? `${p.bhk} BHK` : null) },
-      { id: "possession", label: "Possession", get: (p) => p.possessionStatus },
-      { id: "rera", label: "RERA Approved", get: (p) => (p.reraApproved ? "Yes" : "No") },
+      { id: "possession", label: "Possession", get: (p) => p.possessionStatus, score: getPossessionScore },
+      { id: "rera", label: "RERA Approved", get: (p) => (p.reraApproved ? "Yes" : "No"), score: (p) => (p.reraApproved ? 1 : 0) },
       { id: "reraNo", label: "RERA No.", get: (p) => (p.reraApproved ? p.reraNumber : null) },
     ],
   },
@@ -29,10 +38,15 @@ export const COMPARE_SECTIONS = [
     id: "price",
     title: "Price & Size",
     rows: [
-      { id: "price", label: "Price", get: (p) => formatCurrencyShort(p.price) },
-      { id: "ppsf", label: "Price / Sq.ft", get: getPricePerSqft },
-      { id: "emi", label: "EMI Starts", get: (p) => (p.emiStarts > 0 ? `₹${formatIndianNumber(p.emiStarts)}` : null) },
-      { id: "area", label: "Area", get: (p) => emptyDash(fmtArea(p.area)) },
+      { id: "price", label: "Price", get: (p) => formatCurrencyShort(p.price), score: (p) => lowerIsBetter(p.price) },
+      { id: "ppsf", label: "Price / Sq.ft", get: getPricePerSqft, score: (p) => lowerIsBetter(pricePerSqft(p)) },
+      {
+        id: "emi",
+        label: "EMI Starts",
+        get: (p) => (p.emiStarts > 0 ? `₹${formatIndianNumber(p.emiStarts)}` : null),
+        score: (p) => lowerIsBetter(p.emiStarts),
+      },
+      { id: "area", label: "Area", get: (p) => emptyDash(fmtArea(p.area)), score: (p) => getAreaInSqft(p.area) },
     ],
   },
   {

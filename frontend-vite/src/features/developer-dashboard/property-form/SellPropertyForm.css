@@ -8,13 +8,12 @@
  * Layout responds to the form's own width (container queries), so it works in
  * the developer dashboard and, later, inside owner/agent dashboards.
  *
- * Flat: 1px borders, no shadows or gradients. Radius 12 (cards) / 8
- * (controls) / full (pills). Motion only answers a user action.
+ * Same look as /post-property and the profile: large white cards, a blue
+ * outline on the open one, pill buttons, round blue ticks. Radius 20 (cards) /
+ * 12 (controls) / full (pills). Motion only answers a user action.
  */
 
-/* Poppins + Inter, only the weights in use. Moves to index.html with the
-   site-wide font switch. */
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@600&display=swap");
+/* Fonts (Onest / Plus Jakarta Sans) load once in index.html. */
 
 /* ── Local aliases for the site tokens ───────────────────────────────────── */
 .sell-property-form {
@@ -33,14 +32,14 @@
   --spf-error-bg:    var(--color-error-bg);
   --spf-success:     var(--color-success);
 
-  --spf-r-sm:   var(--radius-sm, 8px);
-  --spf-r-md:   var(--radius-md, 12px);
+  --spf-r-sm:   var(--radius-md, 12px);
+  --spf-r-md:   var(--radius-lg, 20px);
   --spf-r-full: var(--radius-full, 999px);
   --spf-h:      var(--control-height, 44px);
   --spf-fast:   var(--dur-fast, 150ms);
   --spf-ease:   var(--ease-out, cubic-bezier(0.2, 0, 0, 1));
-  --spf-head:   var(--font-heading, "Poppins", system-ui, sans-serif);
-  --spf-body:   var(--font-body, "Inter", system-ui, sans-serif);
+  --spf-head:   var(--font-heading, "Onest", system-ui, sans-serif);
+  --spf-body:   var(--font-body, "Plus Jakarta Sans", system-ui, sans-serif);
 }
 
 /* ── Shell ───────────────────────────────────────────────────────────────── */
@@ -74,8 +73,39 @@
   align-items: flex-end;
   justify-content: space-between;
   gap: var(--space-4) var(--space-5);
-  margin-bottom: var(--space-5);
+  position: relative;
+  isolation: isolate; /* the skyline (z-index -1) stays inside */
+  overflow: hidden;
+  margin-bottom: var(--space-4);
+  padding: var(--space-6);
+  border-radius: calc(var(--radius-lg) + var(--space-3));
+  background: var(--color-primary-deep);
+  color: var(--color-on-dark);
 }
+/* Fades out on the left, behind the title */
+.sell-property-form .spf-page-header .hero-skyline {
+  height: 100%;
+  opacity: 0.6;
+  mask-image: linear-gradient(to right, transparent 30%, var(--color-ink) 75%);
+}
+.sell-property-form .spf-page-header .spf-page-header__hint {
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--spf-r-full);
+  background: var(--color-primary-scrim);
+  color: var(--color-on-dark);
+}
+.sell-property-form .spf-page-header .spf-btn--primary:disabled {
+  border-color: var(--color-on-dark-line);
+  background: var(--color-primary-scrim);
+  color: var(--color-on-dark-muted);
+}
+.sell-property-form .spf-page-header .spf-btn--quiet,
+.sell-property-form .spf-page-header .spf-btn--quiet:hover:not(:disabled) {
+  border-color: var(--color-on-dark-line);
+  background: var(--color-primary-scrim);
+  color: var(--color-on-dark);
+}
+.sell-property-form .spf-page-header :focus-visible { outline-color: var(--color-on-dark); }
 
 .sell-property-form .spf-breadcrumb ol {
   display: flex;
@@ -85,7 +115,7 @@
   padding: 0;
   list-style: none;
   font-size: var(--text-help, 0.8125rem);
-  color: var(--spf-muted);
+  color: var(--color-on-dark-muted);
 }
 .sell-property-form .spf-breadcrumb li + li::before {
   content: "/";
@@ -96,20 +126,21 @@
   background: none;
   border: 0;
   font: inherit;
-  color: var(--spf-muted);
+  color: inherit;
   text-decoration: underline;
   text-underline-offset: 2px;
   cursor: pointer;
 }
-.sell-property-form .spf-breadcrumb__link:hover { color: var(--spf-ink); }
+.sell-property-form .spf-breadcrumb__link:hover { color: var(--color-on-dark); }
 
 .sell-property-form .spf-page-header__title {
   margin: var(--space-1) 0 0;
   font-family: var(--spf-head);
   font-size: var(--text-2xl, 1.75rem);
-  font-weight: var(--weight-semibold);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-display);
   line-height: 1.25;
-  color: var(--spf-ink);
+  color: var(--color-on-dark);
 }
 
 .sell-property-form .spf-page-header__actions {
@@ -133,10 +164,10 @@
   justify-content: center;
   gap: var(--space-2);
   min-height: var(--spf-h);
-  padding: 0 var(--space-4);
+  padding: 0 var(--space-5);
   border: 1px solid transparent;
-  border-radius: var(--spf-r-sm);
-  font-family: var(--spf-body);
+  border-radius: var(--spf-r-full);
+  font-family: var(--spf-head);
   font-size: var(--text-sm, 0.875rem);
   font-weight: var(--weight-semibold);
   white-space: nowrap;
@@ -146,6 +177,7 @@
 
 .sell-property-form .spf-btn--primary {
   background: var(--spf-accent);
+  box-shadow: var(--shadow-brand);
   color: var(--color-on-dark);
 }
 .sell-property-form .spf-btn--primary:hover:not(:disabled) {
@@ -175,6 +207,7 @@
 }
 .sell-property-form .spf-btn--primary:disabled {
   background: var(--spf-line);
+  box-shadow: none;
   color: var(--spf-muted);
   opacity: 1;
 }
@@ -235,15 +268,33 @@
 .sell-property-form .spf-cards {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-4);
   min-width: 0;
 }
 
 .sell-property-form .spf-card {
+  position: relative;
   background: var(--spf-surface);
   border: 1px solid var(--spf-line);
   border-radius: var(--spf-r-md);
-  scroll-margin-top: 16px;
+  scroll-margin-top: calc(var(--site-header-height) + var(--space-4)); /* the header is fixed */
+  transition: border-color var(--spf-fast), box-shadow var(--spf-fast);
+}
+.sell-property-form .spf-card:not(.is-open):hover { border-color: var(--spf-accent); }
+.sell-property-form .spf-card.is-open {
+  border-color: var(--spf-accent);
+  box-shadow: 0 0 0 1px var(--spf-accent);
+}
+
+/* Thread joining the numbered steps, as on /post-property */
+.sell-property-form .spf-card:has(+ .spf-card)::after {
+  content: "";
+  position: absolute;
+  top: calc(100% + 1px);
+  left: calc(var(--space-5) + 15px); /* middle of the number */
+  width: 2px;
+  height: var(--space-4);
+  background: var(--spf-line-strong);
 }
 
 .sell-property-form .spf-card__heading {
@@ -278,8 +329,8 @@
 .sell-property-form .spf-card__number {
   display: grid;
   place-items: center;
-  width: 28px;
-  height: 28px;
+  width: 32px;
+  height: 32px;
   flex-shrink: 0;
   border: 1px solid var(--spf-line-strong);
   border-radius: var(--spf-r-full);
@@ -288,6 +339,11 @@
   font-variant-numeric: tabular-nums;
   color: var(--spf-muted);
   box-sizing: border-box;
+}
+.sell-property-form .spf-card__number.is-done {
+  border-color: transparent;
+  background: var(--spf-accent-tint);
+  color: var(--spf-accent);
 }
 .sell-property-form .spf-card.is-open .spf-card__number {
   border-color: var(--spf-accent);
@@ -306,7 +362,7 @@
 .sell-property-form .spf-card__title {
   font-family: var(--spf-head);
   font-size: var(--text-md, 1rem);
-  font-weight: var(--weight-semibold);
+  font-weight: var(--weight-bold);
   line-height: 1.3;
   color: var(--spf-ink);
 }
@@ -422,7 +478,10 @@
   font-family: inherit;
   font-size: var(--text-body, 0.9375rem);
   box-sizing: border-box;
-  transition: border-color var(--spf-fast);
+  transition: border-color var(--spf-fast), box-shadow var(--spf-fast);
+}
+.sell-property-form :where(input:not([type="checkbox"]):not([type="radio"]), select, textarea):hover:not(:disabled) {
+  border-color: var(--spf-accent);
 }
 .sell-property-form :where(textarea) {
   min-height: 112px;
@@ -436,6 +495,87 @@
 }
 .sell-property-form :where(input, select, textarea):focus {
   border-color: var(--spf-accent);
+}
+
+/* Dropdowns. The closed control is styled in every browser. The open list is
+   styled where the browser allows it (appearance: base-select: Chrome, Edge,
+   Brave, Android); Safari and Firefox open their own list. */
+.sell-property-form select {
+  appearance: none;
+  padding-right: var(--space-6);
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--spf-accent) 50%),
+    linear-gradient(-45deg, transparent 50%, var(--spf-accent) 50%);
+  background-position: right 17px center, right 12px center;
+  background-repeat: no-repeat;
+  background-size: 5px 5px;
+  cursor: pointer;
+}
+@supports (appearance: base-select) {
+  .sell-property-form select,
+  .sell-property-form select::picker(select) {
+    appearance: base-select;
+  }
+  .sell-property-form select {
+    display: flex;
+    align-items: center;
+    padding-right: var(--space-4);
+    background-image: none;
+  }
+  .sell-property-form select::picker-icon {
+    content: "";
+    flex: none;
+    width: 7px;
+    height: 7px;
+    margin-left: auto;
+    border: solid var(--spf-accent);
+    border-width: 0 2px 2px 0;
+    transform: translateY(-2px) rotate(45deg);
+    transition: transform var(--spf-fast) var(--spf-ease);
+  }
+  .sell-property-form select:open { border-color: var(--spf-accent); }
+  .sell-property-form select:open::picker-icon { transform: translateY(2px) rotate(-135deg); }
+  .sell-property-form select::picker(select) {
+    max-height: 320px;
+    margin-block: var(--space-2);
+    padding: var(--space-2);
+    border: 1px solid var(--spf-line);
+    border-radius: var(--spf-r-sm);
+    background: var(--spf-surface);
+    box-shadow: var(--shadow-pop);
+    scrollbar-width: thin;
+  }
+  .sell-property-form option {
+    align-items: center;
+    min-height: 40px;
+    padding: 0 var(--space-3);
+    border-radius: var(--radius-sm);
+    font-size: var(--text-sm, 0.875rem);
+    font-weight: var(--weight-medium);
+    color: var(--spf-ink);
+    cursor: pointer;
+  }
+  .sell-property-form option:hover,
+  .sell-property-form option:focus-visible {
+    outline: none;
+    background: var(--spf-accent-tint);
+  }
+  .sell-property-form option:checked {
+    background: var(--spf-accent);
+    color: var(--color-on-dark);
+  }
+  .sell-property-form option::checkmark {
+    order: 1;
+    margin-left: auto;
+  }
+  .sell-property-form optgroup {
+    font-size: var(--text-help, 0.8125rem);
+    font-weight: var(--weight-semibold);
+    color: var(--spf-muted);
+    padding-top: var(--space-2);
+    text-indent: 5px; /* lines the group name up with its options */
+  }
+  .sell-property-form optgroup option { text-indent: 0; }
 }
 .sell-property-form :where(input, select, textarea)[aria-invalid="true"] {
   border-color: var(--spf-error);
@@ -471,14 +611,6 @@
   font-weight: var(--weight-medium);
   cursor: pointer;
 }
-.sell-property-form .checkbox-row input[type="checkbox"] {
-  width: 18px;
-  height: 18px;
-  flex-shrink: 0;
-  accent-color: var(--spf-accent);
-  cursor: pointer;
-}
-
 .sell-property-form .fieldset {
   min-width: 0;
   margin: 0 0 var(--space-5);
@@ -533,10 +665,9 @@
   transition: background-color var(--spf-fast), border-color var(--spf-fast), color var(--spf-fast);
 }
 
-/* Real inputs are visually hidden; the pill shows their state. Kept focusable. */
-.sell-property-form .radio-label input[type="radio"],
-.sell-property-form .checkbox-label input[type="checkbox"],
-.sell-property-form .checkbox-card input[type="checkbox"] {
+/* Pick one: the filled pill shows it, so the real input is visually hidden but
+   kept focusable. Pick several: the pill keeps its round tick (roundCheck.css). */
+.sell-property-form .radio-label input[type="radio"] {
   position: absolute;
   width: 0;
   height: 0;
@@ -558,6 +689,7 @@
 }
 
 .sell-property-form .checkbox-label--selected,
+.sell-property-form .checkbox-label--selected:hover,
 .sell-property-form .checkbox-card--selected,
 .sell-property-form .checkbox-card--selected:hover {
   border-color: var(--spf-accent);
@@ -688,6 +820,12 @@
   max-width: 24ch;
   font-size: var(--text-help, 0.8125rem);
   color: var(--spf-muted);
+}
+.sell-property-form .spf-preview__cover {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
 }
 .sell-property-form .spf-preview__drawing {
   width: 140px;
@@ -832,7 +970,7 @@
   }
   .sell-property-form .spf-rail {
     position: sticky;
-    top: 24px;
+    top: calc(var(--site-header-height) + var(--space-4)); /* below the fixed header */
   }
 }
 
@@ -916,7 +1054,7 @@
 }
 
 .sell-property-form .spf-end__check { align-items: flex-start; font-weight: var(--weight-regular); }
-.sell-property-form .spf-end__check input[type="checkbox"] { margin-top: var(--space-1); }
+.sell-property-form .spf-end__check .round-check { margin-top: 2px; }
 .sell-property-form .spf-end__check a { color: var(--spf-accent); }
 
 .sell-property-form .spf-end__nudge {

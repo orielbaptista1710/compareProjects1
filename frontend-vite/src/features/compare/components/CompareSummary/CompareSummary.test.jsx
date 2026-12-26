@@ -1,9 +1,5 @@
 import { describe, it, expect } from "vitest";
-import {
-  render,
-  screen,
-  fireEvent,
-} from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 
 import CompareSummary from "./CompareSummary";
 
@@ -92,111 +88,27 @@ describe("CompareSummary", () => {
   });
 
 
-  it("renders the comparison title for two properties", () => {
-    render(
-      <CompareSummary
-        properties={mockProperties}
-      />
-    );
+  it("shows the key numbers", () => {
+    render(<CompareSummary properties={mockProperties} />);
 
-    expect(
-      screen.getByRole("heading", {
-        name:
-          /Skyline Heights vs Green Valley/i,
-      })
-    ).toBeInTheDocument();
+    expect(screen.getByText("2 selected")).toBeInTheDocument();
+    expect(screen.getByText("Mumbai")).toBeInTheDocument();
+    expect(screen.getByText("₹1 Cr – ₹1.5 Cr")).toBeInTheDocument();
+    expect(screen.getByText("₹50 L")).toBeInTheDocument();
   });
 
+  it("copes with listings that have no price", () => {
+    render(<CompareSummary properties={mockProperties.map((p) => ({ ...p, price: undefined }))} />);
 
-  it("renders the selected property count", () => {
-    render(
-      <CompareSummary
-        properties={mockProperties}
-      />
-    );
-
-    expect(
-      screen.getByText("2 selected")
-    ).toBeInTheDocument();
+    expect(screen.getByText("2 selected")).toBeInTheDocument();
+    expect(screen.queryByText(/Price/)).not.toBeInTheDocument();
   });
 
+  it("names the recommended property", () => {
+    render(<CompareSummary properties={mockProperties} />);
 
-  it("renders the city information", () => {
-    render(
-      <CompareSummary
-        properties={mockProperties}
-      />
-    );
-
-    expect(
-      screen.getByText("Mumbai")
-    ).toBeInTheDocument();
-  });
-
-
-  it("renders the comparison recommendation", () => {
-    render(
-      <CompareSummary
-        properties={mockProperties}
-      />
-    );
-
-    expect(
-      screen.getByText(
-        /Comparison recommendation/i
-      )
-    ).toBeInTheDocument();
-  });
-
-
-  it("expands the description when Read more is clicked", () => {
-    render(
-      <CompareSummary
-        properties={mockProperties}
-      />
-    );
-
-    const button = screen.getByRole(
-      "button",
-      {
-        name: /Read more/i,
-      }
-    );
-
-    fireEvent.click(button);
-
-    expect(
-      screen.getByRole("button", {
-        name: /Show less/i,
-      })
-    ).toBeInTheDocument();
-  });
-
-
-  it("updates aria-expanded when toggled", () => {
-    render(
-      <CompareSummary
-        properties={mockProperties}
-      />
-    );
-
-    const button = screen.getByRole(
-      "button",
-      {
-        name: /Read more/i,
-      }
-    );
-
-    expect(button).toHaveAttribute(
-      "aria-expanded",
-      "false"
-    );
-
-    fireEvent.click(button);
-
-    expect(button).toHaveAttribute(
-      "aria-expanded",
-      "true"
+    expect(screen.getByRole("complementary", { name: "Comparison recommendation" })).toHaveTextContent(
+      /Best overall balance: Skyline Heights/
     );
   });
 });

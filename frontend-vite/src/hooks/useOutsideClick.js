@@ -6,6 +6,9 @@ export function useOutsideClick(isActive, refs, onClose) {
     if (!isActive || !refs?.length) return;
 
     const handler = (e) => {
+      // Closing a toast (shared/Toasts) must not also close the popup behind it.
+      if (e.target.closest?.(".site-toast")) return;
+
       const clickedInside = refs.some(
         (ref) => ref.current && ref.current.contains(e.target)
       );

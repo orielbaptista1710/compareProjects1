@@ -10,6 +10,14 @@ import { LISTING_STATUS_LABELS, isListingStatus } from "../listingStatus";
 // is newest-first, since "waiting" means nothing for a listing already decided.
 export const defaultSortFor = (status) => (status === LISTING_STATUS.PENDING ? "waiting" : "latest");
 
+// The default order follows the status. Moving between statuses keeps that
+// default, unless the admin picked an order themselves.
+export const withStatus = (filters, status) => ({
+  ...filters,
+  status,
+  sortBy: filters.sortBy === defaultSortFor(filters.status) ? defaultSortFor(status) : filters.sortBy,
+});
+
 export const DEFAULT_LISTING_FILTERS = Object.freeze({
   search:       "",
   propertyType: "",

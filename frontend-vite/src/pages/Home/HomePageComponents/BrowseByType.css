@@ -1,9 +1,8 @@
 /* Home "Browse by property type". Prefix: home-bbt__ (CSS is global). Tokens only;
    stylelint fails on hex/rgb and px font sizes. Width and side padding match
    .dfp-section (Featured Projects) so the sections line up.
-   Compact white cards in one scrolling row; arrows sit in the header (top right). */
+   A street: drawn buildings (TypeBuilding.jsx) on one ground line, names below. */
 .home-bbt {
-  max-width: 1500px;
   margin: 0 auto;
   padding: var(--space-6) var(--space-4) 0;
   font-family: var(--font-body);
@@ -11,11 +10,7 @@
 }
 
 .home-bbt__header {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--space-4);
-  margin-bottom: var(--space-4);
+  margin-bottom: var(--space-5);
 }
 
 .home-bbt__title {
@@ -33,169 +28,128 @@
   color: var(--color-ink-muted);
 }
 
-.home-bbt__controls {
-  display: flex;
-  gap: var(--space-2);
-  flex-shrink: 0;
+/* ---------- Groups side by side ---------- */
+
+/* 3 + 5 types, so every plot on the street is the same width */
+.home-bbt__groups {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 5fr);
+  gap: var(--space-5) var(--space-6);
 }
 
-.home-bbt__arrow {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  padding: 0;
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-full);
-  background: var(--color-surface);
+.home-bbt__group { min-width: 0; }
+
+.home-bbt__group-label {
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-heading);
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
   color: var(--color-ink);
-  cursor: pointer;
-  transition:
-    border-color var(--dur-fast) var(--ease-out),
-    color var(--dur-fast) var(--ease-out),
-    background-color var(--dur-fast) var(--ease-out);
 }
 
-.home-bbt__arrow:hover:not(:disabled) {
-  border-color: var(--color-primary);
-  color: var(--color-primary);
-}
+/* ---------- Street ---------- */
 
-.home-bbt__arrow:disabled {
-  color: var(--color-text-disabled);
-  background: var(--color-surface-subtle);
-  cursor: default;
-}
-
-.home-bbt__track {
-  display: flex;
-  gap: var(--space-3);
+.home-bbt__chips {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   margin: 0;
-  padding: var(--space-1) var(--space-1) var(--space-2);
+  padding: 0;
   list-style: none;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scroll-behavior: smooth;
-  overscroll-behavior-x: contain;
-  scrollbar-width: none;
 }
 
-.home-bbt__track::-webkit-scrollbar {
-  display: none;
-}
+.home-bbt__group:last-child .home-bbt__chips { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 
-/* Phones: ~2.3 cards per view so the row clearly scrolls. */
-.home-bbt__item {
-  flex: 0 0 42%;
-  min-width: 0;
-  scroll-snap-align: start;
-}
+.home-bbt__chip {
+  --tb-wall: color-mix(in srgb, var(--color-primary) 16%, var(--color-surface));
+  --tb-side: color-mix(in srgb, var(--color-primary) 34%, var(--color-surface));
+  --tb-solid: color-mix(in srgb, var(--color-primary) 62%, var(--color-surface));
 
-.home-bbt__card {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-2);
   height: 100%;
-  min-height: 148px;
-  padding: var(--space-4) var(--space-3);
-  border: 1px solid var(--color-line);
   border-radius: var(--radius-md);
-  background: var(--color-surface);
   color: var(--color-ink);
   text-align: center;
   text-decoration: none;
-  transition:
-    border-color var(--dur-fast) var(--ease-out),
-    box-shadow var(--dur-fast) var(--ease-out);
 }
 
+/* Its bottom border is the ground; neighbours touch, so it runs unbroken */
 .home-bbt__icon {
-  display: inline-flex;
-  align-items: center;
+  display: flex;
+  align-items: flex-end;
   justify-content: center;
-  width: 48px;
-  height: 48px;
-  border-radius: var(--radius-md);
-  background: var(--color-primary-tint);
-  color: var(--color-primary);
-  transition:
-    background-color var(--dur-fast) var(--ease-out),
-    color var(--dur-fast) var(--ease-out);
+  padding: 0 var(--space-2);
+  border-bottom: 3px solid var(--color-primary-deep);
 }
+
+.home-bbt__icon svg {
+  display: block;
+  width: 100%;
+  max-width: 108px;
+  height: auto;
+}
+
+.tb-wall,
+.tb-side,
+.tb-solid { transition: fill var(--dur-medium) var(--ease-out); }
+
+.tb-wall { fill: var(--tb-wall); }
+.tb-side { fill: var(--tb-side); }
+.tb-solid { fill: var(--tb-solid); }
+.tb-glass { fill: var(--color-surface); }
 
 .home-bbt__name {
+  padding: var(--space-3) var(--space-1) var(--space-1);
   font-family: var(--font-heading);
   font-size: var(--text-sm);
   font-weight: var(--weight-semibold);
   line-height: 1.3;
-  color: var(--color-ink);
+  transition: color var(--dur-medium) var(--ease-out);
 }
 
-.home-bbt__group {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  font-size: var(--text-xs);
-  font-weight: var(--weight-medium);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--color-ink-muted);
-}
+/* The chosen building goes full colour */
+.home-bbt__chip:hover,
+.home-bbt__chip:focus-visible {
+  --tb-wall: var(--color-primary);
+  --tb-side: var(--color-primary-dark);
+  --tb-solid: var(--color-primary-deep);
 
-.home-bbt__go {
-  opacity: 0;
-  transform: translateX(-4px);
-  transition:
-    opacity var(--dur-fast) var(--ease-out),
-    transform var(--dur-fast) var(--ease-out);
-}
-
-.home-bbt__card:hover {
-  border-color: var(--color-primary);
-  box-shadow: var(--shadow-sm);
-}
-
-.home-bbt__card:hover .home-bbt__icon {
-  background: var(--color-primary);
-  color: var(--color-on-dark);
-}
-
-.home-bbt__card:hover .home-bbt__group {
   color: var(--color-primary);
 }
 
-.home-bbt__card:hover .home-bbt__go {
-  opacity: 1;
-  transform: none;
-}
-
-.home-bbt__card:focus-visible,
-.home-bbt__arrow:focus-visible {
+.home-bbt__chip:focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;
+}
+
+/* Tablets and phones: one street per group */
+@media (max-width: 900px) {
+  .home-bbt__groups { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Phones: Commercial takes two rows, three buildings then two */
+@media (max-width: 600px) {
+  .home-bbt__group:last-child .home-bbt__chips {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    row-gap: var(--space-4);
+  }
+
+  .home-bbt__group:last-child .home-bbt__item { grid-column: span 2; }
+  .home-bbt__group:last-child .home-bbt__item:nth-child(n + 4) { grid-column: span 3; }
+
+  .home-bbt__icon svg { max-width: 84px; }
+  .home-bbt__name { font-size: var(--text-help); }
 }
 
 @media (min-width: 481px) {
   .home-bbt {
     padding-inline: var(--space-5); /* 24px */
   }
-
-  .home-bbt__item {
-    flex-basis: 30%;
-  }
 }
 
 @media (min-width: 769px) {
   .home-bbt {
     padding: var(--space-6) calc(var(--space-6) + var(--space-2)) 0; /* 40px, as .dfp-section */
-  }
-
-  /* 5 per view: (100% - 4 gaps) / 5 */
-  .home-bbt__item {
-    flex-basis: calc((100% - 4 * var(--space-3)) / 5);
   }
 }
 
@@ -207,23 +161,6 @@
   .home-bbt__title {
     font-size: var(--text-2xl);
   }
-
-  .home-bbt__track {
-    gap: var(--space-4);
-  }
-
-  /* 6 per view: (100% - 5 gaps) / 6 */
-  .home-bbt__item {
-    flex-basis: calc((100% - 5 * var(--space-4)) / 6);
-  }
-
-  .home-bbt__card {
-    min-height: 164px;
-  }
-
-  .home-bbt__name {
-    font-size: var(--text-body);
-  }
 }
 
 @media (min-width: 1201px) {
@@ -233,14 +170,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .home-bbt__track {
-    scroll-behavior: auto;
-  }
-
-  .home-bbt__card,
-  .home-bbt__icon,
-  .home-bbt__arrow,
-  .home-bbt__go {
-    transition: none;
-  }
+  .tb-wall,
+  .tb-side,
+  .tb-solid,
+  .home-bbt__name { transition: none; }
 }
