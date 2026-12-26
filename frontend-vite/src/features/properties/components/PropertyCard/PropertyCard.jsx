@@ -7,23 +7,28 @@ import {
   CheckCircle,
   MapPin,
   Map as MapIcon,
-  ChevronDown,
+  Bath,
+  Building2,
+  CalendarClock,
+  Car,
   ChevronLeft,
   ChevronRight,
+  Compass,
   Scale,
+  Sofa,
 } from 'lucide-react';
 
 import { getPropertyImage, getOptimizedImageUrl } from "../../../../utils/propertyHelpers";
 import { formatCurrencyShort, formatParkingText } from "../../../../utils/formatters";
 import { getPropertyLocation } from "../../../../utils/propertyHelpers";
 import useHeartProperty from "../../../../hooks/useHeartProperty";
+import shareLink from "../../../../utils/shareLink";
 import { posterOf, POSTER, POSTER_LABELS } from "../../../../constants/roles";
 
 // Widths requested from Cloudinary for the card image. Index 1 is the default
-// src; `sizes` mirrors PropertyCard.css (280px column, full width at <=768px).
+// src; `sizes` mirrors PropertyCard.css (full width on phones, else at most 240px).
 const CARD_IMAGE_WIDTHS = [400, 600, 900];
-const CARD_IMAGE_SIZES =
-  '(max-width: 768px) 100vw, (max-width: 900px) 220px, (max-width: 1100px) 250px, 280px';
+const CARD_IMAGE_SIZES = '(max-width: 600px) 100vw, 240px';
 const SRCSET_UNSAFE = /[\s,]/;
 const ALREADY_TRANSFORMED = /\/image\/upload\/[a-z]{1,3}_[^/]*\//;
 
@@ -62,7 +67,6 @@ function PropertyCard({
   const poster = posterOf(property);
   const isBuilder = poster === POSTER.BUILDER;
   const posterLabel = POSTER_LABELS[poster];
-  const [expanded, setExpanded] = useState(false);
   // 0 = resized image, 1 = original URL (resized one failed), 2 = placeholder.
   const [imageFailures, setImageFailures] = useState(0);
   const [selectedIndex, setSelectedIndex] = useState(0);
@@ -108,14 +112,16 @@ function PropertyCard({
     [addToCompare, goToComparePage, isCompared, effective]
   );
 
+  const openProperty = useCallback(() => {
+    if (effective?._id) navigate(`/property/${effective._id}`);
+  }, [navigate, effective]);
+
   const handleCardClick = useCallback(
     (e) => {
       if (e.target.closest('button') || e.target.closest('a')) return;
-      if (effective?._id) {
-        navigate(`/property/${effective._id}`);
-      }
+      openProperty();
     },
-    [navigate, effective]
+    [openProperty]
   );
 
   // Roving focus across configuration tiles (flat — one per unit, exactly
@@ -168,17 +174,12 @@ function PropertyCard({
     (e) => {
       e.stopPropagation();
       const url = `${window.location.origin}/property/${effective._id}`;
-      if (navigator.share) {
-        navigator.share({ title: property.title, url }).catch(() => {});
-      } else {
-        navigator.clipboard.writeText(url);
-        alert('Link copied to clipboard!');
-      }
+      shareLink({ title: property.title, url });
     },
     [property, effective]
   );
 
-  // Cloudinary originals can be ~1 MB; the card shows at most ~280px wide (full
+  // Cloudinary originals can be ~1 MB; the card shows at most ~240px wide (full
   // width on phones), so ask for resized versions and let the browser pick one.
   // Non-Cloudinary URLs and the fallback come back unchanged, so no srcSet then.
   const { imageUrl, imageSrcSet } = useMemo(() => {
@@ -223,25 +224,20 @@ function PropertyCard({
 
   const displayTitle = isGrouped ? (property.projectName || property.title) : property.title;
 
-  const descLimit = 140;
-  const hasLongDesc = property.description?.length > descLimit;
-
   const developerAvatarSrc = property.developerAvatar?.thumbnail || property.developerAvatar?.url;
   const possessionDate = property.reraDate
     ? new Date(property.reraDate).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })
     : null;
 
-  // One compact line instead of separate stats/feature blocks — possession
-  // status, unit count, parking, bathrooms, facing and furnishing all live
-  // together here to keep the card narrow.
-  const metaLineText = [
-    property.possessionStatus && (possessionDate ? `${property.possessionStatus} · ${possessionDate}` : property.possessionStatus),
-    property.unitsAvailable && `${property.unitsAvailable} Units`,
-    formatParkingText(effective.parkings),
-    effective.bathrooms && `${effective.bathrooms} Bath`,
-    effective.facing && `${effective.facing} Facing`,
-    property.furnishing,
-  ].filter(Boolean).join(' · ');
+  // Only the facts this listing has. `key` is stable, the text follows the selected unit.
+  const facts = [
+    { key: 'possession', Icon: CalendarClock, text: property.possessionStatus && [property.possessionStatus, possessionDate].filter(Boolean).join(' · ') },
+    { key: 'units', Icon: Building2, text: property.unitsAvailable && `${property.unitsAvailable} Units` },
+    { key: 'parking', Icon: Car, text: formatParkingText(effective.parkings) },
+    { key: 'bath', Icon: Bath, text: effective.bathrooms && `${effective.bathrooms} Bath` },
+    { key: 'facing', Icon: Compass, text: effective.facing && `${effective.facing} Facing` },
+    { key: 'furnishing', Icon: Sofa, text: property.furnishing },
+  ].filter(({ text }) => text);
 
   return (
     <article
@@ -252,7 +248,8 @@ function PropertyCard({
       onKeyDown={(e) => e.key === 'Enter' && handleCardClick(e)}
       aria-label={`Property: ${displayTitle || 'Untitled Property'}`}
     >
-      {/* ── Image Column ── */}
+      <div className="pc-layout">
+      {/* ── Photo ── */}
       <div className="pc-img-col">
 
         {property.reraApproved && (
@@ -268,16 +265,11 @@ function PropertyCard({
             className={`pc-icon-btn ${isSaved ? 'pc-liked' : ''}`}
             onClick={(e) => {
               e.stopPropagation();
-              handleToggleHeart();
+              handleToggleHeart(e);
             }}
             aria-label={isSaved ? 'Unlike' : 'Save'}
           >
-            <Heart
-              size={16}
-              strokeWidth={1.8}
-              fill={isSaved ? 'var(--color-like)' : 'none'}
-              color={isSaved ? 'var(--color-like)' : 'var(--color-surface)'}
-            />
+            <Heart size={17} strokeWidth={1.8} />
           </button>
 
           <button
@@ -286,7 +278,7 @@ function PropertyCard({
             onClick={shareProperty}
             aria-label="Share"
           >
-            <Share2 size={15} strokeWidth={1.8} color="var(--color-surface)" />
+            <Share2 size={16} strokeWidth={1.8} />
           </button>
         </div>
 
@@ -302,7 +294,7 @@ function PropertyCard({
         />
       </div>
 
-      {/* ── Content Column ── */}
+      {/* ── Details ── */}
       <div className="pc-content">
 
         {/* Header — developer logo (when available) + eyebrow + title */}
@@ -347,27 +339,18 @@ function PropertyCard({
           </a>
         </div>
 
-        {/* Price — hero. Reflects the selected unit; "Starting From" anchors
-            it to the project's cheapest unit when the price actually varies. */}
-        <div className="pc-price-block">
-          {showStartingFrom && (
-            <span className="pc-price-label">Starting From {formatCurrencyShort(property.minPrice)}</span>
-          )}
-          <span className="pc-price">{formattedPrice}</span>
-          {property.emiStarts && (
-            <span className="pc-emi">EMI from ₹{property.emiStarts}/mo</span>
-          )}
-        </div>
-
-        {/* One compact line — possession status, units, parking, bathrooms,
-            facing, furnishing — instead of separate stat/feature blocks. */}
-        {metaLineText && <div className="pc-meta-row">{metaLineText}</div>}
+        {facts.length > 0 && (
+          <ul className="pc-meta-row">
+            {facts.map(({ key, Icon, text }) => (
+              <li key={key}><Icon size={15} strokeWidth={1.8} aria-hidden="true" />{text}</li>
+            ))}
+          </ul>
+        )}
 
         {/* Configurations — one tile per unit (BHK · price, area below), in a
             horizontally scrolling row rather than wrapping, so a project with
             many units doesn't turn into a wall of repeated chips. */}
         <div className="pc-config-section">
-          <div className="pc-config-label">Available Configurations</div>
           <div className="pc-config-wrap">
             <div className="pc-config-row" ref={configRowRef} role="group" aria-label="Choose a configuration">
               {units.map((unit, idx) => (
@@ -387,7 +370,6 @@ function PropertyCard({
                   {unit.area?.value && (
                     <span className="pc-config-tile__sub">
                       {unit.area.value} {unit.area.unit || 'Sq.Ft.'}
-                      <ChevronDown size={12} strokeWidth={2} />
                     </span>
                   )}
                 </button>
@@ -416,25 +398,7 @@ function PropertyCard({
           </div>
         </div>
 
-        {/* Description */}
-        {property.description && (
-          <p className="pc-desc">
-            {expanded || !hasLongDesc
-              ? property.description
-              : `${property.description.substring(0, descLimit)}...`}
-            {hasLongDesc && (
-              <button
-                type="button"
-                className="pc-read-more"
-                onClick={(e) => { e.stopPropagation(); setExpanded((p) => !p); }}
-              >
-                {expanded ? 'Show less' : 'Read More'}
-              </button>
-            )}
-          </p>
-        )}
-
-        {/* Tags — from property.tags array OR derived from amenities */}
+        {/* Tags */}
         {property.tags?.length > 0 && (
           <div className="pc-tags">
             {property.tags.map((tag) => (
@@ -443,7 +407,7 @@ function PropertyCard({
           </div>
         )}
 
-        {/* Secondary meta strip: who posted it, and price per sq.ft */}
+        {/* Who posted it */}
         <div className="pc-meta-strip">
           {isBuilder && property.developerName ? (
             <span className="pc-meta-item">
@@ -454,14 +418,25 @@ function PropertyCard({
               <span className="pc-meta-label">Posted by</span> {posterLabel}
             </span>
           )}
-            {property.pricePerSqft && (
-              <span className="pc-meta-item">
-                <span className="pc-meta-label">₹{property.pricePerSqft}</span>/sq.ft
-              </span>
-            )}
         </div>
 
-        {/* Footer */}
+      </div>
+
+      {/* ── Price and buttons ── */}
+      <div className="pc-side">
+        {/* The price follows the selected unit. "Starting From" shows only when
+            prices vary, and repeats the amount only once a dearer unit is picked. */}
+        <div className="pc-price-block">
+          {showStartingFrom && (
+            <span className="pc-price-label">
+              Starting From{effective.price !== property.minPrice && ` ${formatCurrencyShort(property.minPrice)}`}
+            </span>
+          )}
+          <span className="pc-price">{formattedPrice}</span>
+          {property.pricePerSqft && <span className="pc-price-note">₹{property.pricePerSqft}/sq.ft</span>}
+          {property.emiStarts && <span className="pc-price-note">EMI from ₹{property.emiStarts}/mo</span>}
+        </div>
+
         <footer className="pc-footer">
           {showCompareBtn && (
           <button
@@ -482,12 +457,12 @@ function PropertyCard({
           <button
             type="button"
             className="pc-btn-contact"
-            onClick={(e) => e.stopPropagation()}
+            onClick={(e) => { e.stopPropagation(); openProperty(); }}
           >
             Contact {posterLabel}
           </button>
         </footer>
-
+      </div>
       </div>
     </article>
   );

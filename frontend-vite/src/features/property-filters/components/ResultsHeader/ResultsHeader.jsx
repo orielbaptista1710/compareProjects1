@@ -1,8 +1,10 @@
 //DO I MAKE THIS CITY CONTEXT CONCIOUS??
 // ResultsHeader 
-import { ChevronDown, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import Skeleton from "react-loading-skeleton";
 import { SORT_OPTIONS } from "../../../../utils/sortOptions";
+import SelectMenu from "../../../../shared/SelectMenu/SelectMenu";
+import HeroSkyline from "../../../../pages/Home/HomePageComponents/HeroSkyline";
 
 const ResultsHeader = ({
   totalMatched, 
@@ -17,26 +19,11 @@ const ResultsHeader = ({
   const from = totalMatched === 0 ? 0 : (page - 1) * limit + 1;
   const to = Math.min(page * limit, totalMatched);
 
-  const buildSubtitle = () => {
-    const parts = [];
-    if (filters.search) parts.push(`matching "${filters.search}"`);
-    if (filters.propertyType?.length)
-      parts.push(filters.propertyType.join(", "));
-    if (filters.bhk?.length) parts.push(`${filters.bhk.join(", ")} BHK`);
-    if (filters.furnishing?.length) parts.push(filters.furnishing.join(", "));
-    if (filters.facing?.length) parts.push(filters.facing.join(", "));
-    if (filters.parkings?.length) parts.push(filters.parkings.join(", "));
-    if (filters.possessionStatus?.length)parts.push(filters.possessionStatus.join(", "));
-    if (filters.floorLabel?.length) parts.push(filters.floorLabel.join(", "));
-    return parts.length
-      ? `Filtered by: ${parts.join(" · ")}`
-      : "Explore our curated selection of premium properties";
-  };
-
   return (
-    <div className="results-header">
+    <div className="results-header skyline-on-navy">
+      <HeroSkyline />
       <div className="results-info">
-        <h2>
+        <h1>
           {isLoading ? (
             <Skeleton width={220} height={28} />
           ) : (
@@ -44,10 +31,10 @@ const ResultsHeader = ({
               <span className="results-count">{totalMatched.toLocaleString()}</span>{" "}
               {totalMatched === 1 ? "Property" : "Properties"}
               {filters.city && (
-                <span className="results-location"> in {filters.city}</span>
+                <span> in {filters.city}</span>
               )}
               {filters.locality?.length === 1 && (
-                <span className="results-location">, {filters.locality[0]}</span>
+                <span>, {filters.locality[0]}</span>
               )}
               {isFetching && !isLoading && (
                 <Loader2
@@ -57,18 +44,15 @@ const ResultsHeader = ({
               )}
             </>
           )}
-        </h2>
+        </h1>
 
         <p className="results-subtitle">
           {isLoading ? (
             <Skeleton width={280} height={16} />
           ) : totalMatched > 0 ? (
             <>
-              <span className="results-range">
-                Showing {from}–{to} of {totalMatched.toLocaleString()}
-              </span>
-              <span className="results-divider">·</span>
-              <span className="results-context">{buildSubtitle()}</span>
+              Showing {from}–{to} of {totalMatched.toLocaleString()}
+              {filters.search && ` matching "${filters.search}"`}
             </>
           ) : (
             "No properties match your current filters"
@@ -78,20 +62,14 @@ const ResultsHeader = ({
 
       <div className="results-controls">
         <div className="sort-dropdown">
-          <label htmlFor="sort-by">Sort by</label>
-          <div className="select-wrapper">
-            <select
-              id="sort-by"
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value)}
-              disabled={isLoading}
-            >
-              {SORT_OPTIONS.map(({ value, label }) => (
-                <option key={value} value={value}>{label}</option>
-              ))}
-            </select>
-            <ChevronDown className="dropdown-arrow" size={16} />
-          </div>
+          <span className="sort-dropdown__label" aria-hidden="true">Sort by</span>
+          <SelectMenu
+            label="Sort by"
+            options={SORT_OPTIONS}
+            value={sortBy}
+            onChange={setSortBy}
+            disabled={isLoading}
+          />
         </div>
       </div>
     </div>

@@ -1,755 +1,384 @@
-/* ========================
-   Global Page Layout
-======================== */
+/* Properties page: navy banner, sticky filter card, property cards.
+   Values come from src/styles/tokens.css. The card has its own PropertyCard.css. */
+
+/* ── Page ── */
+html:has(.properties-page) {
+  background:
+    radial-gradient(ellipse 45% 40% at 95% 5%, color-mix(in srgb, var(--color-primary-light) 20%, transparent), transparent) fixed,
+    radial-gradient(ellipse 45% 45% at 5% 95%, color-mix(in srgb, var(--color-primary) 12%, transparent), transparent) fixed,
+    var(--color-surface-subtle);
+}
+
+html:has(.properties-page) body { background: none; }
+
+/* Same width as the footer */
 .properties-page {
-  height: 100vh;
-  overflow: hidden;
-  background: var(--color-bg-page);
-  color: var(--color-ink);
-}
-
-/* ========================
-   Main Content
-======================== */
-.main-content-container {
-  display: flex;
-  height: calc(109vh - 73px);
-  gap: 1.5rem;
-  max-width: 1680px;
-  margin: 0 auto;
-  padding: 1rem;
-  overflow: hidden;
   box-sizing: border-box;
+  max-width: calc(1400px + 2 * var(--page-gutter));
+  margin: 0 auto;
+  padding: 0 var(--page-gutter) var(--space-6);
+  color: var(--color-ink);
+  font-family: var(--font-body);
 }
 
-/* ========================
-   Filters column — desktop sticky sidebar
-======================== */
-.filters-column {
-  width: 300px;
-  min-width: 300px;
-  flex-shrink: 0;
-  max-height: calc(100vh - 90px);
-  overflow: hidden;
-  border-radius: var(--radius-md);
-}
+.properties-page button,
+.properties-page input,
+.properties-page select { font-family: inherit; }
 
-/* These only activate inside responsive breakpoints — hidden on desktop */
-.filter-drawer-header { display: none; }
-.overlay-backdrop     { display: none; }
-.mobile-filter-bar    { display: none; }
-.contact-sheet        { display: none; }
-
-/* ========================
-   Property list container
-======================== */
-.property-list-container {
-  flex: 1;
-  min-width: 0;
-  height: 100%;
-  overflow-y: auto;
-  padding-right: 0.5rem;
-}
-
-/* ========================
-   Results Section
-======================== */
+/* ── Banner (ResultsHeader.jsx) ── */
 .results-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  margin-bottom: 1.5rem;
-  margin-top: 1.5rem;
-  flex-wrap: wrap;
-  gap: 1rem;
-}
-
-.results-info h2 {
-  font-weight: var(--weight-semibold);
-  color: var(--color-text-primary);
-  margin: 0 0 0.25rem 0;
-}
-
-.results-info p {
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
-  margin: 0;
-}
-
-.results-controls {
-  display: flex;
-  align-items: center;
-}
-
-.sort-dropdown {
   position: relative;
+  isolation: isolate; /* the skyline (z-index -1) stays inside */
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-5);
+  overflow: hidden;
+  margin-bottom: var(--space-4);
+  padding: var(--space-5) var(--space-6);
+  border-radius: calc(var(--radius-lg) + var(--space-3));
+  background: var(--color-primary-deep);
+  color: var(--color-on-dark);
+
+  /* react-loading-skeleton colours on navy */
+  --base-color: var(--color-on-dark-fill);
+  --highlight-color: var(--color-on-dark-line);
 }
 
-.sort-dropdown label {
+/* Fades out on the left, behind the title */
+.results-header .hero-skyline {
+  height: 100%;
+  opacity: 0.6;
+  mask-image: linear-gradient(to right, transparent 25%, var(--color-ink) 65%);
+}
+
+.results-info { min-width: 0; }
+
+.results-info h1 {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-display);
+  line-height: 1.2;
+  color: var(--color-on-dark);
+}
+
+.results-count { font-variant-numeric: tabular-nums; }
+
+.results-subtitle {
+  margin: var(--space-1) 0 0;
   font-size: var(--text-sm);
-  color: var(--color-ink-muted);
+  color: var(--color-on-dark-muted);
+  overflow-wrap: anywhere;
+}
+
+.results-fetching-spinner {
+  margin-left: var(--space-2);
+  vertical-align: middle;
+  animation: properties-spin 1s linear infinite;
+}
+
+@keyframes properties-spin { to { transform: rotate(360deg); } }
+
+/* ── Sort (banner on desktop, sticky bar below 1024px) ── */
+.sort-dropdown {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-4);
+  border: 1px solid var(--color-on-dark-line);
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--color-primary-deep) 80%, transparent);
+}
+
+.sort-dropdown__label {
+  font-size: var(--text-sm);
+  color: var(--color-on-dark-muted);
   white-space: nowrap;
 }
 
-.sort-dropdown select {
-  padding: 0.5rem 2rem 0.5rem 0.75rem;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--color-text-disabled);
-  font-size: var(--text-sm);
-  appearance: none;
-  background: var(--color-surface);
-  cursor: pointer;
-  min-width: 150px;
-}
+.sort-dropdown .select-menu { width: 190px; }
+.sort-dropdown .select-menu:focus-visible { outline-color: var(--color-on-dark); }
 
-.sort-dropdown select:focus {
-  outline: none;
-  border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 10%, transparent);
-}
-
-.sort-dropdown .dropdown-arrow {
-  position: absolute;
-  right: 10px;
-  top: 50%;
-  transform: translateY(-50%);
-  color: var(--color-text-muted);
-  pointer-events: none;
-}
-
-.results-count    { font-variant-numeric: tabular-nums; }
-.results-location { color: var(--color-primary); }
-
-.results-subtitle {
+/* ── Layout ── */
+.properties-layout {
   display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
-  margin: 0;
+  align-items: flex-start;
+  gap: var(--space-4);
 }
 
-.results-range   { font-weight: var(--weight-medium); color: var(--color-text-secondary); }
-.results-divider { color: var(--color-text-disabled); }
-.results-context { color: var(--color-text-muted); font-style: italic; }
-
-.results-fetching-spinner {
-  display: inline-block;
-  margin-left: 0.5rem;
-  color: var(--color-primary);
-  animation: spin 1s linear infinite;
-  vertical-align: middle;
+/* Filters stay in view while the page scrolls; the card scrolls inside. */
+.filters-column {
+  position: sticky;
+  top: calc(var(--site-header-height) + var(--space-3));
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  width: 300px;
+  max-height: calc(100vh - var(--site-header-height) - var(--space-5) - var(--compare-bar-height, 0px));
+  overflow: hidden;
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
 }
 
-/* ========================
-   Active Filters
-======================== */
+.property-list-container { flex: 1; min-width: 0; }
+
+/* Only used below 1024px */
+.filter-drawer-header,
+.overlay-backdrop,
+.mobile-filter-bar { display: none; }
+
+/* ── Active filter chips ── */
 .active-filters-container {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.6rem;
-  margin-bottom: 1.5rem;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
 }
 
 .active-filter {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
-  padding: 0.4rem 0.75rem;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-3);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
   font-size: var(--text-help);
-  border-radius: 20px;
-  background: var(--color-surface-tint);
-  border: 1px solid var(--color-surface-tint-strong);
-  color: var(--color-primary);
+  color: var(--color-ink);
+  white-space: nowrap;
 }
+
+.active-filter strong { font-weight: var(--weight-medium); color: var(--color-ink-muted); }
 
 .active-filter button {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
   background: none;
-  border: none;
+  color: var(--color-ink-muted);
   cursor: pointer;
-  font-size: var(--text-md);
-  color: inherit;
+  transition: background var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
 }
+
+.active-filter button:hover { background: var(--color-primary); color: var(--color-on-dark); }
 
 .clear-all-filters {
+  padding: var(--space-1) var(--space-2);
+  border: 0;
   background: none;
-  border: none;
-  color: var(--color-accent-red);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-medium);
-  cursor: pointer;
-}
-.clear-all-filters:hover { background: var(--color-accent-red-bg); }
-
-/* ========================
-   Property List
-======================== */
-.property-list {
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
-}
-
-/* ========================
-   Compare Toast
-======================== */
-.compare-toast {
-  position: fixed;
-  bottom: 1.5rem;
-  right: 1.5rem;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.8rem 1.2rem;
-  background: var(--color-surface);
-  border-radius: var(--radius-sm);
-  border-left: 4px solid var(--color-primary);
-  box-shadow: var(--shadow-md);
-  z-index: 1000;
-  animation: slideUp var(--dur-medium) ease;
-}
-
-.toast-progress {
-  position: absolute;
-  bottom: 0; left: 0;
-  height: 3px; width: 100%;
-  background: var(--color-border);
-}
-.toast-progress::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: var(--color-primary);
-  animation: progressBar 3s linear forwards;
-}
-
-/* ========================
-   Contact Form & Side View Container
-======================== */
-.contact-and-sideview {
-  width: 380px;
-  min-width: 380px;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-  overflow-y: auto;
-  padding-right: 0.5rem;
-}
-.contact-and-sideview::-webkit-scrollbar { width: 6px; }
-.contact-and-sideview::-webkit-scrollbar-thumb { background: transparent; border-radius: 3px; }
-
-/* ========================
-   Project Side View
-======================== */
-.sideProjectsView {
-  background: var(--color-surface);
-  border-radius: var(--radius-md);
-  padding: 1.5rem;
-  height: fit-content;
-  box-shadow: var(--shadow-md);
-  border: 1px solid var(--color-line);
-}
-
-/* ========================
-   Smart Contact Form Styles
-======================== */
-.smart-contact-form { padding: 0.5rem 0; }
-.form-group { margin-bottom: 1.25rem; }
-.form-group label {
-  display: block;
-  font-size: var(--text-sm);
-  font-weight: var(--weight-medium);
-  color: var(--color-text-secondary);
-  margin-bottom: 0.5rem;
-}
-.form-group input,
-.form-group textarea,
-.form-group select {
-  width: 100%;
-  padding: 0.875rem 1rem;
-  border: 1px solid var(--color-text-disabled);
-  border-radius: var(--radius-sm);
-  font-size: var(--text-md);
-  transition: all var(--dur-medium) ease;
-  background: var(--color-surface-subtle);
-}
-.form-group input:focus,
-.form-group textarea:focus,
-.form-group select:focus {
-  outline: none;
-  border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 10%, transparent);
-  background: var(--color-surface);
-}
-.form-submit-btn {
-  background: var(--color-primary);
-  color: white;
-  border: none;
-  padding: 1rem 1.5rem;
-  border-radius: var(--radius-sm);
-  font-size: var(--text-md);
+  color: var(--color-primary);
+  font-size: var(--text-help);
   font-weight: var(--weight-semibold);
+  white-space: nowrap;
   cursor: pointer;
-  width: 100%;
-  transition: all var(--dur-medium) ease;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
 }
-.form-submit-btn:hover {
-  background: var(--color-primary-dark);
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-brand);
+
+.clear-all-filters:hover { text-decoration: underline; }
+
+.active-filter button:focus-visible,
+.clear-all-filters:focus-visible,
+.reset-filters-btn:focus-visible,
+.mobile-filter-btn:focus-visible,
+.filter-drawer-back:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
 }
-.form-submit-btn:active { transform: translateY(0); }
 
-.contact-form-content ::-webkit-scrollbar { width: 6px; }
-.contact-form-content ::-webkit-scrollbar-track { background: var(--color-line); border-radius: 3px; }
-.contact-form-content ::-webkit-scrollbar-thumb { background: var(--color-line-strong); border-radius: 3px; }
-.contact-form-content ::-webkit-scrollbar-thumb:hover { background: var(--color-primary-light); }
+/* ── List ── */
+.property-list { display: grid; gap: var(--space-4); }
 
-.form-success { text-align: center; padding: 2rem 1rem; color: var(--color-success); }
-.form-success-icon { font-size: 3rem; margin-bottom: 1rem; color: var(--color-success); }
+.property-list > [role="status"] { margin: 0; color: var(--color-ink-muted); }
+/* Empty until a slow load; stays rendered so screen readers announce it */
+.property-list > [role="status"]:empty { margin-bottom: calc(-1 * var(--space-4)); }
 
-/* ========================
-   States
-======================== */
-.loading { text-align: center; padding: 3rem; color: var(--color-primary); }
-.loading-spinner {
-  border: 3px solid var(--color-border-subtle);
-  border-top: 3px solid var(--color-primary);
-  border-radius: 50%;
-  width: 32px; height: 32px;
-  animation: spin 0.7s linear infinite;
-  margin: 0 auto 1rem;
-}
-.empty-state {
-  text-align: center;
-  padding: 3rem 2rem;
+.property-card-skeleton {
+  padding: var(--space-4);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
   background: var(--color-surface);
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--color-border);
 }
-.empty-state h3 { color: var(--color-text-secondary); margin: 0 0 0.5rem 0; }
-.empty-state p  { color: var(--color-text-muted); margin: 0 0 1.5rem 0; }
+
+/* ── Empty / error (scoped: the profile page has its own .empty-state) ── */
+.properties-page .empty-state {
+  padding: var(--space-7) var(--space-5);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  text-align: center;
+}
+
+.properties-page .filters-column .empty-state {
+  padding: var(--space-4);
+  border-width: 0 0 1px;
+  border-radius: 0;
+}
+
+.properties-page .empty-state h3 {
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-heading);
+  font-size: var(--text-lg);
+  color: var(--color-ink);
+}
+
+.properties-page .empty-state p { margin: 0 0 var(--space-4); color: var(--color-ink-muted); }
+
 .reset-filters-btn {
+  height: var(--control-height);
+  padding: 0 var(--space-5);
+  border: 0;
+  border-radius: var(--radius-full);
   background: var(--color-primary);
   color: var(--color-on-dark);
-  padding: 0.75rem 1.5rem;
-  border: none;
-  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
   cursor: pointer;
-  font-weight: var(--weight-medium);
-  transition: background 0.2s ease;
+  transition: background var(--dur-fast) var(--ease-out);
 }
+
 .reset-filters-btn:hover { background: var(--color-primary-dark); }
 
-/* ========================
-   Animations
-======================== */
-@keyframes slideUp {
-  from { transform: translateY(30px); opacity: 0; }
-  to   { transform: translateY(0); opacity: 1; }
-}
-@keyframes progressBar {
-  from { transform: translateX(-100%); }
-  to   { transform: translateX(0); }
-}
-@keyframes spin {
-  to { transform: rotate(360deg); }
-}
-
-
-/* ═══════════════════════════════════════════════════════════════════════════
-   RESPONSIVENESS
-
-   1400px  slim sidebars slightly
-   1200px  slim more
-   1024px  right sidebar wraps below as a row
-   1023px  TABLET: filter drawer + mobile top bar (Filters | Sort | Enquire)
-            contact form moves into a bottom sheet
-    767px  MOBILE: drawer full-width, sheet taller, larger tap targets
-═══════════════════════════════════════════════════════════════════════════ */
-
-@media (max-width: 1400px) {
-  .filters-column       { width: 270px; min-width: 270px; }
-  .contact-and-sideview { width: 340px; min-width: 340px; }
-}
-
-@media (max-width: 1200px) {
-  .main-content-container { gap: 1rem; }
-  .filters-column         { width: 240px; min-width: 240px; }
-  .contact-and-sideview   { width: 300px; min-width: 300px; }
-}
-
-@media (max-width: 1024px) {
-  .main-content-container { flex-wrap: wrap; }
-  .filters-column         { width: 260px; min-width: 260px; }
-  .property-list-container { flex: 1; min-width: 0; }
-
-  .contact-and-sideview {
-    width: 100%;
-    min-width: 100%;
-    flex-direction: row;
-    flex-wrap: wrap;
-    margin-top: 1rem;
-    height: auto;
-    overflow-y: visible;
-  }
-  .contact-and-sideview > * { flex: 1 1 320px; }
-}
-
-
-/* ─────────────────────────────────────────────────────────────────────────
-   TABLET  ≤ 1023px
-   • Page becomes naturally scrolling (no fixed height)
-   • FilterPanel: left slide-in drawer (300px on tablet, full-width on mobile)
-   • Mobile top bar replaces FilterPanel sidebar:
-       [ Filters pill ]  [ Sort select — flex:1 ]  [ Enquire button ]
-   • SmartContactForm: bottom sheet slides up from the bottom (~85vh)
-   • Right sidebar hidden entirely (.contact-and-sideview display:none)
-   • Desktop ResultsHeader sort control hidden (mobile bar has its own)
-   • Active filter chips scroll horizontally (no wrap)
-───────────────────────────────────────────────────────────────────────── */
-
+/* ── Tablet and phone: filters become a drawer, sort moves to a sticky bar ── */
 @media (max-width: 1023px) {
+  .properties-layout { display: block; }
 
-  /* ── Page layout ── */
-  .properties-page {
-    height: auto;
-    overflow: visible;
-  }
+  .results-controls { display: none; }
 
-  .main-content-container {
-    flex-direction: column;
-    height: auto;
-    overflow: visible;
-    padding: 0.75rem;
-    gap: 0;
-  }
-
-  /* ── Shared dimming backdrop ──
-     Sits behind the filter drawer AND the contact sheet.
-     z-index: 399 keeps it below both overlays (400 / 500).
-  ── */
   .overlay-backdrop {
     display: block;
     position: fixed;
     inset: 0;
-    z-index: 399;
-    background: color-mix(in srgb, var(--color-ink) 48%, transparent);
+    z-index: 1100; /* above the site header (1000) */
+    background: var(--color-overlay);
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.25s ease;
-  }
-  .overlay-backdrop--visible {
-    opacity: 1;
-    pointer-events: auto;
+    transition: opacity var(--dur-medium) var(--ease-out);
   }
 
-  /* ── Filter drawer ──
-     Slides in from the left. 300px wide on tablet (partial).
-     Full-width override applied in the ≤767px block below.
-  ── */
+  .overlay-backdrop--visible { opacity: 1; pointer-events: auto; }
+
+  /* visibility keeps the closed drawer out of the Tab order */
   .filters-column {
     position: fixed;
-    top: 0; left: 0; bottom: 0;
-    z-index: 400;
-    width: 300px;
-    min-width: 300px;
-    max-height: 100vh;
-    background: var(--color-surface);
-    border-radius: 0 var(--radius-md) var(--radius-md) 0;
-    box-shadow: 4px 0 24px color-mix(in srgb, var(--color-ink) 12%, transparent);
+    inset: 0 auto 0 0;
+    z-index: 1101;
+    width: min(360px, 100%);
+    max-height: none;
+    border: 0;
+    border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
     transform: translateX(-100%);
-    transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
+    visibility: hidden;
+    transition: transform var(--dur-medium) var(--ease-out), visibility 0s var(--dur-medium);
   }
-  .filters-column.filters-open { transform: translateX(0); }
 
-  /* Drawer close bar */
+  .filters-column.filters-open {
+    transform: none;
+    visibility: visible;
+    transition-delay: 0s;
+  }
+
   .filter-drawer-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 0.875rem 1rem;
-    border-bottom: 1px solid var(--color-border);
     flex-shrink: 0;
-    background: var(--color-surface);
+    min-height: 56px;
+    padding: 0 var(--space-4);
+    background: var(--color-primary-deep);
+    color: var(--color-on-dark);
   }
+
   .filter-drawer-back {
     display: flex;
     align-items: center;
     gap: var(--space-1);
+    min-height: var(--control-height);
+    padding: 0;
+    border: 0;
     background: none;
-    border: none;
-    cursor: pointer;
+    color: inherit;
     font-size: var(--text-sm);
     font-weight: var(--weight-semibold);
-    color: var(--color-primary);
-    padding: 0;
-    line-height: 1;
+    cursor: pointer;
   }
-  .filter-drawer-back:hover { color: var(--color-primary-dark); }
+
+  .filter-drawer-back:focus-visible { outline-color: var(--color-on-dark); }
 
   .filter-drawer-chip-count {
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-full);
+    background: var(--color-surface);
+    color: var(--color-primary-deep);
     font-size: var(--text-xs);
     font-weight: var(--weight-semibold);
-    padding: 0.2rem 0.6rem;
-    border-radius: 20px;
-    background: var(--color-surface-tint);
-    color: var(--color-primary);
-    border: 1px solid var(--color-surface-tint-strong);
   }
 
-  /* FilterPanel inside the drawer */
-  .filters-column .filter-panel {
-    width: 100%;
-    min-width: 0;
-    border-right: none;
-    flex: 1;
-    overflow: hidden;
-  }
-
-  /* ── Mobile top bar ──
-     Row: [ Filters pill ]  [ Sort — flex:1 ]  [ Enquire pill ]
-     Sticky at top, blurred glass background.
-  ── */
   .mobile-filter-bar {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
     position: sticky;
-    top: 0;
+    top: calc(var(--site-header-height) + var(--space-2));
     z-index: 50;
-    background: color-mix(in srgb, var(--color-on-dark) 96%, transparent);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    padding: 0.7rem 0;
-    margin-bottom: 0.75rem;
-    border-bottom: 1px solid var(--color-border);
+    display: flex;
+    gap: var(--space-2);
+    margin-bottom: var(--space-3);
+    padding: var(--space-1);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-full);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-md);
   }
 
-  /* Filters pill */
   .mobile-filter-btn {
     display: flex;
     align-items: center;
-    gap: 0.4rem;
-    border: 1.5px solid var(--color-primary);
+    flex-shrink: 0;
+    gap: var(--space-2);
+    height: var(--control-height);
+    padding: 0 var(--space-4);
+    border: 0;
+    border-radius: var(--radius-full);
+    background: var(--color-primary);
+    color: var(--color-on-dark);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+    cursor: pointer;
+  }
+
+  .mobile-filter-count {
+    display: grid;
+    place-items: center;
+    min-width: 20px;
+    height: 20px;
+    border-radius: var(--radius-full);
     background: var(--color-surface);
     color: var(--color-primary);
-    border-radius: var(--radius-full);
-    padding: 0.58rem 0.9rem;
-    font-size: var(--text-help);
-    font-weight: var(--weight-semibold);
-    cursor: pointer;
-    white-space: nowrap;
-    flex-shrink: 0;
-    line-height: 1;
-    transition: background var(--dur-fast), color var(--dur-fast);
-  }
-  .mobile-filter-btn.has-filters {
-    background: var(--color-primary);
-    color: var(--color-on-dark);
-  }
-
-  /* Active filter count badge inside Filters button */
-  .mobile-filter-count {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 17px;
-    height: 17px;
-    padding: 0 3px;
-    border-radius: var(--radius-sm);
     font-size: var(--text-xs);
     font-weight: var(--weight-bold);
-    line-height: 1;
-    background: color-mix(in srgb, var(--color-on-dark) 35%, transparent);
-    color: inherit;
-  }
-  .mobile-filter-btn:not(.has-filters) .mobile-filter-count {
-    background: var(--color-primary);
-    color: var(--color-on-dark);
   }
 
-  /* Sort select — eats all remaining horizontal space */
-  .mobile-sort-select {
-    flex: 1;
-    min-width: 0;
-    border-radius: var(--radius-md);
-    border: 1px solid var(--color-text-disabled);
-    background: var(--color-surface);
-    padding: 0.58rem 0.75rem;
-    font-size: var(--text-sm);
-    color: var(--color-text-secondary);
-    appearance: none;
-    cursor: pointer;
-    transition: border-color var(--dur-fast);
-  }
-  .mobile-sort-select:focus {
-    outline: none;
-    border-color: var(--color-primary);
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-primary) 10%, transparent);
-  }
+  .mobile-sort-select { flex: 1; border-color: transparent; }
 
-  /* Enquire pill — mirrors Filters pill, purple filled */
-  .mobile-enquire-btn {
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-    background: var(--color-primary);
-    color: var(--color-on-dark);
-    border: none;
-    border-radius: var(--radius-full);
-    padding: 0.58rem 0.9rem;
-    font-size: var(--text-help);
-    font-weight: var(--weight-semibold);
-    cursor: pointer;
-    white-space: nowrap;
-    flex-shrink: 0;
-    line-height: 1;
-    transition: background var(--dur-fast);
-  }
-  .mobile-enquire-btn:hover { background: var(--color-primary-dark); }
-
-  /* ── Property list ── */
-  .property-list-container {
-    width: 100%;
-    height: auto;
-    overflow-y: visible;
-    padding-right: 0;
-  }
-
-  /* Hide desktop sort dropdown (mobile bar has its own) */
-  .results-header .results-controls { display: none; }
-  .results-header { margin-top: 0; margin-bottom: 1rem; }
-
-  /* Active filter chips: single scrollable row, no wrap */
+  /* One row that scrolls sideways */
   .active-filters-container {
     flex-wrap: nowrap;
     overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    padding-bottom: var(--space-1);
+    margin-bottom: var(--space-3);
     scrollbar-width: none;
-    gap: 0.5rem;
-    margin-bottom: 1rem;
   }
+
   .active-filters-container::-webkit-scrollbar { display: none; }
   .active-filter { flex-shrink: 0; }
-
-  /* ── Right sidebar hidden — SmartContactForm lives in the sheet below ── */
-  .contact-and-sideview { display: none; }
-
-  /* ════════════════════════════════════════════════════
-     CONTACT BOTTOM SHEET
-     Slides up from the bottom to cover ~85vh.
-     SmartContactForm renders inside .contact-sheet__body.
-     z-index: 500 — above backdrop (399) and drawer (400).
-  ════════════════════════════════════════════════════ */
-  .contact-sheet {
-    display: flex;
-    flex-direction: column;
-    position: fixed;
-    bottom: 0; left: 0; right: 0;
-    z-index: 500;
-    height: 85vh;
-    background: var(--color-surface);
-    border-radius: 20px 20px 0 0;
-    box-shadow: var(--shadow-lg);
-    /* Offscreen by default, slides up when open */
-    transform: translateY(100%);
-    transition: transform 0.32s cubic-bezier(0.4, 0, 0.2, 1);
-    overflow: hidden;
-  }
-  .contact-sheet--open { transform: translateY(0); }
-
-  /* Visual drag handle */
-  .contact-sheet__handle {
-    width: 40px;
-    height: 4px;
-    border-radius: 2px;
-    background: var(--color-text-disabled);
-    margin: var(--space-3) auto 0;
-    flex-shrink: 0;
-  }
-
-  /* Sheet header: title + close button */
-  .contact-sheet__header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0.875rem 1.25rem;
-    border-bottom: 1px solid var(--color-line);
-    flex-shrink: 0;
-  }
-  .contact-sheet__title {
-    font-size: var(--text-body);
-    font-weight: var(--weight-semibold);
-    color: var(--color-text-primary);
-  }
-  .contact-sheet__close {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 32px;
-    height: 32px;
-    background: var(--color-surface-active);
-    border: none;
-    border-radius: 50%;
-    cursor: pointer;
-    color: var(--color-text-muted);
-    transition: background var(--dur-fast), color var(--dur-fast);
-  }
-  .contact-sheet__close:hover { background: var(--color-border); color: var(--color-text-secondary); }
-
-  /* Scrollable form area inside the sheet */
-  .contact-sheet__body {
-    flex: 1;
-    overflow-y: auto;
-    padding: 1rem 1.25rem 2rem;
-    overscroll-behavior: contain;
-    -webkit-overflow-scrolling: touch;
-  }
-  .contact-sheet__body::-webkit-scrollbar { width: 4px; }
-  .contact-sheet__body::-webkit-scrollbar-thumb { background: var(--color-line); border-radius: 2px; }
 }
 
-
-/* ─────────────────────────────────────────────────────────────────────────
-   MOBILE  ≤ 767px
-   Filter drawer goes full-width (feels more native on phones).
-   Sheet height increases. Slightly larger tap targets.
-───────────────────────────────────────────────────────────────────────── */
-
-@media (max-width: 767px) {
-
-  .main-content-container { padding: var(--space-2) var(--page-gutter); }
-
-  /* Full-width drawer — no partial peek on phones */
-  .filters-column {
-    width: 100%;
-    min-width: 100%;
-    border-radius: 0;
-    box-shadow: none;
-  }
-
-  /* Taller sheet on phones so keyboard doesn't obscure fields */
-  .contact-sheet { height: 92vh; }
-
-  /* Larger tap targets for the top bar buttons */
-  .mobile-filter-btn,
-  .mobile-enquire-btn { padding: 0.65rem var(--space-3); }
-
-  .results-info h2  { font-size: var(--text-md); }
-  .results-subtitle { font-size: var(--text-xs); }
-  .active-filter    { font-size: var(--text-xs); padding: 0.35rem 0.6rem; }
+@media (max-width: 600px) {
+  .results-header { padding: var(--space-4) var(--space-5); border-radius: var(--radius-lg); }
+  .results-info h1 { font-size: var(--text-xl); }
 }

@@ -4,6 +4,7 @@ import React from "react";
 // here too instead of a local formatPrice avoids duplicate lakh/crore logic and the
 // react-refresh lint error that came from exporting a non-component helper from this file.
 import { formatCurrencyShort } from "../../../../utils/formatters";
+import SelectMenu from "../../../../shared/SelectMenu/SelectMenu";
 import "./BudgetFilter.css";
 
 /**
@@ -28,6 +29,10 @@ const MAX_FLOOR = 1;
 
 const labelFor = (i) =>
   i === 0 ? "Min" : i === LAST ? "Max" : formatCurrencyShort(STEPS[i]);
+
+const LADDER = STEPS.map((_, i) => ({ value: i, label: labelFor(i) }));
+const MIN_OPTIONS = LADDER.slice(0, LAST);
+const MAX_OPTIONS = LADDER.slice(1);
 
 // price -> ladder index. A price that isn't a ladder step (a shared link, or a
 // value read from typed search text such as "under 72 lakh") snaps to the nearest
@@ -73,35 +78,23 @@ const BudgetFilter = ({ value, onChange, onDone }) => {
     <div className="budget-filter">
       {/* Dropdowns */}
       <div className="bf-selects">
-        <select
+        <SelectMenu
           className="bf-select"
+          label="Minimum budget"
+          options={MIN_OPTIONS}
           value={minIdx}
-          onChange={(e) => setMin(Number(e.target.value))}
-          aria-label="Minimum budget"
-        >
-          {STEPS.slice(0, LAST).map((_, i) => (
-            <option key={i} value={i}>
-              {labelFor(i)}
-            </option>
-          ))}
-        </select>
+          onChange={setMin}
+        />
 
         <span className="bf-to">to</span>
 
-        <select
+        <SelectMenu
           className="bf-select"
+          label="Maximum budget"
+          options={MAX_OPTIONS}
           value={maxIdx}
-          onChange={(e) => setMax(Number(e.target.value))}
-          aria-label="Maximum budget"
-        >
-          {STEPS.map((_, i) =>
-            i === 0 ? null : (
-              <option key={i} value={i}>
-                {labelFor(i)}
-              </option>
-            )
-          )}
-        </select>
+          onChange={setMax}
+        />
       </div>
 
       {/* Dual slider — two native ranges stacked on one track */}

@@ -61,6 +61,7 @@ const groupedProject = {
 
 const getTiles = (container) => Array.from(container.querySelectorAll(".pc-config-tile"));
 const getMetaRow = (container) => container.querySelector(".pc-meta-row");
+const getFacts = (container) => Array.from(getMetaRow(container).children, (li) => li.textContent);
 
 describe("PropertyCard — single-unit (flat property, today's behavior)", () => {
   it("renders the flat property's own fields as a single configuration tile", () => {
@@ -74,7 +75,7 @@ describe("PropertyCard — single-unit (flat property, today's behavior)", () =>
     expect(tiles[0]).toHaveTextContent("₹50 L");
     expect(tiles[0]).toHaveTextContent("1200 sqft");
 
-    expect(getMetaRow(container)).toHaveTextContent("1 Parking · 2 Bath · East Facing");
+    expect(getFacts(container)).toEqual(["1 Parking", "2 Bath", "East Facing"]);
     // No "Starting From" range badge for a single unit.
     expect(screen.queryByText(/Starting From/i)).not.toBeInTheDocument();
     // No scroll-nav arrows when there's only one tile.
@@ -130,7 +131,7 @@ describe("PropertyCard — single-unit (flat property, today's behavior)", () =>
         .join(", ")
     );
     expect(img.getAttribute("sizes")).toBe(
-      "(max-width: 768px) 100vw, (max-width: 900px) 220px, (max-width: 1100px) 250px, 280px"
+      "(max-width: 600px) 100vw, 240px"
     );
     expect(img).toHaveAttribute("loading", "lazy");
   });
@@ -188,7 +189,7 @@ describe("PropertyCard — single-unit (flat property, today's behavior)", () =>
     expect(container.querySelector("img.pc-img").getAttribute("src")).not.toBe("https://cdn.test/a.jpg");
   });
 
-  it("combines possession status, units, parking, bathrooms, facing and furnishing into one compact meta line", () => {
+  it("combines possession status, units, parking, bathrooms, facing and furnishing into one row of facts", () => {
     const { container } = renderCard({
       property: {
         ...flatProperty,
@@ -199,9 +200,9 @@ describe("PropertyCard — single-unit (flat property, today's behavior)", () =>
       },
     });
 
-    expect(getMetaRow(container)).toHaveTextContent(
-      "Under Construction · Jun 2029 · 820 Units · 1 Parking · 2 Bath · East Facing · Semi Furnished"
-    );
+    expect(getFacts(container)).toEqual([
+      "Under Construction · Jun 2029", "820 Units", "1 Parking", "2 Bath", "East Facing", "Semi Furnished",
+    ]);
     // Not duplicated in the bottom meta strip.
     expect(container.querySelectorAll(".pc-meta-strip .pc-meta-item")).toHaveLength(1); // just "By Acme Developers"
   });
@@ -232,8 +233,9 @@ describe("PropertyCard — grouped project (multiple units, one tile each)", () 
     expect(tiles[0]).toHaveAttribute("aria-pressed", "true");
     expect(tiles[1]).toHaveAttribute("aria-pressed", "false");
     expect(tiles[2]).toHaveAttribute("aria-pressed", "false");
-    expect(screen.getByText(/Starting From/)).toBeInTheDocument();
-    expect(getMetaRow(container)).toHaveTextContent("1 Parking · 2 Bath · North Facing");
+    // The cheapest unit is selected, so the amount isn't repeated in the label.
+    expect(screen.getByText("Starting From")).toBeInTheDocument();
+    expect(getFacts(container)).toEqual(["1 Parking", "2 Bath", "North Facing"]);
   });
 
   it("selecting a different tile swaps price/bathrooms/facing/parking and the nav target", () => {
@@ -244,8 +246,9 @@ describe("PropertyCard — grouped project (multiple units, one tile each)", () 
 
     expect(tiles[2]).toHaveAttribute("aria-pressed", "true");
     expect(tiles[0]).toHaveAttribute("aria-pressed", "false");
-    expect(getMetaRow(container)).toHaveTextContent("2 Parking · 3 Bath · West Facing");
+    expect(getFacts(container)).toEqual(["2 Parking", "3 Bath", "West Facing"]);
     expect(screen.getByText("₹9.63 Cr")).toBeInTheDocument();
+    expect(screen.getByText("Starting From ₹5.05 Cr")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: /Property: Vian/i }));
     expect(navigateMock).toHaveBeenCalledWith("/property/unit-4bhk");
@@ -265,7 +268,7 @@ describe("PropertyCard — grouped project (multiple units, one tile each)", () 
     expect(screen.getByRole("button", { name: /Compared/ })).toBeInTheDocument();
 
     fireEvent.click(screen.getByLabelText("Save"));
-    expect(toggleHeart).toHaveBeenCalledWith("unit-4bhk");
+    expect(toggleHeart).toHaveBeenCalledWith("unit-4bhk", expect.any(HTMLElement));
 
     fireEvent.click(screen.getByRole("button", { name: /Compared/ }));
     expect(addToCompare).toHaveBeenCalledWith(expect.objectContaining({ _id: "unit-4bhk", bhk: 4, price: 96_300_000 }));
@@ -334,6 +337,23 @@ describe("PropertyCard — grouped project (multiple units, one tile each)", () 
     row.scrollBy = scrollBySpy;
     fireEvent.click(container.querySelector(".pc-config-nav--next"));
     expect(scrollBySpy).toHaveBeenCalledWith(expect.objectContaining({ left: 180 }));
+  });
+});
+
+describe("PropertyCard — short card", () => {
+  it("does not show the listing's description", () => {
+    renderCard({ property: flatProperty });
+    expect(screen.queryByText("A lovely home.")).not.toBeInTheDocument();
+  });
+
+  it("Contact opens the selected property, where the enquiry form is", () => {
+    navigateMock.mockClear();
+    const { container } = renderCard({ property: groupedProject });
+    fireEvent.click(getTiles(container)[1]);
+    navigateMock.mockClear();
+    fireEvent.click(screen.getByRole("button", { name: "Contact Builder" }));
+    expect(navigateMock).toHaveBeenCalledTimes(1);
+    expect(navigateMock).toHaveBeenCalledWith("/property/unit-3bhk-large");
   });
 });
 

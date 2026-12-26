@@ -62,10 +62,6 @@ test("axe: /properties has no critical accessibility violations", async ({ page 
   await mockApi(page);
   await page.goto("/properties");
   await expect(page.getByRole("button", { name: `Property: ${CARD.title}` })).toBeVisible();
-  // The contact form is lazy-loaded; wait for it so axe always scans it
-  // (otherwise the result depends on load timing). It pulls in MUI, which the
-  // dev server compiles on first request, hence the longer wait.
-  await expect(page.locator(".contact-and-sideview").getByText("Get Expert Help")).toBeVisible({ timeout: 30_000 });
 
   const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
 

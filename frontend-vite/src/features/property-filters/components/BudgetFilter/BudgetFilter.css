@@ -16,30 +16,9 @@
 
 .bf-select {
   flex: 1;
-  min-width: 0;
-  /* right padding leaves room for the chevron icon */
-  padding: var(--space-2) var(--space-5) var(--space-2) var(--space-3);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface);
+  height: 40px;
+  padding: 0 var(--space-2) 0 var(--space-3);
   font-size: var(--text-help);
-  color: var(--color-ink);
-  cursor: pointer;
-  outline: none;
-  appearance: none;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2.5' stroke-linecap='round'><polyline points='6 9 12 15 18 9'/></svg>");
-  background-repeat: no-repeat;
-  background-position: right var(--space-2) center;
-  transition: border-color var(--dur-fast), box-shadow var(--dur-fast);
-}
-
-.bf-select:hover {
-  border-color: var(--color-primary-light);
-}
-
-.bf-select:focus {
-  border-color: var(--color-primary-light);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-primary) 25%, transparent);
 }
 
 .bf-to {
@@ -59,7 +38,7 @@
 .bf-track-fill {
   position: absolute;
   top: 50%;
-  height: 3px;
+  height: 4px;
   border-radius: var(--radius-full);
   transform: translateY(-50%);
 }
@@ -67,7 +46,7 @@
 .bf-track {
   left: 2px;
   right: 2px;
-  background: var(--color-line-strong);
+  background: var(--color-line);
 }
 
 .bf-track-fill {
@@ -90,8 +69,8 @@
 
 .bf-range::-webkit-slider-thumb {
   appearance: none;
-  width: 15px;
-  height: 15px;
+  width: 18px;
+  height: 18px;
   border-radius: 50%;
   background: var(--color-surface);
   border: 2px solid var(--color-primary);
@@ -101,8 +80,8 @@
 }
 
 .bf-range::-moz-range-thumb {
-  width: 15px;
-  height: 15px;
+  width: 18px;
+  height: 18px;
   border-radius: 50%;
   background: var(--color-surface);
   border: 2px solid var(--color-primary);
