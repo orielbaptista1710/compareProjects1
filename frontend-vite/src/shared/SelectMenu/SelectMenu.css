@@ -1,0 +1,82 @@
+.select-menu {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  box-sizing: border-box;
+  height: var(--control-height);
+  min-width: 0;
+  padding: 0 var(--space-3) 0 var(--space-4);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+  transition: border-color var(--dur-fast) var(--ease-out);
+}
+
+.select-menu:hover:not(:disabled),
+.select-menu[aria-expanded="true"] { border-color: var(--color-primary); }
+
+.select-menu:disabled { opacity: 0.6; cursor: default; }
+.select-menu:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+
+.select-menu__value { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.select-menu__arrow {
+  flex-shrink: 0;
+  color: var(--color-primary);
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.select-menu[aria-expanded="true"] .select-menu__arrow { transform: rotate(180deg); }
+
+.select-menu__list {
+  position: fixed;
+  z-index: 1200; /* above the filter drawer (1101) */
+  box-sizing: border-box;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin: 0;
+  padding: var(--space-2);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-pop);
+  list-style: none;
+  font-family: var(--font-body);
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-line-strong) transparent;
+  animation: select-menu-in var(--dur-fast) var(--ease-out);
+}
+
+@keyframes select-menu-in {
+  from { opacity: 0; transform: translateY(-4px); }
+}
+
+.select-menu__option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 40px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-md);
+  color: var(--color-ink);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.select-menu__option.is-active { background: color-mix(in srgb, var(--color-primary) 8%, var(--color-surface)); }
+
+.select-menu__option[aria-selected="true"] {
+  background: var(--color-primary);
+  color: var(--color-on-dark);
+  font-weight: var(--weight-semibold);
+}
+
+.select-menu__option[aria-selected="true"].is-active { background: var(--color-primary-dark); }

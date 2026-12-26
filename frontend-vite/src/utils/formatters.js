@@ -133,15 +133,16 @@ export const formatAreaText = (area, options = {}) => {
 };
 
 /**
- * Return a safe display value when a field is empty.
+ * Return a safe display value when a field is empty: the given fallback,
+ * or an em dash.
  */
-export const safeText = (value) => {
+export const safeText = (value, fallback = "—") => {
   if (value == null) {
-    return "—";
+    return fallback;
   }
 
   if (typeof value === "string" && value.trim() === "") {
-    return "—";
+    return fallback;
   }
 
   return value;

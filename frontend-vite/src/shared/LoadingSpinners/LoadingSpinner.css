@@ -1,4 +1,6 @@
-/* LoadingSpinner.css */
+/* LoadingSpinner.css
+   Building loader (LoadingSpinner.jsx): buildings rise in turn, windows light
+   up, the crane sways. One 2.4s loop. Tokens only. */
 
 .spinner-page-center {
   display: flex;
@@ -7,54 +9,108 @@
   justify-content: center;
   min-height: 100vh;
   width: 100%;
-  gap: 1.5rem;
+  gap: var(--space-4);
 }
 
 .spinner-text {
+  font-family: var(--font-heading);
   font-size: var(--text-body);
   font-weight: var(--weight-semibold);
-  color: var(--color-primary);
-  letter-spacing: 0.04em;
+  color: var(--color-primary-deep);
   margin: 0;
-  opacity: 0.8;
 }
 
-.loader-spinner {
-  --color-1: var(--color-primary-light);
-  --color-2: var(--color-primary);
-  --size: 4px;
-
-  width: calc(48 * var(--size));
-  height: calc(48 * var(--size));
-  border: calc(5 * var(--size)) solid var(--color-2);
-  border-radius: 50%;
-  display: inline-block;
-  box-sizing: border-box;
-  position: relative;
-  animation: pulse 1s linear infinite;
+.loader-city {
+  width: 168px;
+  height: auto;
+  overflow: visible;
 }
 
-.loader-spinner::after {
-  content: '';
-  position: absolute;
-  width: calc(48 * var(--size));
-  height: calc(48 * var(--size));
-  border: calc(5 * var(--size)) solid var(--color-1);
-  border-radius: 50%;
-  display: inline-block;
-  box-sizing: border-box;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  animation: scaleUp 1s linear infinite;
+/* Buildings: blue gradient walls, rising from the ground line */
+.loader-city__wall {
+  fill: var(--color-primary);
 }
 
-@keyframes scaleUp {
-  0%   { transform: translate(-50%, -50%) scale(0); }
-  60%, 100% { transform: translate(-50%, -50%) scale(1); }
+.loader-city__building--1 .loader-city__wall {
+  fill: color-mix(in srgb, var(--color-primary) 60%, var(--color-surface));
 }
 
-@keyframes pulse {
-  0%, 60%, 100% { transform: scale(1); }
-  80%           { transform: scale(1.2); }
+.loader-city__building--3 .loader-city__wall {
+  fill: color-mix(in srgb, var(--color-primary) 40%, var(--color-surface));
+}
+
+.loader-city__building {
+  transform-box: fill-box;
+  transform-origin: bottom;
+}
+
+.loader-city__window {
+  fill: color-mix(in srgb, var(--color-surface) 35%, transparent);
+}
+
+.loader-city__ground {
+  stroke: var(--color-line-strong);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.loader-city__crane {
+  fill: none;
+  stroke: var(--color-primary-deep);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transform-origin: 120px 12px;
+}
+
+.loader-city__hook {
+  stroke-width: 1.5;
+}
+
+/* ---------- Motion ---------- */
+@keyframes loader-rise {
+  0%      { transform: scaleY(0); opacity: 0; }
+  25%     { transform: scaleY(1.04); opacity: 1; }
+  32%     { transform: scaleY(1); }
+  80%     { transform: scaleY(1); opacity: 1; }
+  100%    { transform: scaleY(0); opacity: 0; }
+}
+
+@keyframes loader-window-on {
+  0%, 20% { fill: color-mix(in srgb, var(--color-surface) 35%, transparent); }
+  35%, 75% { fill: var(--color-surface); }
+  100%    { fill: color-mix(in srgb, var(--color-surface) 35%, transparent); }
+}
+
+@keyframes loader-crane-sway {
+  0%, 100% { transform: rotate(-4deg); }
+  50%      { transform: rotate(4deg); }
+}
+
+@keyframes loader-window-pulse {
+  50% { fill: var(--color-surface); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .loader-city__building {
+    animation: loader-rise 2.4s var(--ease-out) infinite both;
+  }
+
+  .loader-city__building--2 { animation-delay: 0.15s; }
+  .loader-city__building--3 { animation-delay: 0.3s; }
+
+  .loader-city__window {
+    animation: loader-window-on 2.4s linear infinite both;
+  }
+
+  .loader-city__crane {
+    animation: loader-crane-sway 2.4s ease-in-out infinite;
+  }
+}
+
+/* Reduced motion: still skyline, windows pulse softly so it still reads as "working" */
+@media (prefers-reduced-motion: reduce) {
+  .loader-city__window {
+    animation: loader-window-pulse 2.4s linear infinite;
+  }
 }

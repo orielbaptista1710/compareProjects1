@@ -1,9 +1,10 @@
 // src/utils/propertyHelpers.js
 
-// IMAGE HELPERS
-export const fallbackImg =
-  "https://placehold.co/600x400/1f2937/FFFFFF?text=No+Image";
+import { fallbackImg } from "./placeholderImage";
 
+export { fallbackImg };
+
+// IMAGE HELPERS
 /**
  * Returns the best available image for a property.
  */

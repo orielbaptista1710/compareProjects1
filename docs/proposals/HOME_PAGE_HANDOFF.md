@@ -103,7 +103,7 @@ backend on port 5000) and set `VITE_TURNSTILE_SITE_KEY=1x00000000000000000000AA`
   font sizes, weights, spacing, radius and shadows. No hex/rgb colours, no `px` font sizes
   (CI fails on these in your files). The only colours are brand (`--color-primary`), ink
   (`--color-ink`) and white (`--color-surface`), plus their existing tints.
-  Fonts: `--font-heading` (Poppins) for headings, `--font-body` (Inter) for text.
+  Fonts: `--font-heading` (Geist) for headings, `--font-body` (Plus Jakarta Sans) for text.
 - **Prefix every class name** with the section, e.g. `home-bbt__tile`, `home-shortlist__row`.
   CSS in this app is global: a plain `.tile` would restyle other pages.
 - Mobile first: most users are on phones. Check at 360px width.

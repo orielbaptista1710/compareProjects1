@@ -12,9 +12,8 @@
 }
 
 .skeleton {
-  background: linear-gradient(90deg, var(--color-line-strong), var(--color-ink-fill), var(--color-line-strong));
-  background-size: 200% 100%;
-  animation: skeleton-loading 1.5s infinite;
+  background: var(--color-line);
+  animation: skeleton-loading 0.75s ease-in-out infinite alternate;
   border-radius: var(--radius-sm);
 }
 
@@ -39,10 +38,5 @@
 }
 
 @keyframes skeleton-loading {
-  0% {
-    background-position: 200% 0;
-  }
-  100% {
-    background-position: -200% 0;
-  }
+  to { opacity: 0.5; } /* opacity only: no repaint while the page is loading */
 }
