@@ -1,15 +1,20 @@
 // controllers/discoverController.js
 import Property from "../models/Property.js";
-import { withCache } from "../utils/withCache.js";
+import { withCache, createCache } from "../utils/withCache.js";
+import { buildCityFilter } from "../utils/cityFilter.js";
 import logger from "../utils/logger.js";
 import { safeErrorMeta } from "../utils/safeError.js";
 import {
   RESIDENTIAL_TYPES,
   COMMERCIAL_TYPES,
 } from "../models/propertyType.js";
+import { LISTING_TYPES } from "../constants/listingRules.js";
 
 const DISCOVER_CACHE_KEY = "discover:links";
 const LINKS_PER_CATEGORY = 20;
+
+// City names come from the URL, so they get their own small, capped cache.
+const withCityCache = createCache({ name: "discover-city", maxKeys: 200 });
 
 // Plural, sentence-case label for each stored propertyType ("Flats in Andheri").
 const TYPE_LABELS = {
@@ -97,12 +102,12 @@ const topPerType = [
   { $replaceRoot: { newRoot: "$top" } },
 ];
 
-const DISCOVER_PIPELINE = [
+const discoverPipeline = (cityFilter) => [
   {
     $match: {
       status: "approved",
       propertyType: nonEmptyString,
-      city: nonEmptyString,
+      city: cityFilter ?? nonEmptyString,
       locality: nonEmptyString,
     },
   },
@@ -227,8 +232,8 @@ const disambiguate = (links) => {
 // Every link's params are copied from a real group of approved listings and use
 // the exact filters GET /api/properties applies (propertyType, city, locality,
 // bhk), so a footer link always opens the listings it names.
-const buildDiscoverData = async () => {
-  const [facets] = await Property.aggregate(DISCOVER_PIPELINE);
+const buildDiscoverData = async (cityFilter) => {
+  const [facets] = await Property.aggregate(discoverPipeline(cityFilter));
 
   const data = {
     residential: [],
@@ -258,12 +263,77 @@ const buildDiscoverData = async () => {
   return data;
 };
 
+// ─── Listings by stage ────────────────────────────────────────────────────────
+
+// Lower-cased, because imported listings hold both "Ready To Move" and "Ready to Move".
+const STAGES = {
+  new: ["new launch", "pre launch", "upcoming"],
+  building: ["under construction"],
+  ready: ["ready to move", "immediate"],
+};
+
+// Same rules as the default GET /api/properties view (approved, no rentals), so
+// a count matches the page it links to.
+const buildStagesData = async () => {
+  const rows = await Property.aggregate([
+    {
+      $match: {
+        status: "approved",
+        listingType: { $ne: LISTING_TYPES.RENT },
+        city: nonEmptyString,
+        possessionStatus: nonEmptyString,
+      },
+    },
+    { $group: { _id: { city: "$city", status: "$possessionStatus" }, count: { $sum: 1 } } },
+    { $sort: { count: -1, "_id.city": 1, "_id.status": 1 } },
+  ]);
+
+  const cities = new Map();
+  for (const { _id, count } of rows) {
+    const stage = Object.keys(STAGES).find((s) => STAGES[s].includes(_id.status.toLowerCase()));
+    if (!stage) continue;
+    const key = _id.city.toLowerCase();
+    if (!cities.has(key)) {
+      const stages = Object.keys(STAGES).map((s) => ({ stage: s, count: 0, values: [] }));
+      cities.set(key, { city: _id.city, total: 0, stages });
+    }
+    const city = cities.get(key);
+    const entry = city.stages.find((s) => s.stage === stage);
+    city.total += count;
+    entry.count += count;
+    if (!entry.values.includes(_id.status)) entry.values.push(_id.status);
+  }
+  return [...cities.values()].sort((a, b) => b.total - a.total);
+};
+
+// GET /api/discover/stages
+export const getListingStages = async (_req, res, next) => {
+  try {
+    const data = await withCache("discover:stages", buildStagesData, { ttl: 300 });
+    res.json({ success: true, data });
+  } catch (err) {
+    next(err);
+  }
+};
+
 export const getDiscover = async (req, res) => {
   try {
-    const data = await withCache(DISCOVER_CACHE_KEY, buildDiscoverData, { ttl: 300 });
+    // ?city=Mumbai: only that city's links. A city with none gets the links for
+    // all of India instead, with `city: null` so the page can word its heading.
+    const cityFilter = buildCityFilter(req.query.city);
+    if (cityFilter) {
+      const city = req.query.city.trim();
+      const cityData = await withCityCache(city.toLowerCase(), () => buildDiscoverData(cityFilter), { ttl: 300 });
+      if (Object.values(cityData).some((links) => links.length)) {
+        return res.status(200).json({ success: true, city, data: cityData });
+      }
+    }
+
+    const data = await withCache(DISCOVER_CACHE_KEY, () => buildDiscoverData(), { ttl: 300 });
 
     res.status(200).json({
       success: true,
+      city: null,
       data
     });
 

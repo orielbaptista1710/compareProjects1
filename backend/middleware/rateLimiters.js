@@ -153,6 +153,18 @@ export const mediaSignLimiter = rateLimit({
 });
 
 // ---------------------------------------------------------------------------
+// Listing files kept on this computer (development only)  —  1000 req / 60 s
+// ---------------------------------------------------------------------------
+// High because every photo on a page is one request.
+// Applied to: /api/local-media
+export const localMediaLimiter = rateLimit({
+  ...sharedOptions,
+  windowMs: 60_000,
+  max: 1000,
+  message: { error: 'Too many requests — please slow down.' },
+});
+
+// ---------------------------------------------------------------------------
 // Auth endpoints  —  10 req / 15 min
 // ---------------------------------------------------------------------------
 // Hard cap for login / register / password-reset to limit credential stuffing.

@@ -22,7 +22,7 @@ import {
   FIELDS_NOT_FOR_TYPE, FURNISHING_REQUIRED_TYPES, LISTING_TYPES,
 } from "../constants/listingRules.js";
 import { LISTED_BY } from "../constants/roles.js";
-import { mediaPublicHost } from "../services/mediaStorage.js";
+import { keyFromPublicUrl, mediaPublicHost } from "../services/mediaStorage.js";
 
 // Hosts that listing links/media may point at (https only). A subdomain of a
 // listed host is allowed too, e.g. www.youtube.com, my.matterport.com.
@@ -85,14 +85,15 @@ const areaInRange = ({ value, unit }) => {
 const atLeastOne = optional(z.coerce.number().int("Use a whole number").min(1, "Must be at least 1"));
 
 // Media links may also point at our own upload storage, when it is switched on
-// (services/mediaStorage.js). Read per request so the setting isn't frozen at import.
+// (services/mediaStorage.js), which has no host when files are kept locally
+// (keyFromPublicUrl). Read per request so the setting isn't frozen at import.
 const hostsFor = (kind) => {
   const uploadHost = kind === "media" ? mediaPublicHost() : null;
   return uploadHost ? [...ALLOWED_URL_HOSTS[kind], uploadHost] : ALLOWED_URL_HOSTS[kind];
 };
 
 const url = (kind) =>
-  z.string().trim().max(2048).refine((v) => isAllowedUrl(v, hostsFor(kind)), {
+  z.string().trim().max(2048).refine((v) => isAllowedUrl(v, hostsFor(kind)) || (kind === "media" && keyFromPublicUrl(v) !== null), {
     message: `must be an https link to ${ALLOWED_URL_HOSTS[kind].join(", ")}`,
   });
 

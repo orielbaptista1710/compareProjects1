@@ -4,7 +4,10 @@
 // uploads straight to R2 with a short-lived signed link from presignUpload();
 // file bytes never pass through this server.
 //
-// Off unless ENABLE_MEDIA_UPLOAD=true and every R2_* variable is set.
+// Off unless ENABLE_MEDIA_UPLOAD=true and every R2_* variable is set. In
+// development, MEDIA_STORAGE=local keeps the files on this computer instead
+// (localMediaStorage.js). Callers only use this file, so moving to another
+// storage changes nothing in the controllers, the form or the saved listings' shape.
 //
 // R2 speaks the S3 API, so links are signed with AWS Signature Version 4
 // (query-string form) using node:crypto. R2 has no form-upload policy, so the
@@ -13,11 +16,15 @@
 // services/listingMedia.js checks the stored file again when the listing is saved.
 import { createHash, createHmac, randomUUID } from 'node:crypto';
 import { FILE_EXTENSIONS, UPLOAD_URL_TTL_SECONDS } from '../constants/media.js';
+import { LOCAL_MEDIA_PATH, headLocalFile, presignLocalUpload } from './localMediaStorage.js';
 
 const HEAD_TIMEOUT_MS = 5000;
 
 const readConfig = (env = process.env) => {
   if (env.ENABLE_MEDIA_UPLOAD !== 'true') return null;
+  if (env.MEDIA_STORAGE === 'local') {
+    return env.NODE_ENV === 'production' ? null : { local: true, publicBase: LOCAL_MEDIA_PATH };
+  }
   const { R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET, R2_PUBLIC_BASE_URL } = env;
   if (!R2_ACCOUNT_ID || !R2_ACCESS_KEY_ID || !R2_SECRET_ACCESS_KEY || !R2_BUCKET || !R2_PUBLIC_BASE_URL) {
     return null;
@@ -32,11 +39,12 @@ const readConfig = (env = process.env) => {
 };
 
 export const isMediaStorageEnabled = () => readConfig() !== null;
+export const isLocalMediaEnabled = () => Boolean(readConfig()?.local);
 
-/** Host that serves uploaded files to buyers (e.g. "media.example.com"), or null when off. */
+/** Host that serves uploaded files to buyers (e.g. "media.example.com"), or null when off or local. */
 export const mediaPublicHost = () => {
   const config = readConfig();
-  return config ? new URL(config.publicBase).hostname : null;
+  return config && !config.local ? new URL(config.publicBase).hostname : null;
 };
 
 // ── Keys ────────────────────────────────────────────────────────────────────
@@ -140,6 +148,7 @@ const objectUrl = (config, key) => `${config.endpoint}/${config.bucket}/${key}`;
  */
 export const presignUpload = ({ key, contentType, size }) => {
   const config = readConfig();
+  if (config.local) return presignLocalUpload({ key, contentType, size });
   const headers = { 'Content-Type': contentType, 'If-None-Match': '*' };
   const uploadUrl = presignUrl({
     method: 'PUT',
@@ -157,6 +166,7 @@ export const presignUpload = ({ key, contentType, size }) => {
  */
 export const headObject = async (key) => {
   const config = readConfig();
+  if (config.local) return headLocalFile(key);
   const url = presignUrl({
     method: 'HEAD',
     url: objectUrl(config, key),
