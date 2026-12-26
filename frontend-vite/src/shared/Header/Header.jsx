@@ -187,13 +187,12 @@ function Header() {
             <button
               type="button"
               className="header-brand"
-              aria-label="CompareProjects home"
               onClick={() => handleScrollToSection("homee")}
             >
               <img
                 className="logo-img-header"
                 src="/compare-logo-mark.webp"
-                alt=""
+                alt="CompareProjects home"
                 width="40"
                 height="40"
                 fetchPriority="high"
