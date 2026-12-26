@@ -54,7 +54,6 @@
 .filter-panel-scroll {
   flex: 1;
   overflow-y: auto;
-  overscroll-behavior: contain;
   padding: 0 var(--space-2) var(--space-3);
   scrollbar-width: thin;
   scrollbar-color: var(--color-line-strong) transparent;
@@ -116,6 +115,36 @@
 
 @keyframes filter-body-in {
   from { opacity: 0; transform: translateY(-6px); }
+}
+
+/* ── More filters ── */
+.filter-more-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: 44px;
+  margin: var(--space-2) 0;
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-primary-dark);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+  transition: border-color var(--dur-fast) var(--ease-out);
+}
+
+.filter-more-btn:hover { border-color: var(--color-primary); }
+
+.filter-more-count {
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--color-primary);
+  color: var(--color-on-dark);
+  font-size: var(--text-xs);
+  line-height: 1;
 }
 
 /* ── Search boxes ── */
@@ -239,8 +268,9 @@
 
 /* ── Localities: a long list, so rows with a tick box ── */
 .checkbox-group.scrollable {
-  max-height: 220px;
+  max-height: 204px; /* 6 whole rows */
   overflow-y: auto;
+  scroll-snap-type: y proximity;
   scrollbar-width: thin;
   scrollbar-color: var(--color-line-strong) transparent;
 }
@@ -251,6 +281,7 @@
   align-items: center;
   gap: var(--space-3);
   min-height: 34px;
+  scroll-snap-align: start;
   padding: 0 var(--space-2);
   border-radius: var(--radius-sm);
   color: var(--color-ink);

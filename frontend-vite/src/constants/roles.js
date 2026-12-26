@@ -18,6 +18,9 @@ export const LISTED_BY = Object.freeze({
   DEVELOPER: "developer",
 });
 
+// Where a listing was created (Property.source). Missing on older listings = web.
+export const RECORD_SOURCE = Object.freeze({ WEB: "web", MOBILE: "mobile" });
+
 export const LISTED_BY_LABELS = Object.freeze({
   [LISTED_BY.OWNER]: "Owner",
   [LISTED_BY.AGENT]: "Agent",

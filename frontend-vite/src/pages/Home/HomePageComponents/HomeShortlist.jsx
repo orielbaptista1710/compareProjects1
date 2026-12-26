@@ -19,7 +19,7 @@ import API from "../../../api/api";
 import { CustomerActivityContext } from "../../../contexts/CustomerActivityContext";
 import useCompareToggle from "../../../hooks/useCompareToggle";
 import { getOptimizedPropertyImage, getPropertyLocation } from "../../../utils/propertyHelpers";
-import { formatCurrencyShort } from "../../../utils/formatters";
+import { bhkLabel, formatCurrencyShort } from "../../../utils/formatters";
 import { getShortlistRecommendations } from "./shortlistRecommendations";
 import "./HomeShortlist.css";
 
@@ -68,7 +68,7 @@ const ShortlistCard = ({ property: p, saved, onHeart, compared, onCompare }) => 
   const location = getPropertyLocation(p);
   const price = p.price ? formatCurrencyShort(p.price) : null;
   const name = p.title ?? "property";
-  const facts = [p.bhk ? `${p.bhk} BHK` : null, p.propertyType].filter(Boolean);
+  const facts = [bhkLabel(p.bhk, p.propertyType), p.propertyType].filter(Boolean);
 
   return (
     <article className="home-shortlist__card">

@@ -1,4 +1,5 @@
 // routes/customerRoutes.js
+import { firebaseTokenSchema } from '../validators/requestValidators.js';
 import express from 'express';
 import mongoose from 'mongoose';
 const router = express.Router();
@@ -18,6 +19,7 @@ import notificationRoutes from './notificationRoutes.js';
 import { registerDevice } from '../controllers/deviceController.js';
 import { createAppCustomerLead } from '../controllers/leadController.js';
 import requireFirebaseUser from '../middleware/requireFirebaseUser.js';
+import { recordSourceOf } from '../utils/recordSource.js';
 
 // Any Firebase token problem (expired, revoked, malformed, wrong project) is the
 // client's to fix by signing in again — a 401, not a 500. Mongo errors also have
@@ -49,12 +51,14 @@ const customerResponse = (c) => ({
 // on a brand-new account — an existing customer can never turn into an agent.
 router.post('/firebase-signup', customerAuthLimiter, async (req, res) => {
   try {
-    const { token, agentApplication } = req.body;
+    const { agentApplication } = req.body ?? {};
+    const signIn = firebaseTokenSchema.safeParse(req.body);
 
     const profile = customerSignupSchema.safeParse(req.body);
-    if (typeof token !== 'string' || !token || !profile.success) {
+    if (!signIn.success || !profile.success) {
       return res.status(400).json({ message: 'Token and name are required' });
     }
+    const { token } = signIn.data;
     const { customerName, customerPhone } = profile.data;
 
     let application;
@@ -97,19 +101,20 @@ router.post('/firebase-signup', customerAuthLimiter, async (req, res) => {
     };
 
     // upsert = create if not exists, update if exists — no race condition.
-    // $setOnInsert: the agent application only ever lands on a new record.
+    // $setOnInsert: the source and agent application only ever land on a new record.
     const customer = await Customer.findOneAndUpdate(
       { firebaseUid: decoded.uid },
       {
         $set: updateData,
-        ...(application && {
-          $setOnInsert: {
+        $setOnInsert: {
+          source: recordSourceOf(req),
+          ...(application && {
             'agent.status': AGENT_STATUS.PENDING,
             'agent.agencyName': application.agencyName,
             'agent.reraAgentId': application.reraAgentId,
             'agent.appliedAt': new Date(),
-          },
-        }),
+          }),
+        },
       },
       { upsert: true, new: true, runValidators: true }
     );
@@ -149,8 +154,9 @@ router.post('/firebase-signup', customerAuthLimiter, async (req, res) => {
 // ─── LOGIN ───────────────────────────────────────────────────
 router.post('/firebase-login', customerAuthLimiter, async (req, res) => {
   try {
-    const { token } = req.body;
-    if (!token) return res.status(400).json({ message: 'Token is required' });
+    const signIn = firebaseTokenSchema.safeParse(req.body);
+    if (!signIn.success) return res.status(400).json({ message: 'Token is required' });
+    const { token } = signIn.data;
 
     // checkRevoked: see firebase-signup above.
     const decoded = await customerAdminFire.auth().verifyIdToken(token, true);

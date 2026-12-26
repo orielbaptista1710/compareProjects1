@@ -17,7 +17,7 @@ Auth column: `none` = no auth middleware. Mount points are in `backend/server.js
 |---|---|---|---|---|---|---|---|
 | GET | /api/health | routes/healthRoutes.js:77 | no | public | — | Mongo ping | no |
 | GET | /api/health/deep | routes/healthRoutes.js:82 | no (publicLimiter) | public | — | Mongo + Postgres ping | no |
-| POST | /api/customers/firebase-signup | routes/customerRoutes.js:27 | Firebase token in body, verified at :50 | customer | body (token, name) | Customer | yes |
+| POST | /api/customers/firebase-signup | routes/customerRoutes.js:27 | Firebase token in body, verified at :50 | customer | body (token, name), header X-Client: mobile sets Customer.source | Customer | yes |
 | POST | /api/customers/firebase-login | routes/customerRoutes.js:130 | Firebase token in body, verified at :136 | customer | body (token) | Customer | yes |
 | GET | /api/customers/me | routes/customerRoutes.js:174 | protectCustomer | customer | — | Customer | no |
 | GET | /api/customers/enquiries | routes/customerRoutes.js:224 | protectCustomer | customer | query (page, limit) | Postgres Enquiry (where listerId = req.customer._id) | no |
@@ -54,6 +54,7 @@ Auth column: `none` = no auth middleware. Mount points are in `backend/server.js
 | POST | /api/auth/logout | routes/authRoutes.js:11 | no | public | — | none | no (clears cookie) |
 | GET | /api/properties | routes/propertyRoutes.js:57 | no (readLimiter) | public | query (filters, page) | Property (approved only, find :318) | no |
 | GET | /api/properties/filters | routes/propertyRoutes.js:37 | no | public | — | Property | no |
+| GET | /api/properties/developers | routes/propertyRoutes.js | no (publicLimiter) | public | query (q) | Property | fakeTests/propertyMoreFilters.test.js |
 | GET | /api/properties/localities-by-type | routes/propertyRoutes.js:38 | no | public | — | Property | no |
 | GET | /api/properties/featured | routes/propertyRoutes.js:42 | no | public | query (city) | Property | no |
 | GET | /api/properties/recent | routes/propertyRoutes.js:43 | no | public | query | Property | no |
@@ -90,6 +91,7 @@ Auth column: `none` = no auth middleware. Mount points are in `backend/server.js
 | GET | /api/discover/localities | routes/discoverRoutes.js:16 | no (readLimiter) | public | — | Property (aggregate) | no |
 | GET | /api/discover/stages | routes/discoverRoutes.js:20 | no (readLimiter) | public | — | Property (aggregate) | yes |
 | GET | /api/locations/search | routes/locationRoutes.js:10 | no (locationSuggestLimiter) | public | query (q) | MISSING: not verified (locationSearchService) | unknown |
+| GET | /api/locations/from-text | routes/locationRoutes.js | no (locationSuggestLimiter) | public | query (q) | Property | fakeTests/placeFromText.test.js |
 | GET | /api/price-trends | routes/priceTrendRoutes.js:9 | no (readLimiter) | public | — | PriceTrend (aggregate) | yes |
 | GET | /api/news/real-estate | routes/newsRoutes.js:8 | no (publicLimiter) | public | — | external feed (not verified) | no |
 | GET | /api/geocode/reverse | routes/geocodeRoutes.js:7 | no (geocodeLimiter) | public | query (lat, lon) | OpenStreetMap Nominatim (external) | yes |

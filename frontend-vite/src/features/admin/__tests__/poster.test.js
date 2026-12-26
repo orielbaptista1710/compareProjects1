@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { posterLabel, posterName } from "../poster";
+import { posterLabel, posterName, sourceLabel } from "../poster";
 
 describe("admin poster helpers", () => {
   it("names a developer listing by its developer name", () => {
@@ -26,6 +26,12 @@ describe("admin poster helpers", () => {
 
   it("treats an old listing without listedBy but with a developer name as a developer", () => {
     expect(posterLabel({ developerName: "Old Dev" })).toBe("Developer");
+  });
+
+  it("labels a listing's source, counting older ones without it as the website", () => {
+    expect(sourceLabel({ source: "mobile" })).toBe("Mobile");
+    expect(sourceLabel({ source: "web" })).toBe("Web");
+    expect(sourceLabel({})).toBe("Web");
   });
 
   it("never crashes on a listing whose poster wasn't populated", () => {

@@ -184,6 +184,7 @@ export const fetchProperties = async ({
     userId: 1,
     ownerModel: 1, // needed by populate("userId") to pick User vs Customer
     listedBy: 1,
+    source: 1,
     listingType: 1,
     views: 1,
     createdAt: 1,

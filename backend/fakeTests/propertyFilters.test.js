@@ -118,6 +118,17 @@ describe("city = Goa matches North Goa and South Goa", () => {
   });
 });
 
+describe("a renamed city matches both its names", () => {
+  it.each([["Bangalore"], ["bengaluru"]])("%s", async (city) => {
+    await createProperty({ status: "approved", city: "Bangalore", locality: "Hebbal" });
+    await createProperty({ status: "approved", city: "Bengaluru", locality: "Whitefield" });
+    await createProperty({ status: "approved", city: "Bangalore Rural", locality: "Hosakote" });
+
+    expect((await request(app).get("/api/properties").query({ city })).body.totalProperties).toBe(2);
+    expect((await request(app).get(`/api/properties/localities/${city}`)).body.localities).toEqual(["Hebbal", "Whitefield"]);
+  });
+});
+
 describe("GET /api/properties — sortBy and areaUnit validation", () => {
   it.each(["constructor", "__proto__", "toString", "hasOwnProperty", "nonsense"])(
     "falls back to relevance (200) for sortBy=%s",

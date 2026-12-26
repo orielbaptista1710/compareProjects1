@@ -1,5 +1,5 @@
 // pages/Properties/Properties
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useQuery, keepPreviousData } from '@tanstack/react-query';
 import Skeleton from 'react-loading-skeleton';
@@ -69,6 +69,34 @@ const EmptyState = ({ onReset }) => (
     </button>
   </div>
 );
+
+// Keeps --filters-top at the element's place on screen, so its height can end inside the window
+// (Properties.css). On scroll, on resize and when the page around it changes height.
+const useFiltersTop = () => {
+  const ref = useRef(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return undefined;
+    let frame = 0;
+    const measure = () => {
+      frame = 0;
+      el.style.setProperty('--filters-top', `${Math.round(el.getBoundingClientRect().top)}px`);
+    };
+    const queue = () => { frame ||= requestAnimationFrame(measure); };
+    measure();
+    window.addEventListener('scroll', queue, { passive: true });
+    window.addEventListener('resize', queue);
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(queue);
+    observer?.observe(document.body);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', queue);
+      window.removeEventListener('resize', queue);
+      observer?.disconnect();
+    };
+  }, []);
+  return ref;
+};
 
 const normalizeFiltersForAPI = (filters) => {
   const api = {};
@@ -162,6 +190,7 @@ const Properties = ({ addToCompare, removeFromCompare, compareList }) => {
   const fetchFilters = useCityUrlSync(filters);
 
   // Nearest first (default sort only) once the visitor shared their location
+  const filtersRef = useFiltersTop();
   const { place } = useCity();
   const near = place && fetchFilters.city === place.city ? place.near : undefined;
 
@@ -400,7 +429,7 @@ if (prevFiltersAndSort.filters !== filters || prevFiltersAndSort.sortBy !== sort
       <div className="properties-layout">
 
         {/* ── Filter column / drawer ───────────────────────────────────── */}
-        <div className={`filters-column ${isFilterOpen ? 'filters-open' : ''}`}>
+        <div ref={filtersRef} className={`filters-column ${isFilterOpen ? 'filters-open' : ''}`}>
 
           <div className="filter-drawer-header">
             <button

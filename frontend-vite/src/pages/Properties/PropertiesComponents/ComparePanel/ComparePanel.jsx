@@ -5,13 +5,13 @@ import { Link } from "react-router-dom";
 
 import { useOutsideClick } from "../../../../hooks/useOutsideClick";
 import { useEscapeKey } from "../../../../hooks/useEscapeKey";
-import { formatCurrencyShort } from "../../../../utils/formatters";
+import { bhkLabel, formatCurrencyShort } from "../../../../utils/formatters";
 import { getOptimizedPropertyImage, getPropertyLocation } from "../../../../utils/propertyHelpers";
 import { buildQuickLook } from "../../../../features/customer-dashboard/CustomerProfileDashComponents/tabs/compareQuickLook";
 import "./ComparePanel.css";
 
 const bhkAndArea = (p) =>
-  [p.bhk && `${p.bhk} BHK`, p.area?.value && `${p.area.value} ${p.area.unit || "sq.ft"}`]
+  [bhkLabel(p.bhk, p.propertyType), p.area?.value && `${p.area.value} ${p.area.unit || "sq.ft"}`]
     .filter(Boolean)
     .join(" · ");
 

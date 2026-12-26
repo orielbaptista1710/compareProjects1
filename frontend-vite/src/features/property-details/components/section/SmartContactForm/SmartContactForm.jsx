@@ -32,10 +32,11 @@ import {
 } from "lucide-react";
 
 import API from "../../../../../api/api";
-import { isValidEmail, suggestEmail } from "../../../../../utils/emailValidation";
+import { suggestEmail } from "../../../../../utils/emailValidation";
+import { enquirySchema } from "../../../../../utils/formSchemas";
 import useTurnstile from "../../../../../hooks/useTurnstile";
 import { LISTER_CONSENT_TEXT } from "../../../../../constants/consent";
-import { normalizeIndianMobile, isValidIndianMobile } from "../../../../../utils/phoneInput";
+import { normalizeIndianMobile } from "../../../../../utils/phoneInput";
 import { PROPERTY_TYPE_CONFIG } from "../../../../../assests/constants/propertyTypeConfig";
 
 // The same Residential / Commercial lists the search bar uses (BHK group
@@ -99,9 +100,9 @@ const steps = [
 ───────────────────────────────────────────── */
 
 const validators = {
-  text: (v) => v.trim().length >= 2,
-  email: isValidEmail,
-  tel: isValidIndianMobile,
+  text: enquirySchema.shape.customerName,
+  email: enquirySchema.shape.customerEmail,
+  tel: enquirySchema.shape.customerPhone,
 };
 
 const errorMessages = {
@@ -280,7 +281,7 @@ const SmartContactForm = ({ isInSheet = false }) => {
         const trimmed = value?.trim() || "";
         const type = currentStep.type || "text";
 
-        if (!validators[type](trimmed)) {
+        if (!validators[type].safeParse(type === "tel" ? normalizeIndianMobile(trimmed) : trimmed).success) {
           showError(errorMessages[type]);
           return;
         }

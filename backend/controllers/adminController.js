@@ -5,8 +5,7 @@ import * as propertyService from '../services/propertyAdminService.js';
 import logger from '../utils/logger.js';
 import { LISTED_BY, LISTING_STATUS } from '../constants/roles.js';
 import { RESIDENTIAL_TYPES, COMMERCIAL_TYPES } from '../models/propertyType.js';
-import { readReason } from '../utils/readReason.js';
-import { readVersion } from '../utils/contentVersion.js';
+import { bulkReviewSchema, reasonSchema, versionSchema } from '../validators/requestValidators.js';
 
 const isValidId = (id) => mongoose.Types.ObjectId.isValid(id);
 
@@ -128,25 +127,23 @@ function reviewedOrThrow(result, res) {
 // the admin list and details return it), so a listing edited after the admin
 // opened it isn't decided on unseen content (FORM-02).
 function versionOrThrow(req, res) {
-  const version = readVersion(req.body?.version);
-  if (version === null) {
+  const parsed = versionSchema.safeParse(req.body ?? {});
+  if (!parsed.success) {
     res.status(400);
     throw new Error('Reload the listing and try again (version missing)');
   }
-  return version;
+  return parsed.data.version;
 }
 
-// Bulk: { [id]: version }. Anything malformed is dropped, so that listing is
-// skipped as "changed" rather than decided blind.
-function readVersions(value) {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
-  const out = {};
-  for (const [id, v] of Object.entries(value).slice(0, 100)) {
-    const version = readVersion(v);
-    if (isValidId(id) && version !== null) out[id] = version;
+const bulkOrThrow = (req, res) => {
+  const parsed = bulkReviewSchema.safeParse(req.body ?? {});
+  if (!parsed.success) {
+    res.status(400);
+    throw new Error('ids must be a non-empty array');
   }
-  return out;
-}
+  return parsed.data;
+};
+const reasonFrom = (req) => reasonSchema.parse(req.body ?? {}).rejectionReason;
 
 // PUT /api/admin/approve/:id - this approves the individual property via AdminDashboard - makes status = approved
 export const approveProperty = asyncHandler(async (req, res) => {
@@ -173,7 +170,7 @@ export const rejectProperty = asyncHandler(async (req, res) => {
   }
 
   const version = versionOrThrow(req, res);
-  const reason = readReason(req.body?.rejectionReason);
+  const reason = reasonFrom(req);
   const result = await propertyService.updatePropertyStatus(req.params.id, LISTING_STATUS.REJECTED, req.user._id, reason, version);
   const property = reviewedOrThrow(result, res);
 
@@ -182,29 +179,15 @@ export const rejectProperty = asyncHandler(async (req, res) => {
 
 // PUT /api/admin/bulk-approve - approve many properties at once (checkbox selection in AdminDashboard)
 export const bulkApproveProperties = asyncHandler(async (req, res) => {
-  const { ids } = req.body || {};
-
-  if (!Array.isArray(ids) || !ids.length) {
-    res.status(400);
-    throw new Error('ids must be a non-empty array');
-  }
-
-  const versions = readVersions(req.body?.versions);
+  const { ids, versions } = bulkOrThrow(req, res);
   const result = await propertyService.bulkUpdatePropertyStatus(ids, LISTING_STATUS.APPROVED, req.user._id, null, versions);
   res.json({ success: true, message: 'Properties approved successfully', ...result });
 });
 
 // PUT /api/admin/bulk-reject - reject many properties at once (checkbox selection in AdminDashboard)
 export const bulkRejectProperties = asyncHandler(async (req, res) => {
-  const { ids, rejectionReason } = req.body || {};
-
-  if (!Array.isArray(ids) || !ids.length) {
-    res.status(400);
-    throw new Error('ids must be a non-empty array');
-  }
-
-  const reason = readReason(rejectionReason);
-  const versions = readVersions(req.body?.versions);
+  const { ids, versions } = bulkOrThrow(req, res);
+  const reason = reasonFrom(req);
   const result = await propertyService.bulkUpdatePropertyStatus(ids, LISTING_STATUS.REJECTED, req.user._id, reason, versions);
   res.json({ success: true, message: 'Properties rejected successfully', ...result });
 });

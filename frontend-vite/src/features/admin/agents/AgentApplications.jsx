@@ -16,6 +16,7 @@ import toast from "react-hot-toast";
 import API from "../../../api/api";
 import toastError from "../../../utils/toastError";
 import { fmtDate } from "../../../utils/formatters";
+import { reasonSchema } from "../../../utils/formSchemas";
 import { AGENT_STATUS } from "../../../constants/roles";
 
 const PAGE_SIZE = 20;
@@ -260,7 +261,7 @@ export default function AgentApplications() {
           <Button onClick={closeDialog}>Cancel</Button>
           <Button
             variant="contained" color="error"
-            disabled={!reason.trim() || review.isPending}
+            disabled={!reasonSchema.safeParse(reason).success || review.isPending}
             onClick={() => review.mutate({ agent: dialog.agent, action: "reject", rejectionReason: reason.trim() })}
           >
             {review.isPending ? "Rejecting…" : "Reject"}

@@ -5,7 +5,7 @@ import mongoose from 'mongoose';
 import asyncHandler from 'express-async-handler';
 import * as agentService from '../services/agentAdminService.js';
 import { AGENT_STATUS } from '../constants/roles.js';
-import { readReason } from '../utils/readReason.js';
+import { reasonSchema } from '../validators/requestValidators.js';
 
 const LISTABLE_STATUSES = [
   AGENT_STATUS.PENDING,
@@ -37,7 +37,7 @@ export const reviewAgent = asyncHandler(async (req, res) => {
     throw new Error(`Action must be one of: ${agentService.AGENT_REVIEW_ACTIONS.join(', ')}`);
   }
 
-  const reason = readReason(req.body?.rejectionReason);
+  const reason = reasonSchema.parse(req.body ?? {}).rejectionReason;
 
   const result = await agentService.reviewAgent(id, action, req.user._id, reason);
 

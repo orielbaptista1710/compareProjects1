@@ -67,6 +67,6 @@ describe("GET /api/properties/project-units/:id", () => {
       [cheap._id, mid._id, expensive._id].map((id) => id.toString())
     );
     // Only the fields the switcher needs — no owner/developer/contact fields.
-    expect(Object.keys(res.body.units[0]).sort()).toEqual(["_id", "area", "bhk", "price", "slug"].sort());
+    expect(Object.keys(res.body.units[0]).sort()).toEqual(["_id", "area", "bhk", "price", "propertyType", "slug"].sort());
   });
 });

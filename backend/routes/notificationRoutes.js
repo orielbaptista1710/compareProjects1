@@ -5,6 +5,7 @@
 // recipientOf(req) is the logged-in account; every query is limited to it.
 // Admin broadcasts are mixed in; their read/cleared state is in BroadcastReceipt.
 // Nothing is deleted here: hidden and old messages stay stored for audit.
+import { hideBeforeSchema } from '../validators/requestValidators.js';
 import express from 'express';
 import mongoose from 'mongoose';
 import Notification from '../models/Notification.js';
@@ -62,15 +63,14 @@ export default function notificationRoutes(recipientOf) {
   // before: when the newest message on screen was created, so one that arrived
   // since then isn't cleared unseen
   router.put('/hide-all', async (req, res) => {
-    const before = req.body?.before;
-    if (typeof before !== 'string' || Number.isNaN(Date.parse(before))) {
-      return res.status(400).json({ message: 'before must be a date' });
-    }
+    const parsed = hideBeforeSchema.safeParse(req.body ?? {});
+    if (!parsed.success) return res.status(400).json({ message: 'before must be a date' });
+    const { before } = parsed.data;
     await Notification.updateMany(
-      { ...recipientOf(req), hiddenAt: null, createdAt: { $lte: new Date(before) } },
+      { ...recipientOf(req), hiddenAt: null, createdAt: { $lte: before } },
       { $set: { hiddenAt: new Date() } }
     );
-    const shown = (await visibleBroadcasts(req)).filter((b) => b.createdAt <= new Date(before));
+    const shown = (await visibleBroadcasts(req)).filter((b) => b.createdAt <= before);
     await stampBroadcasts(recipientOf(req), shown.map((b) => b._id), 'hiddenAt');
     res.json({ success: true });
   });

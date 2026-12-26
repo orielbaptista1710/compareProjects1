@@ -8,7 +8,18 @@ import {
   safeText,
   fmtArea,
   fmtDate,
+  bhkLabel,
 } from "../formatters";
+
+describe("bhkLabel", () => {
+  it("names bedrooms, with 0 as 1 RK on homes only", () => {
+    expect(bhkLabel(2)).toBe("2 BHK");
+    expect(bhkLabel(0, "Flats/Apartments")).toBe("1 RK");
+    expect(bhkLabel([0, 2, 3])).toBe("1 RK, 2, 3 BHK");
+    expect(bhkLabel(0, "Plot")).toBe("");
+    expect(bhkLabel(null)).toBe("");
+  });
+});
 
 describe("formatCurrency", () => {
   it("formats values using the Indian numbering system", () => {

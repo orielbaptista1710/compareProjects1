@@ -18,7 +18,7 @@ import { toPlainText } from "../utils/sanitizeInput.js";
 import { PHOTO_CATEGORIES } from "../constants/media.js";
 import {
   TEXT_LIMITS, TEXT_MINIMUMS, PINCODE_PATTERN, REQUIRED_FIELDS, INDIA_BOUNDS, FLOOR_RANGE,
-  PRICE_RANGE, RENT_RANGE, EMI_RANGE, SQFT_PER_UNIT, AREA_SQFT_RANGE, AREA_TYPES, ROOM_COUNT_MAX,
+  PRICE_RANGE, RENT_RANGE, EMI_RANGE, SQFT_PER_UNIT, AREA_SQFT_RANGE, AREA_TYPES, ROOM_COUNT_MAX, MOVE_IN_MAX_DAYS,
   FIELDS_NOT_FOR_TYPE, FURNISHING_REQUIRED_TYPES, LISTING_TYPES,
 } from "../constants/listingRules.js";
 import { LISTED_BY } from "../constants/roles.js";
@@ -195,6 +195,18 @@ export const propertyInputSchema = z.object({
   // Its range depends on the listing type, so listingRuleErrors checks it
   price: optional(wholeRupees("Price")),
   emiStarts: rupees(EMI_RANGE, "EMI"),
+  // Rentals only (the controller drops it from sales). "" or null clears a saved date.
+  availableFrom: z.preprocess(
+    (v) => (v === "" ? null : v),
+    z.union([
+      z.null(),
+      z.coerce.date()
+        .refine((d) => d.getUTCFullYear() >= 2000 && d.getTime() <= Date.now() + MOVE_IN_MAX_DAYS * 24 * 60 * 60 * 1000, {
+          message: "Pick a date within the next 2 years",
+        })
+        .transform((d) => new Date(d.setUTCHours(0, 0, 0, 0))), // the day only: the filter compares days
+    ])
+  ),
   priceNegotiable: z.boolean(),
   area: optional(
     z

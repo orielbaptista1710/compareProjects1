@@ -3,7 +3,8 @@ import asyncHandler from 'express-async-handler';
 import mongoose from 'mongoose';
 import Property from '../models/Property.js';
 import { RESIDENTIAL_TYPES, COMMERCIAL_TYPES } from '../models/propertyType.js';
-import { COMMON_AMENITIES, COMMON_SECURITY } from '../constants/amenities.js';
+import { AMENITY_FILTERS, amenitySpellings } from '../constants/amenities.js';
+import { areaClause, extraFilterClauses } from '../utils/listingFilters.js';
 import { invalidatePropertyCaches } from '../utils/propertyCache.js';
 import { withCache, createCache } from '../utils/withCache.js';
 import { buildCityFilter } from '../utils/cityFilter.js';
@@ -21,8 +22,9 @@ import { verifyListingMedia } from '../services/listingMedia.js';
 import { buildListingSearch } from '../services/searchService.js';
 import logger from '../utils/logger.js';
 import { safeErrorMeta } from '../utils/safeError.js';
+import { recordSourceOf } from '../utils/recordSource.js';
 import { currentVersion, versionMatch, readVersion } from '../utils/contentVersion.js';
-import { LOCKED_AFTER_APPROVAL, LISTING_TYPES, LISTING_TYPES_FOR } from '../constants/listingRules.js';
+import { LOCKED_AFTER_APPROVAL, LISTING_TYPES, LISTING_TYPES_FOR, TYPES_WITH_BHK } from '../constants/listingRules.js';
 
 // ─────────────────────────────────────────────
 // Constants
@@ -105,7 +107,10 @@ const GROUP_KEY_EXPR = {
       $and: [
         { $ifNull: ['$projectKey', false] },
         { $ne: ['$listingType', 'resale'] },
-        { $gt: ['$bhk', 0] },
+        { $or: [
+          { $gt: ['$bhk', 0] },
+          { $and: [{ $eq: ['$bhk', 0] }, { $eq: ['$propertyType', 'Flats/Apartments'] }] }, // 1 RK
+        ] },
       ],
     },
     '$projectKey',
@@ -201,10 +206,6 @@ const buildFilterOptions = async () => {
     Property.distinct('floorLabel',       base),
   ]);
 
-  const amenitiesOptions = [
-    ...new Set([...COMMON_AMENITIES, ...COMMON_SECURITY].map((a) => a.trim())),
-  ].sort();
-
   return {
     cities:                  cities.filter(Boolean).sort(),
     propertyTypeOptions:     propertyTypeOptions.filter(Boolean).sort(),
@@ -213,7 +214,7 @@ const buildFilterOptions = async () => {
     parkingOptions:          parkingOptions.filter(Boolean).sort(),
     possessionStatusOptions: possessionStatusOptions.filter(Boolean).sort(),
     floorLabelOptions:       floorLabelOptions.filter(Boolean).sort(),
-    amenitiesOptions,
+    amenitiesOptions:        Object.keys(AMENITY_FILTERS),
     areaBounds: AREA_BOUNDS,
   };
 };
@@ -281,6 +282,39 @@ const getLocalitiesByCity = asyncHandler(async (req, res) => {
   );
 
   res.json({ localities });
+});
+
+// ─────────────────────────────────────────────
+// Public – Developer names
+// ─────────────────────────────────────────────
+
+const DEVELOPERS_CACHE_KEY = 'property-developers';
+const MAX_DEVELOPERS_CACHED = 5000;
+const MAX_DEVELOPERS_RETURNED = 30;
+
+/**
+ * GET /api/properties/developers?q=
+ * Developers with approved listings whose name contains `q`, most listings first.
+ * The names are cached once and searched in memory.
+ */
+const getDevelopers = asyncHandler(async (req, res) => {
+  const q = typeof req.query.q === 'string' ? req.query.q.trim().toLowerCase().slice(0, 100) : '';
+
+  const names = await withCache(
+    DEVELOPERS_CACHE_KEY,
+    async () => {
+      const found = await Property.aggregate([
+        { $match: { status: 'approved', developerName: { $nin: [null, ''] } } },
+        { $group: { _id: '$developerName', n: { $sum: 1 } } },
+        { $sort: { n: -1, _id: 1 } },
+        { $limit: MAX_DEVELOPERS_CACHED },
+      ]);
+      return found.map((d) => d._id);
+    },
+    { ttl: FILTER_CACHE_TTL_SECONDS }
+  );
+
+  res.json({ developers: names.filter((n) => n.toLowerCase().includes(q)).slice(0, MAX_DEVELOPERS_RETURNED) });
 });
 
 // ─────────────────────────────────────────────
@@ -423,7 +457,7 @@ const getProjectUnits = asyncHandler(async (req, res) => {
   }
 
   const units = await Property.find({ projectKey: current.projectKey, status: 'approved' })
-    .select('bhk area price slug')
+    .select('bhk propertyType area price slug')
     .sort({ price: 1 })
     .limit(30)
     .lean();
@@ -494,7 +528,7 @@ const getAllApprovedProperties = asyncHandler(async (req, res) => {
 
   // ── Amenities (cross-field OR across amenities + security) ──
   if (req.query.amenities) {
-    const values = toArray(req.query.amenities).filter(Boolean);
+    const values = toArray(req.query.amenities).filter(Boolean).flatMap(amenitySpellings);
     if (values.length) {
       query.$and = query.$and ?? [];
       query.$and.push({
@@ -537,22 +571,19 @@ const getAllApprovedProperties = asyncHandler(async (req, res) => {
     // FIX: use addOrClause so a simultaneous search filter doesn't clobber this
     if (bhkClause) addOrClause(query, bhkClause);
     bhkFromPanel = Boolean(bhkClause) || query.bhk !== undefined;
+    // 0 is 1 RK, but only on homes
+    if (exact.includes(0)) {
+      query.$and = [...(query.$and ?? []), { $or: [{ bhk: { $gt: 0 } }, { propertyType: { $in: TYPES_WITH_BHK } }] }];
+    }
   }
 
   // ── Area range ───────────────────────────────
-  if (req.query.areaMin != null || req.query.areaMax != null) {
-    const areaQuery = {};
-    const min = parseFloat(req.query.areaMin);
-    const max = parseFloat(req.query.areaMax);
-    if (!Number.isNaN(min) && min >= 0) areaQuery.$gte = min;
-    if (!Number.isNaN(max) && max >= 0) areaQuery.$lte = max;
-    if (Object.keys(areaQuery).length) query['area.value'] = areaQuery;
-    // Only the known units; anything else (or a repeated param) is ignored.
-    const { areaUnit } = req.query;
-    if (typeof areaUnit === 'string' && Object.hasOwn(AREA_BOUNDS, areaUnit)) {
-      query['area.unit'] = areaUnit;
-    }
-  }
+  const area = areaClause(req.query);
+  if (area) query.$and = [...(query.$and ?? []), area];
+
+  // ── Bathrooms, age, developer, RERA, photos, posted date… ──
+  const extra = extraFilterClauses(req.query);
+  if (extra.length) query.$and = [...(query.$and ?? []), ...extra];
 
   // ── Price range ──────────────────────────────
   if (req.query.priceMin != null || req.query.priceMax != null) {
@@ -887,9 +918,10 @@ const listingTypeRefused = (res, listedBy) => {
   res.status(400).json({ success: false, message: 'Invalid fields: listingType', errors: { listingType: reason } });
 };
 
-// Rentals have no EMI; the form hides it and the API ignores it.
+// Rentals have no EMI and only rentals have a move-in date; the form hides the
+// other one and the API ignores it.
 const dropFieldsNotForRent = (body, listingType) => {
-  if (listingType === LISTING_TYPES.RENT) delete body.emiStarts;
+  delete body[listingType === LISTING_TYPES.RENT ? 'emiStarts' : 'availableFrom'];
 };
 
 // Developer listings always show their exact location, so the opt-in only
@@ -974,6 +1006,7 @@ const addProperty = asyncHandler(async (req, res) => {
       ownerModel: owner.model,
       listedBy: owner.listedBy,
       status: LISTING_STATUS.PENDING,
+      source: recordSourceOf(req),
       ...(submissionId && { submissionId }),
     });
   } catch (err) {
@@ -1173,7 +1206,7 @@ const updateProperty = asyncHandler(async (req, res) => {
     for (const field of fieldsNotForType(propertyType)) property[field] = undefined;
   }
   property.listingType = listingType;
-  if (listingType === LISTING_TYPES.RENT) property.emiStarts = undefined;
+  property[listingType === LISTING_TYPES.RENT ? 'emiStarts' : 'availableFrom'] = undefined;
   property.status = LISTING_STATUS.PENDING;
   // Written even when it was already pending: if a review lands between the
   // read above and this save, the edited content must not end up approved.
@@ -1227,6 +1260,7 @@ const deleteProperty = asyncHandler(async (req, res) => {
 // ─────────────────────────────────────────────
 
 export {
+  getDevelopers,
   getFilterOptions,
   getPropertiesByType,
   getLocalitiesByCity,

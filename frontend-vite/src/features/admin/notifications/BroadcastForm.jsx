@@ -10,6 +10,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tansta
 import toast from "react-hot-toast";
 import API from "../../../api/api";
 import { getOptimizedImageUrl } from "../../../utils/propertyHelpers";
+import { BODY_MAX, broadcastMessageSchema, TITLE_MAX } from "../../../utils/formSchemas";
 import toastError from "../../../utils/toastError";
 import PushToggle from "../../../shared/push/PushToggle";
 import { DEVELOPER_DEVICES } from "../../../shared/push/push";
@@ -19,8 +20,6 @@ import { AUDIENCE_LABELS, AUDIENCES } from "./audiences";
 import { formatDateTime } from "./formatDateTime";
 import "./BroadcastForm.css";
 
-const TITLE_MAX = 65;
-const BODY_MAX = 240;
 const EMPTY = { title: "", body: "", link: "/", audience: "all", city: "", showPhoto: false, photo: "", sendAt: null };
 const PROJECT_PAGE = /^\/property\/[a-f\d]{24}$/i;
 // One per composed message: the server sends a repeated request only once
@@ -48,9 +47,9 @@ export default function BroadcastForm({ initial }) {
 
   const isProject = PROJECT_PAGE.test(form.link);
   const message = { title: form.title.trim(), body: form.body.trim(), link: form.link, showPhoto: isProject && form.showPhoto };
-  const linkOk = /^\/(?![/\\])\S*$/.test(message.link);
+  const linkOk = broadcastMessageSchema.shape.link.safeParse(message.link).success;
   const tooEarly = Boolean(later && later <= new Date());
-  const ready = Boolean(message.title && message.body && linkOk && !tooEarly);
+  const ready = broadcastMessageSchema.safeParse(message).success && !tooEarly;
   const inBell = ["all", "web"].includes(form.audience) && !form.city;
   const count = devices?.[form.audience];
 

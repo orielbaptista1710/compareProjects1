@@ -31,6 +31,7 @@ export const PROPERTY_TYPE_CONFIG = [
     target: "bhk",
     items: [
       // No icon: the tile shows `badge` (the bedroom count) in its icon box
+      { label: "1 RK", value: "0", badge: "RK" },
       { label: "1 BHK", value: "1", badge: "1" },
       { label: "2 BHK", value: "2", badge: "2" },
       { label: "3 BHK", value: "3", badge: "3" },
@@ -79,7 +80,18 @@ export const FILTER_LABELS = {
   floorLabel: "Floor",
   amenities: "Amenities",
 
+  bathrooms: "Bathrooms",
+  age: "Age",
+  developer: "Developer",
+  saleType: "Sale type",
+  postedWithin: "Posted",
+  reraApproved: "Only",
+  hasPhotos: "Only",
+  featured: "Only",
+
   listedBy: "Listed by",
+  postedBy: "Posted by",
+  availableBy: "Available",
   intent: "For",
 };
 

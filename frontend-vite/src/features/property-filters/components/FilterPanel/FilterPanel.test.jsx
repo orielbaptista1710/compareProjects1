@@ -47,9 +47,45 @@ beforeEach(() => {
   API.get.mockResolvedValue({ data: { localities: ["Baner"] } });
 });
 
+const showMore = () => userEvent.click(screen.getByRole("button", { name: /more filters/i }));
+
 describe("FilterPanel", () => {
-  it("renders every section toggle as a button", () => {
+  it("keeps the less used filters behind 'More filters', saying how many are on", async () => {
+    renderPanel({ filters: { facing: ["east"], reraApproved: "true", developer: [], saleType: "" } });
+    expect(screen.queryByRole("button", { name: /facing/i })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "More filters 2 on" }));
+    expect(screen.getByRole("button", { name: /facing/i })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: /fewer filters/i }));
+    expect(screen.queryByRole("button", { name: /facing/i })).not.toBeInTheDocument();
+  });
+
+  it("offers 1 RK, and Posted by with several picks, except on the Projects page", async () => {
+    const { onFilterChange } = renderPanel({ filters: { postedBy: ["owner"] } });
+    await userEvent.click(screen.getByRole("button", { name: "1 RK" }));
+    expect(onFilterChange).toHaveBeenLastCalledWith("bhk", ["0"]);
+    await showMore();
+    await userEvent.click(screen.getByRole("button", { name: /posted by/i }));
+    await userEvent.click(screen.getByRole("button", { name: "Agent" }));
+    expect(onFilterChange).toHaveBeenLastCalledWith("postedBy", ["owner", "agent"]);
+  });
+
+  it("hides Posted by when the page is already limited to developers", async () => {
+    renderPanel({ filters: { listedBy: "developer" } });
+    await showMore();
+    expect(screen.queryByRole("button", { name: /posted by/i })).not.toBeInTheDocument();
+  });
+
+  it("asks for the move-in date on rentals only", async () => {
     renderPanel();
+    expect(screen.queryByRole("button", { name: /available from/i })).not.toBeInTheDocument();
+    const { onFilterChange } = renderPanel({ filters: { intent: "rent" } });
+    await userEvent.click(screen.getByRole("button", { name: "Within 15 days" }));
+    expect(onFilterChange).toHaveBeenLastCalledWith("availableBy", ["15d"]);
+  });
+
+  it("renders every section toggle as a button", async () => {
+    renderPanel();
+    await showMore();
     for (const name of [
       /^search/i,
       /^budget/i,
@@ -62,9 +98,55 @@ describe("FilterPanel", () => {
       /possession status/i,
       /floor preference/i,
       /amenities/i,
+      /bathrooms/i,
+      /developer/i,
+      /new or resale/i,
+      /property age/i,
+      /^posted by/i,
+      /^posted$/i,
+      /show only/i,
     ]) {
       expect(screen.getByRole("button", { name })).toBeInTheDocument();
     }
+  });
+
+  const open = (name) => userEvent.click(screen.getByRole("button", { name }));
+
+  it("picks one posted date at a time and clears it on a second tap", async () => {
+    const { onFilterChange } = renderPanel({ filters: { postedWithin: "7" } });
+    await showMore();
+    await open(/^posted$/i);
+    await userEvent.click(screen.getByRole("button", { name: "Last month" }));
+    expect(onFilterChange).toHaveBeenLastCalledWith("postedWithin", "30");
+    await userEvent.click(screen.getByRole("button", { name: "Last week" }));
+    expect(onFilterChange).toHaveBeenLastCalledWith("postedWithin", "");
+  });
+
+  it("turns one 'show only' filter on or off without touching the others", async () => {
+    const { onFilterChange } = renderPanel({ filters: { hasPhotos: "true" } });
+    await showMore();
+    await open(/show only/i);
+    await userEvent.click(screen.getByLabelText("RERA registered"));
+    expect(onFilterChange).toHaveBeenLastCalledWith("reraApproved", "true");
+    await userEvent.click(screen.getByLabelText("With photos"));
+    expect(onFilterChange).toHaveBeenLastCalledWith("hasPhotos", "");
+    expect(onFilterChange).toHaveBeenCalledTimes(2);
+  });
+
+  it("offers developers from the API and keeps a picked one in the list", async () => {
+    API.get.mockResolvedValue({ data: { developers: ["Lodha Group", "Godrej Properties"] } });
+    const { onFilterChange } = renderPanel({ filters: { developer: ["Picked Builder"] } });
+    await showMore();
+    await open(/^developer/i);
+    expect(screen.getByLabelText("Picked Builder")).toBeChecked();
+    await userEvent.click(await screen.findByLabelText("Lodha Group"));
+    expect(onFilterChange).toHaveBeenCalledWith("developer", ["Picked Builder", "Lodha Group"]);
+  });
+
+  it("has no new / resale choice for rentals", async () => {
+    renderPanel({ filters: { intent: "rent" } });
+    await showMore();
+    expect(screen.queryByRole("button", { name: /new or resale/i })).not.toBeInTheDocument();
   });
 
   it("hides the Localities section until a city is selected", () => {

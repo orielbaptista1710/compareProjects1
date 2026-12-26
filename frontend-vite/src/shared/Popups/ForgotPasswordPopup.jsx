@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import API from '../../api/api';
 import toast from 'react-hot-toast';
+import { firstFormError, passwordResetSchema } from '../../utils/formSchemas';
 import './ForgotPasswordPopup.css';
 
 const COMPANY_CONTACT_NUMBER = '+91-XXXXXXXXXX'; // replace with your real support number
@@ -16,8 +17,9 @@ const ForgotPasswordPopup = ({ isOpen, onClose }) => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!formData.username || !formData.phone) {
-      toast.error('Please enter your username and phone number.');
+    const problem = firstFormError(passwordResetSchema, formData);
+    if (problem) {
+      toast.error(problem);
       return;
     }
     setSubmitting(true);

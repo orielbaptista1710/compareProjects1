@@ -7,6 +7,7 @@
 // doesn't apply to a constants module, so it's switched off for this file.
 /* eslint-disable react-refresh/only-export-components */
 
+import { bhkLabel } from "../../utils/formatters";
 import {
   Sofa,
   Car,
@@ -49,7 +50,8 @@ export const PROPERTY_TYPES = [
   { label: "Industrial Building", icon: <Building size={16} /> },
 ];
 
-export const BHK_OPTIONS = ["1", "2", "3", "4", "5+"];
+// Saved as the number of bedrooms; 0 is a 1 RK
+export const BHK_OPTIONS = ["0", "1", "2", "3", "4", "5+"].map((value) => ({ value, label: bhkLabel(value) }));
 
 // Area unit options (for dropdowns like in PricingSection)
 export const AREA_UNITS = [

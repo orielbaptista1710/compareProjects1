@@ -6,6 +6,7 @@ import {
   Users, FileText, Loader2, Search, ArrowRight, Clock,
 } from "lucide-react";
 import toast from "react-hot-toast";
+import { formErrors, supportSchema } from "../../../../utils/formSchemas";
 import "./DeveloperSupport.css";
 
 // ── FAQ data ──────────────────────────────────────────────────
@@ -75,18 +76,9 @@ const DeveloperSupport = () => {
   const [status, setStatus] = useState("idle"); // idle | loading | success
   const [errors, setErrors] = useState({});
 
-  const validate = () => {
-    const e = {};
-    if (!form.name.trim())    e.name    = "Enter your full name";
-    if (!form.email.trim())   e.email   = "Enter your email address";
-    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) e.email = "Enter a valid email address";
-    if (!form.message.trim()) e.message = "Enter a message";
-    return e;
-  };
-
   const handleSubmit = async (ev) => {
     ev.preventDefault();
-    const e = validate();
+    const e = formErrors(supportSchema, form);
     const [firstInvalid] = Object.keys(e);
     if (firstInvalid) {
       setErrors(e); // red borders; the toast explains the first one

@@ -12,7 +12,7 @@
  */
 import React, { useState, useMemo, useCallback } from "react";
 import { ChevronDown } from "lucide-react";
-import { formatCurrencyShort } from "../../../../../utils/formatters";
+import { bhkLabel, formatCurrencyShort } from "../../../../../utils/formatters";
 import "./FAQSection.css";
 
 // ── Build Q&A from property data ──────────────────────────────
@@ -35,8 +35,8 @@ const buildFaqs = (property) => {
     },
     {
       q: `What configurations are available in ${title}?`,
-      a: property.bhk
-        ? `${title} offers ${property.bhk} BHK ${property.propertyType || "units"}.`
+      a: bhkLabel(property.bhk, property.propertyType)
+        ? `${title} offers ${bhkLabel(property.bhk, property.propertyType)} ${property.propertyType || "units"}.`
         : null,
     },
     {

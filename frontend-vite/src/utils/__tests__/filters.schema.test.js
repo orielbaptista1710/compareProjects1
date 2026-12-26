@@ -34,6 +34,25 @@ describe("parseFiltersFromURL — page scope (Projects / Buy links)", () => {
   });
 });
 
+describe("parseFiltersFromURL — extra filters", () => {
+  it("reads them from the link and shows readable chips", () => {
+    const f = parseFiltersFromURL("?bathrooms=2&bathrooms=4%2B&age=0-1&developer=Lodha%20Group&saleType=resale&postedWithin=7&reraApproved=true");
+    expect(f).toMatchObject({
+      bathrooms: ["2", "4+"], age: ["0-1"], developer: ["Lodha Group"], saleType: "resale", postedWithin: "7",
+      reraApproved: "true", hasPhotos: "", featured: "",
+    });
+    expect(formatFilterValue("age", "0-1")).toBe("Under 1 year");
+    expect(formatFilterValue("postedWithin", "7")).toBe("Last week");
+    expect(formatFilterValue("reraApproved", "true")).toBe("RERA registered");
+  });
+
+  it("drops unknown values", () => {
+    expect(parseFiltersFromURL("?age=constructor&saleType=x&postedWithin=5&featured=yes")).toMatchObject({
+      age: [], saleType: "", postedWithin: "", featured: "",
+    });
+  });
+});
+
 describe("searchAfterClear — Clear all with a Projects / Buy scope", () => {
   const clear = (search) => searchAfterClear(parseFiltersFromURL(search), search);
 
@@ -90,6 +109,7 @@ describe("formatFilterValue — list filters", () => {
 
   it("formats bhk and facing", () => {
     expect(formatFilterValue("bhk", "3")).toBe("3 BHK");
+    expect(formatFilterValue("bhk", "0")).toBe("1 RK");
     expect(formatFilterValue("facing", "east")).toBe("East Facing");
   });
 });
@@ -105,5 +125,19 @@ describe("SORT_OPTIONS", () => {
       "newest",
       "oldest",
     ]);
+  });
+});
+
+describe("posted by and move-in filters", () => {
+  it("reads several known values from the link and drops the rest", () => {
+    const f = parseFiltersFromURL("?intent=rent&postedBy=owner&postedBy=agent&postedBy=x&availableBy=15d&availableBy=toString");
+    expect(f.postedBy).toEqual(["owner", "agent"]);
+    expect(f.availableBy).toEqual(["15d"]);
+    expect(formatFilterValue("postedBy", "owner")).toBe("Owner");
+    expect(formatFilterValue("availableBy", "15d")).toBe("Within 15 days");
+  });
+
+  it("ignores the move-in filter outside rentals", () => {
+    expect(parseFiltersFromURL("?availableBy=now").availableBy).toEqual([]);
   });
 });

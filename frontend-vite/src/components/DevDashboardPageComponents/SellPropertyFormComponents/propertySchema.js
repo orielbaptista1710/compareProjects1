@@ -8,7 +8,7 @@ import { MEDIA_UPLOAD_ENABLED } from "../../../config/features";
 // Limits, minimums and required fields shared with the API (FORM-04)
 import {
   TEXT_LIMITS as MAX, TEXT_MINIMUMS as MIN, PINCODE_PATTERN,
-  PRICE_RANGE, RENT_RANGE, EMI_RANGE, SQFT_PER_UNIT, AREA_SQFT_RANGE, AREA_TYPES, ROOM_COUNT_MAX,
+  PRICE_RANGE, RENT_RANGE, EMI_RANGE, SQFT_PER_UNIT, AREA_SQFT_RANGE, AREA_TYPES, ROOM_COUNT_MAX, MOVE_IN_MAX_DAYS,
   FIELDS_NOT_FOR_TYPE, FURNISHING_REQUIRED_TYPES, LISTING_TYPES, LISTING_TYPES_FOR,
 } from "../../../constants/listingRules";
 import { parseFloor, FLOOR_HINT } from "../../../features/listings/floor";
@@ -50,13 +50,12 @@ const areaInRange = ({ value, unit }) => {
 // Fields the chosen type doesn't have (bhk on a Plot, FORM-08) are left out
 // before checking, so a hidden field can't block publishing and isn't sent.
 // They stay in the form, so switching back to Flat brings them back.
-// A rental has no EMI, so its hidden EMI is left out the same way.
+// A rental has no EMI and a sale no move-in date, so those are left out the same way.
 const withoutFieldsNotForType = (values) => {
   const skip = [
     ...(FIELDS_NOT_FOR_TYPE[values?.propertyType] ?? []),
-    ...(values?.listingType === LISTING_TYPES.RENT ? ["emiStarts"] : []),
+    values?.listingType === LISTING_TYPES.RENT ? "emiStarts" : "availableFrom",
   ];
-  if (!skip.length) return values;
   const kept = { ...values };
   for (const field of skip) delete kept[field];
   return kept;
@@ -97,6 +96,11 @@ const baseShape = {
     // Range checked below, once the listing type is known
     price:           optionalNum(wholeRupees("Price")),
     emiStarts:       optionalNum(rupees(EMI_RANGE, "EMI", { lowText: "₹1", highText: "₹1 Crore" }).optional()),
+    // Rentals only: "YYYY-MM-DD", or "" for not given
+    availableFrom:   z.string().optional().refine(
+      (v) => !v || (new Date(v).getUTCFullYear() >= 2000 && new Date(v).getTime() <= Date.now() + MOVE_IN_MAX_DAYS * 24 * 60 * 60 * 1000),
+      "Pick a date within the next 2 years"
+    ),
     priceNegotiable: z.boolean().optional().default(false),
 
     // ── Area — NESTED OBJECT matching initialFormData shape ───────
@@ -303,6 +307,7 @@ export const defaultPropertyValues = {
   showExactLocation: false,
   price:            "",
   emiStarts:        "",
+  availableFrom:    "",
   priceNegotiable:  false,
   // Nested area — matches initialFormData shape
   area:             { value: "", unit: "sqft", type: "" },

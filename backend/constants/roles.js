@@ -19,6 +19,13 @@ export const LISTED_BY = Object.freeze({
   DEVELOPER: 'developer',
 });
 
+// Where a listing or customer account was created. Records without it are from
+// before the mobile app shared this backend, so they count as 'web'.
+export const RECORD_SOURCE = Object.freeze({
+  WEB: 'web',
+  MOBILE: 'mobile',
+});
+
 // Customer.agent.status: a customer becomes an agent only once approved.
 export const AGENT_STATUS = Object.freeze({
   NONE: 'none',

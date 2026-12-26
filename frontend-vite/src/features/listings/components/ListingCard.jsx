@@ -8,7 +8,7 @@
 // dashboards and global CSS leaks between SPA routes.
 import { memo, useState } from "react";
 import { getOptimizedImageUrl } from "../../../utils/propertyHelpers";
-import { formatCurrencyShort, formatIndianNumber, formatAreaText } from "../../../utils/formatters";
+import { bhkLabel, formatCurrencyShort, formatIndianNumber, formatAreaText } from "../../../utils/formatters";
 import { LISTING_STATUS } from "../../admin/listingStatus";
 import { floorText } from "../floor";
 import "./ListingCard.css";
@@ -37,7 +37,7 @@ const LISTING_TYPE_LABEL = { sale: "New sale", resale: "Resale" };
 const formatDate = (value) => {
   const d = value ? new Date(value) : null;
   return d && !Number.isNaN(d.getTime())
-    ? d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })
+    ? d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" })
     : null;
 };
 
@@ -54,7 +54,7 @@ const detailGroups = (p) =>
   [
     ["Property", [
       ["Type", p.propertyType],
-      ["BHK", p.bhk],
+      ["BHK", bhkLabel(p.bhk, p.propertyType)],
       ["Area", formatAreaText(p.area)],
       ["Bathrooms", p.bathrooms],
       ["Balconies", p.balconies],
@@ -65,6 +65,7 @@ const detailGroups = (p) =>
     ["Status", [
       ["Listing", LISTING_TYPE_LABEL[p.listingType]],
       ["Possession", p.possessionStatus],
+      ["Available from", formatDate(p.availableFrom)],
       ["Age", p.ageOfProperty === "New" ? "New property" : p.ageOfProperty],
       ["RERA", p.reraApproved ? "Approved" : null],
       ["RERA no.", p.reraNumber],

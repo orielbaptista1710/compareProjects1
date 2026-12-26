@@ -243,6 +243,12 @@ describe("search routes", () => {
 });
 
 describe("buildSearchIntent", () => {
+  it("reads 1 RK as 0 bedrooms, but not the place RK Puram", () => {
+    expect(buildSearchIntent("1 rk in thane").filters.bhk).toBe(0);
+    expect(buildSearchIntent("flats in rk puram").filters.bhk).toBeUndefined();
+    expect(buildSearchIntent("flats in sector 1 rk puram").filters.bhk).toBeUndefined();
+  });
+
   it("parses prices with and without units", () => {
     expect(buildSearchIntent("under 50").filters.price).toEqual({ $lte: 5_000_000 });
     expect(buildSearchIntent("under 1.5 cr").filters.price).toEqual({ $lte: 15_000_000 });

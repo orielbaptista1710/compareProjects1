@@ -2,7 +2,7 @@
 import React, { useMemo } from "react";
 import { Bed, Bath, Ruler, CheckCircle, Home, Calendar } from "lucide-react";
 import PropTypes from "prop-types";
-// import { formatCurrencyShort } from "../../../utils/formatters";
+import { bhkLabel } from "../../../../utils/formatters";
 import "./PropertyDetails.css";
 
 // ── Formatters ────────────────────────────────────────────────
@@ -22,7 +22,7 @@ const STAT_CONFIG = [
     label: "Bedrooms",
     Icon: Bed,
     resolve: (p) =>
-      p.bhk != null && p.bhk !== "" ? String(p.bhk) : null,
+      p.bhk != null && p.bhk !== "" ? (Number(p.bhk) === 0 ? bhkLabel(0, p.propertyType) || null : String(p.bhk)) : null,
   },
   {
     key: "bathrooms",
@@ -51,10 +51,11 @@ const STAT_CONFIG = [
     label: "Available",
     Icon: Calendar,
     resolve: (p) =>
-      p.reraDate
-        ? new Date(p.reraDate).toLocaleDateString("en-IN", {
+      p.availableFrom ?? p.reraDate
+        ? new Date(p.availableFrom ?? p.reraDate).toLocaleDateString("en-IN", {
             month: "short",
             year: "numeric",
+            timeZone: "Asia/Kolkata",
           })
         : null,
   },

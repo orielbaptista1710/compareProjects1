@@ -14,14 +14,23 @@ const sanitiseSearch = (value) => {
   return escapeRegex(trimmed);
 };
 
+// One city that listings save under two names: picking either finds both.
+const SAME_CITY = [['bangalore', 'bengaluru'], ['gurgaon', 'gurugram']];
+/** Every name of a city, given one of them in lower case. */
+export const cityNames = (name) => SAME_CITY.find((names) => names.includes(name)) ?? [name];
+
 /**
  * Mongo filter for the `city` field, or null if the input is invalid.
  * Exact (anchored, case-insensitive) match, except "Goa": listings are saved
- * as "North Goa" / "South Goa", so the header's single "Goa" choice matches both.
+ * as "North Goa" / "South Goa", so the header's single "Goa" choice matches both,
+ * and the renamed cities above.
  */
 export const buildCityFilter = (value) => {
   const safe = sanitiseSearch(value);
   if (!safe) return null;
-  const body = safe.toLowerCase() === 'goa' ? '(?:north |south )?goa' : safe;
-  return { $regex: new RegExp(`^${body}$`, 'i') };
+  const name = safe.toLowerCase();
+  const body = name === 'goa'
+    ? '(?:north |south )?goa'
+    : cityNames(name).join('|');
+  return { $regex: new RegExp(`^(?:${body})$`, 'i') };
 };

@@ -29,7 +29,7 @@ export const SECTIONS = [
     title: "Price and area",
     next: "price and area",
     description: "Expected price, EMI and area.",
-    fields: ["price", "emiStarts", "priceNegotiable", "area"],
+    fields: ["price", "emiStarts", "availableFrom", "priceNegotiable", "area"],
   },
   {
     id: "details",

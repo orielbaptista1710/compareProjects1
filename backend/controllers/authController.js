@@ -8,6 +8,7 @@ import jwt from 'jsonwebtoken';
 // import protect from '../middleware/protect.js';
 import asyncHandler from 'express-async-handler';
 import { randomUUID } from 'crypto';
+import { loginSchema } from '../validators/requestValidators.js';
 
 // Must be identical between the cookie set on login and the cookie cleared on
 // logout — a mismatch (e.g. SameSite=None without Secure) makes the browser
@@ -41,17 +42,13 @@ export const getMe = asyncHandler(async (req, res) => {
 //Login user - developer and admin
 export const login = asyncHandler(async (req, res) => {
     
-  // Non-string values (objects, numbers) become '' and get a 400 below,
-  // instead of crashing .trim() into a 500 or reaching the Mongo query.
-  const rawUsername = req.body?.username;
-  const rawPassword = req.body?.password;
-  const username = typeof rawUsername === 'string' ? rawUsername.trim().toLowerCase().slice(0, 50) : '';
-  const password = typeof rawPassword === 'string' ? rawPassword.trim().slice(0, 128) : '';
-
-  if (!username || !password) {
+  // Anything but text (objects, numbers) gets a 400, and never reaches the Mongo query.
+  const parsed = loginSchema.safeParse(req.body ?? {});
+  if (!parsed.success) {
     res.status(400);
     throw new Error('Username and password are required');
   }
+  const { username, password } = parsed.data;
 
   const user = await User.findOne({ username }).select('+password');
   const isMatch = await bcrypt.compare(password, user?.password ?? DUMMY_HASH);

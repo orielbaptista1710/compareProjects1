@@ -5,11 +5,12 @@ import { useState } from "react";
 import {
   Dialog, DialogTitle, DialogContent, DialogActions, TextField, Typography, Button,
 } from "@mui/material";
+import { reasonSchema } from "../../../utils/formSchemas";
 
 // note: optional extra line, e.g. how many selected listings are skipped.
 export default function RejectListingDialog({ open, count = 1, note, isPending, onConfirm, onClose }) {
   const [reason, setReason] = useState("");
-  const trimmed = reason.trim();
+  const { success: valid, data: trimmed } = reasonSchema.safeParse(reason);
 
   // Start empty each time it opens (render-time reset, no effect needed).
   const [wasOpen, setWasOpen] = useState(open);
@@ -49,7 +50,7 @@ export default function RejectListingDialog({ open, count = 1, note, isPending, 
           variant="contained"
           color="error"
           onClick={() => onConfirm(trimmed)}
-          disabled={isPending || !trimmed}
+          disabled={isPending || !valid}
         >
           {isPending ? "Rejecting…" : "Reject"}
         </Button>

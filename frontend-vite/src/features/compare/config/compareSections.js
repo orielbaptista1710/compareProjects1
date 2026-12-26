@@ -3,7 +3,7 @@
 // Rows where every property is empty are dropped by buildCompareModel.
 // `score` (higher is better, null = unknown) is only on rows with a clear
 // winner; the best value gets the crown.
-import { formatCurrencyShort, formatIndianNumber, fmtArea, fmtDate } from "../../../utils/formatters";
+import { bhkLabel, formatCurrencyShort, formatIndianNumber, fmtArea, fmtDate } from "../../../utils/formatters";
 import { getAreaInSqft, getPossessionScore } from "../../../utils/compareScoring";
 import { floorText } from "../../listings/floor";
 
@@ -28,7 +28,7 @@ export const COMPARE_SECTIONS = [
     rows: [
       { id: "type", label: "Property Type", get: (p) => p.propertyType },
       { id: "group", label: "Category", get: (p) => p.propertyGroup },
-      { id: "bhk", label: "BHK", get: (p) => (p.bhk ? `${p.bhk} BHK` : null) },
+      { id: "bhk", label: "BHK", get: (p) => bhkLabel(p.bhk, p.propertyType) || null },
       { id: "possession", label: "Possession", get: (p) => p.possessionStatus, score: getPossessionScore },
       { id: "rera", label: "RERA Approved", get: (p) => (p.reraApproved ? "Yes" : "No"), score: (p) => (p.reraApproved ? 1 : 0) },
       { id: "reraNo", label: "RERA No.", get: (p) => (p.reraApproved ? p.reraNumber : null) },
@@ -88,7 +88,7 @@ export const COMPARE_SECTIONS = [
       { id: "facing", label: "Facing", get: (p) => p.facing },
       { id: "age", label: "Age of Property", get: (p) => p.ageOfProperty },
       { id: "units", label: "Units Available", get: (p) => p.unitsAvailable },
-      { id: "availableFrom", label: "Available From", get: (p) => emptyDash(fmtDate(p.reraDate)) },
+      { id: "availableFrom", label: "Available From", get: (p) => emptyDash(fmtDate(p.availableFrom ?? p.reraDate)) },
     ],
   },
 ];

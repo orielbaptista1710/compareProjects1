@@ -12,6 +12,7 @@ import ForgotPasswordPopup from '../../../shared/Popups/ForgotPasswordPopup';
 // import Seo from '../constants/Seo';
 import toast from 'react-hot-toast';
 import { USER_ROLES } from '../../../constants/roles';
+import { developerLoginSchema, firstFormError } from '../../../utils/formSchemas';
 
  
 // One id, so a repeated failure replaces its toast instead of stacking.
@@ -45,8 +46,9 @@ const LoginPage = () => {
     setLoading(true);
     setSlowServer(false);
 
-    if (!formData.username || !formData.password) {
-      showError('Please enter both username and password');
+    const problem = firstFormError(developerLoginSchema, formData);
+    if (problem) {
+      showError(problem);
       setLoading(false);
       return;
     }

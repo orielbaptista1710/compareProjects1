@@ -1,5 +1,5 @@
 // frontend-vite/src/features/property-filters/components/FilterPanel/FilterPanel.jsx
-import React from "react";
+import React, { useId, useState } from "react";
 import {
   Filter,
   Search,
@@ -14,6 +14,14 @@ import {
   Maximize2,
   IndianRupee,
   Sparkles,
+  Bath,
+  HardHat,
+  Tag,
+  CalendarClock,
+  CalendarDays,
+  BadgeCheck,
+  UserRound,
+  SlidersHorizontal,
 } from "lucide-react";
 
 import BudgetFilter from "../BudgetFilter/BudgetFilter";
@@ -23,11 +31,35 @@ import CheckboxGroup from "../CheckboxGroup/CheckboxGroup";
 import BhkPillGroup from "../BhkPillGroup/BhkPillGroup";
 import BoxcheckGroup from "../BoxcheckGroup/BoxcheckGroup";
 import LocalityFilter from "../LocalityFilter/LocalityFilter";
+import DeveloperFilter from "../DeveloperFilter/DeveloperFilter";
+import { LISTED_BY_LABELS } from "../../../../constants/roles";
+import { bhkLabel } from "../../../../utils/formatters";
+import {
+  AGE_LABELS,
+  AVAILABLE_BY_LABELS,
+  ONLY_LABELS,
+  POSTED_WITHIN_LABELS,
+  SALE_TYPE_LABELS,
+} from "../../../../utils/filters.schema";
 import { useCity } from "../../../../contexts/CityContext";
 
 import "./FilterPanel.css";
 
-const BHK_OPTIONS = ["1", "2", "3", "4", "5+"];
+const BHK_OPTIONS = ["0", "1", "2", "3", "4", "5+"];
+const BATHROOM_OPTIONS = ["1", "2", "3", "4+"];
+const ONLY_KEYS = Object.keys(ONLY_LABELS);
+// The filters shown under "More filters"
+const MORE_KEYS = ["facing", "parkings", "floorLabel", "bathrooms", "developer", "postedBy", "saleType", "age", "postedWithin", ...ONLY_KEYS];
+
+// Pills where one choice replaces the other; tapping the picked one clears it.
+const SinglePick = ({ labels, value, onChange }) => (
+  <BhkPillGroup
+    options={Object.keys(labels)}
+    value={value ? [value] : []}
+    renderLabel={(v) => labels[v]}
+    onChange={(next) => onChange(next.at(-1) ?? "")}
+  />
+);
 
 const FilterPanel = ({
   filters,
@@ -38,6 +70,10 @@ const FilterPanel = ({
   onSearchChange,
 }) => {
   const { city } = useCity();
+  const onlyOn = ONLY_KEYS.filter((key) => filters[key] === "true");
+  const moreId = useId();
+  const [showMore, setShowMore] = useState(false);
+  const moreCount = MORE_KEYS.filter((key) => filters[key]?.length > 0).length;
 
   return (
     <aside className="filter-panel" aria-label="Property filters">
@@ -131,10 +167,21 @@ const FilterPanel = ({
           <BhkPillGroup
             options={BHK_OPTIONS}
             value={filters.bhk ?? []}
-            renderLabel={(v) => `${v} BHK`}
+            renderLabel={bhkLabel}
             onChange={(value) => onFilterChange("bhk", value)}
           />
         </FilterSection>
+
+        {filters.intent === "rent" && (
+          <FilterSection title="Available from" icon={CalendarDays}>
+            <BhkPillGroup
+              options={Object.keys(AVAILABLE_BY_LABELS)}
+              value={filters.availableBy ?? []}
+              renderLabel={(v) => AVAILABLE_BY_LABELS[v]}
+              onChange={(value) => onFilterChange("availableBy", value)}
+            />
+          </FilterSection>
+        )}
 
         {/* Furnishing */}
         <FilterSection
@@ -146,32 +193,6 @@ const FilterPanel = ({
             options={filterOptions.furnishingOptions ?? []}
             value={filters.furnishing ?? []}
             onChange={(value) => onFilterChange("furnishing", value)}
-          />
-        </FilterSection>
-
-        {/* Facing */}
-        <FilterSection
-          title="Facing"
-          icon={Compass}
-          initiallyOpen={false}
-        >
-          <BhkPillGroup
-            options={filterOptions.facingOptions ?? []}
-            value={filters.facing ?? []}
-            onChange={(value) => onFilterChange("facing", value)}
-          />
-        </FilterSection>
-
-        {/* Parking */}
-        <FilterSection
-          title="Parking"
-          icon={Car}
-          initiallyOpen={false}
-        >
-          <CheckboxGroup
-            options={filterOptions.parkingOptions ?? []}
-            value={filters.parkings ?? []}
-            onChange={(value) => onFilterChange("parkings", value)}
           />
         </FilterSection>
 
@@ -188,19 +209,6 @@ const FilterPanel = ({
           />
         </FilterSection>
 
-        {/* Floor Label */}
-        <FilterSection
-          title="Floor preference"
-          icon={Layers}
-          initiallyOpen={false}
-        >
-          <CheckboxGroup
-            options={filterOptions.floorLabelOptions ?? []}
-            value={filters.floorLabel ?? []}
-            onChange={(value) => onFilterChange("floorLabel", value)}
-          />
-        </FilterSection>
-
         {/* Amenities & Security */}
         <FilterSection
           title="Amenities & security"
@@ -213,6 +221,121 @@ const FilterPanel = ({
             onChange={(value) => onFilterChange("amenities", value)}
           />
         </FilterSection>
+
+        {/* The less used filters stay behind one button; the number says how many are on. */}
+        <button
+          type="button"
+          className="filter-more-btn"
+          onClick={() => setShowMore((open) => !open)}
+          aria-expanded={showMore}
+          aria-controls={showMore ? moreId : undefined}
+        >
+          <SlidersHorizontal size={14} aria-hidden="true" />
+          {showMore ? "Fewer filters" : "More filters"}
+          {moreCount > 0 && <span className="filter-more-count">{moreCount} on</span>}
+        </button>
+
+        {showMore && (
+          <div id={moreId}>
+            {/* Facing */}
+            <FilterSection
+              title="Facing"
+              icon={Compass}
+              initiallyOpen={false}
+            >
+              <BhkPillGroup
+                options={filterOptions.facingOptions ?? []}
+                value={filters.facing ?? []}
+                onChange={(value) => onFilterChange("facing", value)}
+              />
+            </FilterSection>
+
+            {/* Parking */}
+            <FilterSection
+              title="Parking"
+              icon={Car}
+              initiallyOpen={false}
+            >
+              <CheckboxGroup
+                options={filterOptions.parkingOptions ?? []}
+                value={filters.parkings ?? []}
+                onChange={(value) => onFilterChange("parkings", value)}
+              />
+            </FilterSection>
+
+            {/* Floor Label */}
+            <FilterSection
+              title="Floor preference"
+              icon={Layers}
+              initiallyOpen={false}
+            >
+              <CheckboxGroup
+                options={filterOptions.floorLabelOptions ?? []}
+                value={filters.floorLabel ?? []}
+                onChange={(value) => onFilterChange("floorLabel", value)}
+              />
+            </FilterSection>
+
+            <FilterSection title="Bathrooms" icon={Bath} initiallyOpen={false}>
+              <BhkPillGroup
+                options={BATHROOM_OPTIONS}
+                value={filters.bathrooms ?? []}
+                onChange={(value) => onFilterChange("bathrooms", value)}
+              />
+            </FilterSection>
+
+            <FilterSection title="Developer" icon={HardHat} initiallyOpen={false}>
+              <DeveloperFilter
+                value={filters.developer ?? []}
+                onChange={(value) => onFilterChange("developer", value)}
+              />
+            </FilterSection>
+
+            {/* The Projects page already shows developers only */}
+            {!filters.listedBy && (
+              <FilterSection title="Posted by" icon={UserRound} initiallyOpen={false}>
+                <BhkPillGroup
+                  options={Object.keys(LISTED_BY_LABELS)}
+                  value={filters.postedBy ?? []}
+                  renderLabel={(v) => LISTED_BY_LABELS[v]}
+                  onChange={(value) => onFilterChange("postedBy", value)}
+                />
+              </FilterSection>
+            )}
+
+            {/* A rental is neither */}
+            {filters.intent !== "rent" && (
+              <FilterSection title="New or resale" icon={Tag} initiallyOpen={false}>
+                <SinglePick labels={SALE_TYPE_LABELS} value={filters.saleType} onChange={(value) => onFilterChange("saleType", value)} />
+              </FilterSection>
+            )}
+
+            <FilterSection title="Property age" icon={CalendarClock} initiallyOpen={false}>
+              <BhkPillGroup
+                options={Object.keys(AGE_LABELS)}
+                value={filters.age ?? []}
+                renderLabel={(v) => AGE_LABELS[v]}
+                onChange={(value) => onFilterChange("age", value)}
+              />
+            </FilterSection>
+
+            <FilterSection title="Posted" icon={CalendarDays} initiallyOpen={false}>
+              <SinglePick labels={POSTED_WITHIN_LABELS} value={filters.postedWithin} onChange={(value) => onFilterChange("postedWithin", value)} />
+            </FilterSection>
+
+            <FilterSection title="Show only" icon={BadgeCheck} initiallyOpen={false}>
+              <CheckboxGroup
+                options={ONLY_KEYS}
+                value={onlyOn}
+                renderLabel={(key) => ONLY_LABELS[key]}
+                onChange={(next) => {
+                  const changed = ONLY_KEYS.find((key) => next.includes(key) !== onlyOn.includes(key));
+                  onFilterChange(changed, next.includes(changed) ? "true" : "");
+                }}
+              />
+            </FilterSection>
+          </div>
+        )}
 
       </div>
     </aside>

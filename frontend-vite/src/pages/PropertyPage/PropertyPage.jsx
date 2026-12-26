@@ -8,7 +8,7 @@ import useHeartProperty from '../../hooks/useHeartProperty';
 import shareLink from '../../utils/shareLink';
 import { useCompare } from '../../contexts/CompareContext';
 import Seo from '../../database/Seo';
-import { formatCurrencyShort } from '../../utils/formatters';
+import { bhkLabel, formatCurrencyShort } from '../../utils/formatters';
 
 import { useProperty } from '../../hooks/useProperty';
 import { useProjectUnits } from '../../hooks/useProjectUnits';
@@ -85,7 +85,7 @@ function PropertyPage() {
     if (!property) return [];
     return [
       { label: 'Property Type',   value: property.propertyType },
-      { label: 'BHK',             value: property.bhk },
+      { label: 'BHK',             value: property.bhk === 0 ? bhkLabel(0, property.propertyType) : property.bhk },
       { label: 'Bathrooms',       value: property.bathrooms },
       {
         label: 'Property Area',
@@ -117,8 +117,8 @@ function PropertyPage() {
       { label: 'Price Negotiable', value: property.priceNegotiable != null ? (property.priceNegotiable ? 'Yes' : 'No') : null },
       {
         label: 'Available From',
-        value: property.reraDate
-          ? new Date(property.reraDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
+        value: (property.availableFrom ?? property.reraDate)
+          ? new Date(property.availableFrom ?? property.reraDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' })
           : null,
       },
       { label: 'Units Available',  value: property.unitsAvailable },
@@ -260,7 +260,7 @@ function PropertyPage() {
                       onClick={(e) => { if (isActive) e.preventDefault(); }}
                     >
                       <span className="pp-config-tile__top">
-                        {unit.bhk ? `${unit.bhk} BHK` : 'Unit'}
+                        {bhkLabel(unit.bhk, unit.propertyType) || 'Unit'}
                         {unit.price != null && ` · ${formatCurrencyShort(unit.price)}`}
                       </span>
                       {unit.area?.value && (

@@ -2,6 +2,7 @@
 // "How buyers will see it": the listing's column in the compare view, bound
 // to the live form values. Watches only the fields it shows, so typing
 // elsewhere doesn't re-render it. Everything renders as plain text.
+import { bhkLabel } from "../../../../utils/formatters";
 import { memo } from "react";
 import { useFormContext, useWatch } from "react-hook-form";
 import { AREA_UNIT_LABELS } from "../../../../assests/constants/propertyFormConstants";
@@ -59,7 +60,7 @@ const BuyerPreview = ({ saved }) => {
     ? `${Number(area.value).toLocaleString("en-IN")} ${AREA_UNIT_LABELS[area.unit] || area.unit || ""}`.trim()
     : "";
   const title = listingTitleFor({ projectName, bhk, propertyType, locality, city }, saved);
-  const config = [bhk && `${bhk} BHK`, propertyType].filter(Boolean).join(" ");
+  const config = [bhkLabel(bhk, propertyType), propertyType].filter(Boolean).join(" ");
   const possession = [possessionStatus, formatDate(reraApproved ? reraDate : "")].filter(Boolean).join(", ");
 
   const rows = [

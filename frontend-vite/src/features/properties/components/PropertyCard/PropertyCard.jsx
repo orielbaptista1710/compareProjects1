@@ -19,7 +19,7 @@ import {
 } from 'lucide-react';
 
 import { getPropertyImage, getOptimizedImageUrl } from "../../../../utils/propertyHelpers";
-import { formatCurrencyShort, formatParkingText } from "../../../../utils/formatters";
+import { bhkLabel, formatCurrencyShort, formatParkingText } from "../../../../utils/formatters";
 import { getPropertyLocation } from "../../../../utils/propertyHelpers";
 import useHeartProperty from "../../../../hooks/useHeartProperty";
 import shareLink from "../../../../utils/shareLink";
@@ -313,7 +313,7 @@ function PropertyCard({
           )}
           <div className="pc-header-text">
             {isGrouped && property.bhkList?.length > 0 && (
-              <div className="pc-eyebrow">{property.bhkList.join(', ')} BHK Flats in</div>
+              <div className="pc-eyebrow">{bhkLabel(property.bhkList, property.propertyType)} Flats in</div>
             )}
             <h2 className="pc-title">{displayTitle || 'Untitled Property'}</h2>
           </div>
@@ -364,7 +364,7 @@ function PropertyCard({
                   onKeyDown={(e) => handleTileKeyDown(e, idx)}
                 >
                   <span className="pc-config-tile__top">
-                    {unit.bhk ? `${unit.bhk} BHK` : 'Unit'}
+                    {bhkLabel(unit.bhk, property.propertyType) || 'Unit'}
                     {unit.price != null && ` · ${formatCurrencyShort(unit.price)}`}
                   </span>
                   {unit.area?.value && (
