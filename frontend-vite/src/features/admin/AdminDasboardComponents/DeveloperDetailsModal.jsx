@@ -17,7 +17,7 @@ import {
 import { bhkLabel, formatCurrency, fmtDate } from "../../../utils/formatters";
 import { POSTER, posterOf } from "../../../constants/roles";
 import { posterLabel, posterName, sourceLabel } from "../poster";
-import { LISTING_STATUS, LISTING_STATUS_LABELS, LISTING_STATUS_COLORS } from "../listingStatus";
+import { LISTING_STATUS, LISTING_STATUS_LABELS, LISTING_STATUS_COLORS, isVerified } from "../listingStatus";
 import { describeChangedFields } from "../changedFields";
 import { floorText } from "../../listings/floor";
 
@@ -197,6 +197,8 @@ function DeveloperDetailsModal({
   loading = false,
   onApprove,
   onReject,
+  onVerify,
+  isVerifying = false,
   isApproving = false,
   isRejecting = false,
 }) {
@@ -457,7 +459,7 @@ function DeveloperDetailsModal({
               )}
               <Typography>
                 <strong>Verified by Admin:</strong>{" "}
-                {property?.metadata?.moderation?.verifiedByAdmin ? "Yes" : "No"}
+                {isVerified(property) ? `Yes, on ${fmtDate(property.metadata.moderation.verifiedAt)}` : "No"}
               </Typography>
               <Typography>
                 <strong>Notes:</strong>{" "}
@@ -470,6 +472,12 @@ function DeveloperDetailsModal({
 
       <DialogActions>
         {/* Optional admin actions */}
+        {onVerify && (
+          <Button variant="outlined" onClick={onVerify} disabled={isVerifying} sx={{ mr: "auto" }}>
+            {isVerified(property) ? "Remove verified mark" : "Mark as verified"}
+          </Button>
+        )}
+
         {onReject && (
           <Button
             variant="outlined"
@@ -504,6 +512,8 @@ DeveloperDetailsModal.propTypes = {
   open: PropTypes.bool.isRequired,
   onClose: PropTypes.func.isRequired,
   loading: PropTypes.bool,
+  onVerify: PropTypes.func,
+  isVerifying: PropTypes.bool,
   property: PropTypes.shape({
     title: PropTypes.string,
     developerAvatar: PropTypes.shape({

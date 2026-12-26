@@ -98,6 +98,7 @@ export function extraFilterClauses(q) {
   if (q.saleType === 'resale') clauses.push({ listingType: LISTING_TYPES.RESALE });
   if (q.saleType === 'new') clauses.push({ listingType: { $in: [LISTING_TYPES.SALE, null] } });
 
+  if (isOn(q.verified)) clauses.push({ 'metadata.moderation.verifiedAt': { $ne: null } });
   if (isOn(q.reraApproved)) clauses.push({ reraApproved: true });
   if (isOn(q.featured)) clauses.push({ featured: true });
   if (isOn(q.hasPhotos)) {

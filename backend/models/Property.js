@@ -332,7 +332,10 @@ geo: {
   },
   moderation: {
     dataQualityScore: { type: Number, default: 0 },
+    // Old imports set this on thousands of listings nobody checked: don't use it
     verifiedByAdmin: { type: Boolean, default: false },
+    // When our team verified the listing. Set only by PUT /api/admin/verify/:id
+    verifiedAt: { type: Date },
     verificationNotes: String
   },
   // Stats

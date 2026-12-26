@@ -85,6 +85,7 @@ export const FILTER_LABELS = {
   developer: "Developer",
   saleType: "Sale type",
   postedWithin: "Posted",
+  verified: "Only",
   reraApproved: "Only",
   hasPhotos: "Only",
   featured: "Only",

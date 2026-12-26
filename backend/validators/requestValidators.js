@@ -41,6 +41,7 @@ export const deviceSchema = z.discriminatedUnion('platform', [
 // ── Admin reviews ──
 const version = z.unknown().optional().transform(readVersion);
 export const versionSchema = z.object({ version: version.refine((value) => value !== null) });
+export const verifiedSchema = z.object({ verified: z.boolean() });
 export const reasonSchema = z.object({ rejectionReason: z.unknown().optional().transform(readReason) });
 // Bulk: { [id]: version }. Anything malformed is dropped, so that listing is
 // skipped as "changed" rather than decided blind.

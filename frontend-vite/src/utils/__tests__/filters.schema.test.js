@@ -44,6 +44,9 @@ describe("parseFiltersFromURL — extra filters", () => {
     expect(formatFilterValue("age", "0-1")).toBe("Under 1 year");
     expect(formatFilterValue("postedWithin", "7")).toBe("Last week");
     expect(formatFilterValue("reraApproved", "true")).toBe("RERA registered");
+    expect(parseFiltersFromURL("?verified=true").verified).toBe("true");
+    expect(parseFiltersFromURL("?verified=yes").verified).toBe("");
+    expect(formatFilterValue("verified", "true")).toBe("Verified properties");
   });
 
   it("drops unknown values", () => {

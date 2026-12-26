@@ -220,6 +220,35 @@ describe("AdminListings", () => {
     expect(screen.queryByText(/Property Verification — Listing A/)).not.toBeInTheDocument();
   }, 15000);
 
+  it("puts the verified mark on a live listing from its details, then offers to remove it", async () => {
+    // verifiedByAdmin is an old import's flag, not our team's mark
+    const live = listing({ status: "approved", contentVersion: 4, metadata: { moderation: { verifiedByAdmin: true } } });
+    mockApi({ properties: [live], detail: live });
+    API.put.mockResolvedValue({
+      data: { message: "Marked as verified", property: { ...live, metadata: { moderation: { verifiedAt: "2026-12-27T10:00:00Z" } } } },
+    });
+    const user = userEvent.setup({ delay: null });
+    renderListings("/admin?status=approved");
+
+    await user.click(await screen.findByText("Test Property"));
+    await user.click(await screen.findByRole("button", { name: "Mark as verified" }));
+
+    expect(API.put).toHaveBeenCalledWith("/api/admin/verify/prop-1", { verified: true, version: 4 });
+    expect(await screen.findByRole("button", { name: "Remove verified mark" })).toBeInTheDocument();
+    expect(screen.getByText(/Yes, on 27 Dec 2026/)).toBeInTheDocument();
+    expect(toast.success).toHaveBeenCalledWith("Marked as verified");
+  }, 15000);
+
+  it("doesn't offer the verified mark on a listing that isn't live", async () => {
+    mockApi();
+    const user = userEvent.setup({ delay: null });
+    renderListings();
+
+    await user.click(await screen.findByText("Test Property"));
+    await screen.findByRole("button", { name: "Approve property" });
+    expect(screen.queryByRole("button", { name: /verified/i })).not.toBeInTheDocument();
+  }, 15000);
+
   it("updates the open details modal after approving from it, so it isn't offered twice", async () => {
     mockApi();
     API.put.mockResolvedValue({ data: { message: "Property approved successfully", property: { _id: "prop-1", status: "approved" } } });

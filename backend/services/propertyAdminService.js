@@ -252,6 +252,7 @@ export const fetchPropertyById = async (id) => {
 // an approved listing of a suspended agent is stored as 'suspended' (hidden).
 // `at` is passed in by the bulk path so every listing in a batch shares one
 // timestamp (that's how the audit log finds exactly the ones that changed).
+const VERIFIED_AT = "metadata.moderation.verifiedAt";
 const buildReviewUpdate = (status, adminId, rejectionReason, storedStatus = status, at = new Date()) => {
   const reason = status === LISTING_STATUS.REJECTED ? (rejectionReason || "").trim().slice(0, 500) : undefined;
 
@@ -261,6 +262,7 @@ const buildReviewUpdate = (status, adminId, rejectionReason, storedStatus = stat
       reviewedBy: adminId,
       reviewedAt: at,
       ...(reason !== undefined && { rejectionReason: reason }),
+      [VERIFIED_AT]: null, // a new decision; verifying is a separate step after it
     },
     // Kept from the first approval on ($min never moves it later)
     ...(status === LISTING_STATUS.APPROVED && { $min: { firstApprovedAt: at } }),
@@ -370,6 +372,31 @@ export const updatePropertyStatus = async (
   invalidatePropertyCaches();
   logger.info("Listing reviewed", { action: status, adminId: String(adminId), propertyIds: [String(id)] });
   await notifyListingsReviewed([property], status, adminId);
+  return { property };
+};
+
+/* --------------------------------------------------
+ * Verified mark: our team checked that this listing is genuine. Buyers can
+ * filter by it, so it goes only on a live listing, at the version the admin
+ * saw. It can also come off a hidden one. A review decision (above) or a
+ * poster's edit (updateProperty) removes it.
+ * @returns {{ property } | { error: 'not_found' | 'self_review' | 'not_live' | 'changed' }}
+ * -------------------------------------------------- */
+export const setPropertyVerified = async (id, verified, adminId, version) => {
+  const property = await Property.findOneAndUpdate(
+    { _id: id, userId: { $ne: adminId }, contentVersion: versionMatch(version), ...(verified && { status: LISTING_STATUS.APPROVED }) },
+    { $set: { [VERIFIED_AT]: verified ? new Date() : null } },
+    { new: true }
+  );
+  if (!property) {
+    const now = await Property.findById(id).select("status userId").lean();
+    if (!now) return { error: "not_found" };
+    if (String(now.userId) === String(adminId)) return { error: "self_review" };
+    return { error: verified && now.status !== LISTING_STATUS.APPROVED ? "not_live" : "changed" };
+  }
+
+  invalidatePropertyCaches();
+  logger.info("Listing verified mark changed", { verified, adminId: String(adminId), propertyIds: [String(id)] });
   return { property };
 };
 

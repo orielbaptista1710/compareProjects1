@@ -30,3 +30,6 @@ export const SUSPENDED_APPROVE_HINT = "Hidden while the posting agent is suspend
 
 export const canApprove = (status) => status !== LISTING_STATUS.APPROVED && status !== LISTING_STATUS.SUSPENDED;
 export const canReject = (status) => status !== LISTING_STATUS.REJECTED;
+
+// Our team checked the listing. Not verifiedByAdmin: old imports set that one unchecked.
+export const isVerified = (listing) => Boolean(listing?.metadata?.moderation?.verifiedAt);

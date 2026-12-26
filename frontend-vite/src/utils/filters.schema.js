@@ -30,6 +30,7 @@ export const POSTED_WITHIN_LABELS = {
 };
 // On / off filters: "true" or not set.
 export const ONLY_LABELS = {
+  verified: "Verified properties",
   reraApproved: "RERA registered",
   hasPhotos: "With photos",
   featured: "Featured",
@@ -61,7 +62,8 @@ export const DEFAULT_FILTERS = {
   availableBy:      [],   // rentals only
   saleType:         "",   // new | resale
   postedWithin:     "",   // days: 1 | 7 | 30 | 90
-  reraApproved:     "",   // "true" when on, like the two below
+  verified:         "",   // "true" when on, like the three below
+  reraApproved:     "",
   hasPhotos:        "",
   featured:         "",
   // Page scope set by the header's Projects / Buy / Rent links ("" = everything except rentals).
@@ -215,6 +217,7 @@ export const formatFilterValue = (key, value) => {
     case "postedWithin":
       return POSTED_WITHIN_LABELS[stringValue] ?? stringValue;
 
+    case "verified":
     case "reraApproved":
     case "hasPhotos":
     case "featured":
