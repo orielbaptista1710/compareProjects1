@@ -87,6 +87,24 @@ const PricingSection = () => {
           )}
         </div>
         )}
+
+        {isRent && (
+        <div className="form-col">
+          <label htmlFor="availableFrom">
+            Available from <span className="optional">(optional)</span>
+          </label>
+          <input
+            id="availableFrom"
+            {...register("availableFrom")}
+            type="date"
+            aria-invalid={errors.availableFrom ? "true" : undefined}
+            aria-describedby={errors.availableFrom ? "availableFrom-error" : undefined}
+          />
+          {errors.availableFrom && (
+            <span id="availableFrom-error" className="field-error" role="alert">{errors.availableFrom.message}</span>
+          )}
+        </div>
+        )}
       </div>
 
       {/* Price Negotiable */}

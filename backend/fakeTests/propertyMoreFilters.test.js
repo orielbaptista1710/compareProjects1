@@ -20,6 +20,61 @@ const titles = async (query) => {
   return res.body.data.map((p) => p.title).sort();
 };
 
+describe("GET /api/properties — posted by, 1 RK and move-in date", () => {
+  const inDays = (n) => new Date(new Date(Date.now() + 5.5 * 3600 * 1000).setUTCHours(0, 0, 0, 0) + n * 24 * 60 * 60 * 1000);
+  beforeEach(async () => {
+    invalidatePropertyCaches();
+    await clearTestDb();
+    const rent = { status: "approved", listingType: "rent", bhk: 1 };
+    await createProperty({ ...rent, title: "Past", listedBy: "owner", availableFrom: inDays(-40) });
+    await createProperty({ ...rent, title: "Today", listedBy: "agent", availableFrom: inDays(0), bhk: 0 });
+    await createProperty({ ...rent, title: "In15", listedBy: "owner", availableFrom: inDays(15) });
+    await createProperty({ ...rent, title: "In30", listedBy: "owner", availableFrom: inDays(30) });
+    await createProperty({ ...rent, title: "In31", listedBy: "agent", availableFrom: inDays(31) });
+    await createProperty({ ...rent, title: "Ready", listedBy: "agent", possessionStatus: "Ready to Move" });
+    await createProperty({ ...rent, title: "Unknown", listedBy: "owner", possessionStatus: undefined });
+    const sale = { status: "approved", listingType: "sale", bhk: 2, possessionStatus: "Ready to Move" };
+    await createProperty({ ...sale, title: "Sale dev", listedBy: "developer" });
+    await createProperty({ ...sale, title: "Sale owner", listedBy: "owner", bhk: 0 });
+    await createProperty({ ...sale, title: "Sale old" });
+    await Property.collection.updateOne({ title: "Sale old" }, { $unset: { listedBy: "" } });
+  });
+
+  it.each([
+    ["intent=rent&availableBy=now", ["Past", "Ready", "Today"]],
+    ["intent=rent&availableBy=15d", ["In15", "Past", "Ready", "Today"]],
+    ["intent=rent&availableBy=30d", ["In15", "In30", "Past", "Ready", "Today"]],
+    ["intent=rent&availableBy=later", ["In31"]],
+    ["intent=rent&availableBy=now&availableBy=later", ["In31", "Past", "Ready", "Today"]],
+    ["intent=rent&postedBy=agent&availableBy=now", ["Ready", "Today"]],
+    ["postedBy=owner", ["Sale owner"]],
+    ["postedBy=developer", ["Sale dev", "Sale old"]],
+    ["postedBy=owner&postedBy=developer", ["Sale dev", "Sale old", "Sale owner"]],
+    ["postedBy=owner&listedBy=developer", []],
+    ["bhk=0", ["Sale owner"]],
+    ["bhk=0&bhk=2", ["Sale dev", "Sale old", "Sale owner"]],
+    ["bhk=0&bhk=5%2B", ["Sale owner"]],
+    ["search=1%20rk", ["Sale owner"]],
+    ["intent=rent&search=1rk", ["Today"]],
+    // Sales have no move-in date; unknown values are ignored
+    ["availableBy=now", ["Sale dev", "Sale old", "Sale owner"]],
+    ["postedBy=constructor&postedBy[$ne]=x", ["Sale dev", "Sale old", "Sale owner"]],
+    ["intent=rent&postedBy=agent&availableBy=toString", ["In31", "Ready", "Today"]],
+  ])("%s", async (query, expected) => {
+    expect(await titles(query)).toEqual(expected);
+  });
+
+  it("never takes an old plot saved with 0 bedrooms for a 1 RK", async () => {
+    await createProperty({ status: "approved", listingType: "sale", title: "Old plot", propertyType: "Plot", bhk: 0 });
+    invalidatePropertyCaches();
+
+    expect(await titles("bhk=0")).toEqual(["Sale owner"]);
+    expect(await titles("bhk=0&bhk=5%2B")).toEqual(["Sale owner"]);
+    expect(await titles("search=1%20rk")).toEqual(["Sale owner"]);
+    expect(await titles("propertyType=Plot")).toEqual(["Old plot"]);
+  });
+});
+
 describe("GET /api/properties — extra filters", () => {
   beforeEach(async () => {
     invalidatePropertyCaches();

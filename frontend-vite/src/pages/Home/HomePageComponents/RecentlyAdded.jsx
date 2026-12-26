@@ -12,7 +12,7 @@ import { ArrowLeft, ArrowRight, Check, MapPin, Scale } from "lucide-react";
 
 import API from "../../../api/api";
 import { useCity } from "../../../contexts/CityContext";
-import { formatCurrencyShort, formatAreaText } from "../../../utils/formatters";
+import { bhkLabel, formatCurrencyShort, formatAreaText } from "../../../utils/formatters";
 import { getOptimizedPropertyImage, fallbackImg } from "../../../utils/propertyHelpers";
 
 import useCompareToggle from "../../../hooks/useCompareToggle";
@@ -131,7 +131,7 @@ const RecentlyAdded = () => {
               const name = property.projectName || property.title || "Untitled property";
               const place = [property.locality, property.city].filter(Boolean).join(", ");
               const facts = [
-                property.bhk ? `${property.bhk} BHK` : null,
+                bhkLabel(property.bhk, property.propertyType),
                 property.propertyType,
                 formatAreaText(property.area),
               ].filter(Boolean);

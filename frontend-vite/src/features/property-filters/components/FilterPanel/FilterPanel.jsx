@@ -20,6 +20,7 @@ import {
   CalendarClock,
   CalendarDays,
   BadgeCheck,
+  UserRound,
   SlidersHorizontal,
 } from "lucide-react";
 
@@ -31,8 +32,11 @@ import BhkPillGroup from "../BhkPillGroup/BhkPillGroup";
 import BoxcheckGroup from "../BoxcheckGroup/BoxcheckGroup";
 import LocalityFilter from "../LocalityFilter/LocalityFilter";
 import DeveloperFilter from "../DeveloperFilter/DeveloperFilter";
+import { LISTED_BY_LABELS } from "../../../../constants/roles";
+import { bhkLabel } from "../../../../utils/formatters";
 import {
   AGE_LABELS,
+  AVAILABLE_BY_LABELS,
   ONLY_LABELS,
   POSTED_WITHIN_LABELS,
   SALE_TYPE_LABELS,
@@ -41,11 +45,11 @@ import { useCity } from "../../../../contexts/CityContext";
 
 import "./FilterPanel.css";
 
-const BHK_OPTIONS = ["1", "2", "3", "4", "5+"];
+const BHK_OPTIONS = ["0", "1", "2", "3", "4", "5+"];
 const BATHROOM_OPTIONS = ["1", "2", "3", "4+"];
 const ONLY_KEYS = Object.keys(ONLY_LABELS);
 // The filters shown under "More filters"
-const MORE_KEYS = ["facing", "parkings", "floorLabel", "bathrooms", "developer", "saleType", "age", "postedWithin", ...ONLY_KEYS];
+const MORE_KEYS = ["facing", "parkings", "floorLabel", "bathrooms", "developer", "postedBy", "saleType", "age", "postedWithin", ...ONLY_KEYS];
 
 // Pills where one choice replaces the other; tapping the picked one clears it.
 const SinglePick = ({ labels, value, onChange }) => (
@@ -163,10 +167,21 @@ const FilterPanel = ({
           <BhkPillGroup
             options={BHK_OPTIONS}
             value={filters.bhk ?? []}
-            renderLabel={(v) => `${v} BHK`}
+            renderLabel={bhkLabel}
             onChange={(value) => onFilterChange("bhk", value)}
           />
         </FilterSection>
+
+        {filters.intent === "rent" && (
+          <FilterSection title="Available from" icon={CalendarDays}>
+            <BhkPillGroup
+              options={Object.keys(AVAILABLE_BY_LABELS)}
+              value={filters.availableBy ?? []}
+              renderLabel={(v) => AVAILABLE_BY_LABELS[v]}
+              onChange={(value) => onFilterChange("availableBy", value)}
+            />
+          </FilterSection>
+        )}
 
         {/* Furnishing */}
         <FilterSection
@@ -275,6 +290,18 @@ const FilterPanel = ({
                 onChange={(value) => onFilterChange("developer", value)}
               />
             </FilterSection>
+
+            {/* The Projects page already shows developers only */}
+            {!filters.listedBy && (
+              <FilterSection title="Posted by" icon={UserRound} initiallyOpen={false}>
+                <BhkPillGroup
+                  options={Object.keys(LISTED_BY_LABELS)}
+                  value={filters.postedBy ?? []}
+                  renderLabel={(v) => LISTED_BY_LABELS[v]}
+                  onChange={(value) => onFilterChange("postedBy", value)}
+                />
+              </FilterSection>
+            )}
 
             {/* A rental is neither */}
             {filters.intent !== "rent" && (

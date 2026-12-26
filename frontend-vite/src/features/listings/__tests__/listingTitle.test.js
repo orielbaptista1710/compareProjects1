@@ -10,6 +10,7 @@ describe("buildListingTitle", () => {
     [FLAT, "3 BHK Flat in Dombivli, Thane"],
     [{ ...FLAT, projectName: "Palava City" }, "3 BHK Flat in Palava City, Dombivli"],
     [{ ...FLAT, bhk: "5+" }, "5 BHK Flat in Dombivli, Thane"],
+    [{ ...FLAT, bhk: "0" }, "1 RK Flat in Dombivli, Thane"],
     [{ ...FLAT, bhk: "" }, "Flat in Dombivli, Thane"],
     [{ ...FLAT, propertyType: "Villa", bhk: 4 }, "4 BHK Villa in Dombivli, Thane"],
     // bedroom count is ignored for anything that isn't a home

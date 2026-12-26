@@ -28,6 +28,7 @@ const PropertyInformationSection = ({ showDeveloperFields = true, chooseListingT
   const {
     register,
     control,
+    clearErrors,
     formState: { errors },
   } = useFormContext();
 
@@ -57,7 +58,8 @@ const PropertyInformationSection = ({ showDeveloperFields = true, chooseListingT
           </label>
           <select
             id="listingType"
-            {...register("listingType")}
+            // The price fields differ by type: drop errors of ones no longer shown
+            {...register("listingType", { onChange: () => clearErrors(["availableFrom", "emiStarts"]) })}
             disabled={listingTypeLocked}
             aria-invalid={errors.listingType ? "true" : undefined}
             aria-describedby={errors.listingType ? "listingType-error" : undefined}

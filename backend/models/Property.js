@@ -220,7 +220,8 @@ geo: {
     enum: ['Furnished', 'Semi Furnished', 'Unfurnished', 'Fully Furnished'] 
   },
 
-  bhk: { type: Number, min: 0 },
+  bhk: { type: Number, min: 0 }, // 0 = 1 RK
+  availableFrom: { type: Date }, // rentals only: when a tenant can move in
   bathrooms: { type: Number, min: 0 },
   facing: { type: String },
   balconies: { type: Number },

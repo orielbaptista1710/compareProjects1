@@ -7,7 +7,7 @@ import "./PropertyCardSmall.css";
 import { useCompare } from "../../../contexts/CompareContext";
 import { MAX_COMPARE } from "../../../hooks/useCompareList";
 import { posterOf, POSTER, POSTER_LABELS } from "../../../constants/roles";
-import { formatCurrencyShort } from "../../../utils/formatters";
+import { bhkLabel, formatCurrencyShort } from "../../../utils/formatters";
 import { LISTING_TYPES } from "../../../constants/listingRules";
 import { getOptimizedPropertyImage, fallbackImg } from "../../../utils/propertyHelpers";
 
@@ -78,12 +78,12 @@ const PropertyCardSmall = ({ property, disableNavigation = false }) => {
           </span>
         </p>
 
-        {(property?.possessionStatus || property?.bhk) && (
+        {(property?.possessionStatus || bhkLabel(property?.bhk, property?.propertyType)) && (
           <div className="psm-facts">
             {property?.possessionStatus && (
               <span className="psm-tag">{property.possessionStatus}</span>
             )}
-            {property?.bhk ? <span className="psm-fact">{property.bhk} BHK</span> : null}
+            {bhkLabel(property?.bhk, property?.propertyType) ? <span className="psm-fact">{bhkLabel(property.bhk, property.propertyType)}</span> : null}
           </div>
         )}
       </div>

@@ -21,7 +21,7 @@ const PROPERTY_CARD_FIELDS = 'title price coverImage locality city propertyType 
 const COMPARE_PROPERTY_FIELDS = [
   'title developerName listedBy featured coverImage galleryImages',
   'price emiStarts propertyType propertyGroup bhk area',
-  'possessionStatus reraApproved reraNumber reraDate',
+  'possessionStatus reraApproved reraNumber reraDate availableFrom',
   'amenities facilities security',
   'bathrooms balconies parkings floor totalFloors wing tower phase',
   'furnishing facing ageOfProperty unitsAvailable',

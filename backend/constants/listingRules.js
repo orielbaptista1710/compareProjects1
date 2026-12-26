@@ -73,6 +73,9 @@ export const AREA_TYPES = Object.freeze(["carpet", "built_up", "super_built_up",
 // Most bedrooms, bathrooms or balconies a listing can have.
 export const ROOM_COUNT_MAX = 20;
 
+// A rental's move-in date can be at most this many days ahead (catches a mistyped year).
+export const MOVE_IN_MAX_DAYS = 730;
+
 // Fields that don't apply to a property type (FORM-08): the form hides them
 // and the API ignores them. A plot has no bedrooms or floors; a villa is the
 // whole building, so it has no unit floor, tower or wing.
@@ -91,6 +94,12 @@ export const FIELDS_NOT_FOR_TYPE = Object.freeze({
   "Industrial Warehouse/Godown": INDUSTRIAL_SKIPS,
   "Industrial Building": INDUSTRIAL_SKIPS,
 });
+
+// Homes with bedrooms. Only for these does a bhk of 0 mean 1 RK: older plots
+// and shops can carry a 0 that means nothing.
+export const TYPES_WITH_BHK = Object.freeze(
+  Object.keys(FIELDS_NOT_FOR_TYPE).filter((type) => !FIELDS_NOT_FOR_TYPE[type].includes("bhk"))
+);
 
 // Homes must say how they're furnished; for shops and offices it's optional.
 export const FURNISHING_REQUIRED_TYPES = Object.freeze(["Flats/Apartments", "Villa"]);

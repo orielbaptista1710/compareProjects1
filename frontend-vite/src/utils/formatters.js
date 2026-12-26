@@ -8,6 +8,8 @@
  * Used when the complete currency value should remain visible.
  */
 //frontend-vite/src/utils/formatters.js
+import { FIELDS_NOT_FOR_TYPE } from "../constants/listingRules";
+
 export const formatCurrency = (value, options = {}) => {
   const {
     showSymbol = true,
@@ -195,5 +197,18 @@ export const fmtDate = (value) => {
     day: "numeric",
     month: "short",
     year: "numeric",
+    timeZone: "Asia/Kolkata", // a saved day stays that day wherever it is read
   }).format(date);
+};
+
+/**
+ * Bedrooms as people read them: 2 -> "2 BHK", 0 -> "1 RK" (one room and a kitchen, saved
+ * as 0 bedrooms), [0, 2, 3] -> "1 RK, 2, 3 BHK". "" when not given,
+ * or when the property type has no bedrooms (an older plot can carry a 0).
+ */
+export const bhkLabel = (bhk, propertyType) => {
+  if (FIELDS_NOT_FOR_TYPE[propertyType]?.includes("bhk")) return "";
+  const all = [].concat(bhk ?? []).map(String).filter(Boolean);
+  const counts = all.filter((n) => n !== "0");
+  return [all.includes("0") && "1 RK", counts.length > 0 && `${counts.join(", ")} BHK`].filter(Boolean).join(", ");
 };

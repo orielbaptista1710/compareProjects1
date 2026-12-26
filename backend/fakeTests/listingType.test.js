@@ -80,6 +80,39 @@ describe("posting a new listing", () => {
     expect(listing.emiStarts).toBeUndefined();
   });
 
+  it("keeps a 1 RK and the move-in date of a rental, and shows the date publicly", async () => {
+    const res = await postAsCustomer(await owner(), { ...RENTAL, bhk: 0, availableFrom: "2026-01-15T10:30:00.000Z" });
+
+    expect(res.status).toBe(201);
+    const listing = await saved(res.body.property._id);
+    expect(listing.bhk).toBe(0);
+    expect(listing.availableFrom).toEqual(new Date("2026-01-15"));
+    await Property.updateOne({ _id: listing._id }, { status: "approved" });
+    const page = await request(app).get(`/api/properties/${listing._id}`);
+    expect(page.body.availableFrom).toBe("2026-01-15T00:00:00.000Z");
+  });
+
+  it("clears a move-in date sent as null, and drops it from a sale", async () => {
+    const customer = await owner();
+    const { body } = await postAsCustomer(customer, { ...RENTAL, availableFrom: "2026-01-15" });
+    const edit = (change) =>
+      request(app).put(`/api/customers/listings/${body.property._id}`).set("Authorization", bearer(customer)).send({ ...CONSENT, ...change });
+
+    expect((await edit({ availableFrom: null })).status).toBe(200);
+    expect((await saved(body.property._id)).availableFrom ?? null).toBeNull();
+
+    expect((await edit({ availableFrom: "2026-02-01" })).status).toBe(200);
+    expect((await edit({ listingType: "resale", price: 5000000, availableFrom: "2026-03-01" })).status).toBe(200);
+    expect((await saved(body.property._id)).availableFrom).toBeUndefined();
+  });
+
+  it.each(["2206-01-15", "0027-01-15", "soon", { $gt: "" }])("refuses a bad move-in date: %j", async (availableFrom) => {
+    const res = await postAsCustomer(await owner(), { ...RENTAL, availableFrom });
+
+    expect(res.status).toBe(400);
+    expect(res.body.errors).toHaveProperty("availableFrom");
+  });
+
   it("refuses 'sale' from an owner, naming the choices", async () => {
     const res = await postAsCustomer(await owner(), { ...LISTING, listingType: "sale" });
 

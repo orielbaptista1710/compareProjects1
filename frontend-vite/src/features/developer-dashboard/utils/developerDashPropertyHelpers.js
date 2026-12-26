@@ -40,6 +40,7 @@ export const initialFormData = {
   priceNegotiable:  false,
   price:            "",
   emiStarts:        "",
+  availableFrom:    "",
   propertyType:     "",
   furnishing:       "",
   possessionStatus: "",

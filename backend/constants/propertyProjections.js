@@ -43,7 +43,7 @@ export const PUBLIC_LIST_FIELDS = [
   'listedBy', // "Posted by Owner/Agent/Builder" on cards
   'coverImage galleryImages',
   'price emiStarts priceNegotiable propertyType propertyGroup bhk area',
-  'possessionStatus reraApproved reraNumber reraDate',
+  'possessionStatus reraApproved reraNumber reraDate availableFrom',
   'amenities facilities security',
   'bathrooms balconies parkings floor totalFloors floorLabel wing tower phase',
   'furnishing facing ageOfProperty unitsAvailable',

@@ -21,6 +21,7 @@ const LABELS = {
   coordinates: "Map pin",
   price: "Price",
   emiStarts: "EMI",
+  availableFrom: "Available from",
   priceNegotiable: "Price negotiable",
   area: "Area",
   propertyType: "Property type",

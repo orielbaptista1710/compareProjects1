@@ -24,7 +24,7 @@ import logger from '../utils/logger.js';
 import { safeErrorMeta } from '../utils/safeError.js';
 import { recordSourceOf } from '../utils/recordSource.js';
 import { currentVersion, versionMatch, readVersion } from '../utils/contentVersion.js';
-import { LOCKED_AFTER_APPROVAL, LISTING_TYPES, LISTING_TYPES_FOR } from '../constants/listingRules.js';
+import { LOCKED_AFTER_APPROVAL, LISTING_TYPES, LISTING_TYPES_FOR, TYPES_WITH_BHK } from '../constants/listingRules.js';
 
 // ─────────────────────────────────────────────
 // Constants
@@ -107,7 +107,10 @@ const GROUP_KEY_EXPR = {
       $and: [
         { $ifNull: ['$projectKey', false] },
         { $ne: ['$listingType', 'resale'] },
-        { $gt: ['$bhk', 0] },
+        { $or: [
+          { $gt: ['$bhk', 0] },
+          { $and: [{ $eq: ['$bhk', 0] }, { $eq: ['$propertyType', 'Flats/Apartments'] }] }, // 1 RK
+        ] },
       ],
     },
     '$projectKey',
@@ -454,7 +457,7 @@ const getProjectUnits = asyncHandler(async (req, res) => {
   }
 
   const units = await Property.find({ projectKey: current.projectKey, status: 'approved' })
-    .select('bhk area price slug')
+    .select('bhk propertyType area price slug')
     .sort({ price: 1 })
     .limit(30)
     .lean();
@@ -568,6 +571,10 @@ const getAllApprovedProperties = asyncHandler(async (req, res) => {
     // FIX: use addOrClause so a simultaneous search filter doesn't clobber this
     if (bhkClause) addOrClause(query, bhkClause);
     bhkFromPanel = Boolean(bhkClause) || query.bhk !== undefined;
+    // 0 is 1 RK, but only on homes
+    if (exact.includes(0)) {
+      query.$and = [...(query.$and ?? []), { $or: [{ bhk: { $gt: 0 } }, { propertyType: { $in: TYPES_WITH_BHK } }] }];
+    }
   }
 
   // ── Area range ───────────────────────────────
@@ -911,9 +918,10 @@ const listingTypeRefused = (res, listedBy) => {
   res.status(400).json({ success: false, message: 'Invalid fields: listingType', errors: { listingType: reason } });
 };
 
-// Rentals have no EMI; the form hides it and the API ignores it.
+// Rentals have no EMI and only rentals have a move-in date; the form hides the
+// other one and the API ignores it.
 const dropFieldsNotForRent = (body, listingType) => {
-  if (listingType === LISTING_TYPES.RENT) delete body.emiStarts;
+  delete body[listingType === LISTING_TYPES.RENT ? 'emiStarts' : 'availableFrom'];
 };
 
 // Developer listings always show their exact location, so the opt-in only
@@ -1198,7 +1206,7 @@ const updateProperty = asyncHandler(async (req, res) => {
     for (const field of fieldsNotForType(propertyType)) property[field] = undefined;
   }
   property.listingType = listingType;
-  if (listingType === LISTING_TYPES.RENT) property.emiStarts = undefined;
+  property[listingType === LISTING_TYPES.RENT ? 'emiStarts' : 'availableFrom'] = undefined;
   property.status = LISTING_STATUS.PENDING;
   // Written even when it was already pending: if a review lands between the
   // read above and this save, the edited content must not end up approved.

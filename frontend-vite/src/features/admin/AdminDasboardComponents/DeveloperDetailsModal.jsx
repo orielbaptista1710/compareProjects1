@@ -14,7 +14,7 @@ import {
   Skeleton,
 } from "@mui/material";
 
-import { formatCurrency, fmtDate } from "../../../utils/formatters";
+import { bhkLabel, formatCurrency, fmtDate } from "../../../utils/formatters";
 import { POSTER, posterOf } from "../../../constants/roles";
 import { posterLabel, posterName, sourceLabel } from "../poster";
 import { LISTING_STATUS, LISTING_STATUS_LABELS, LISTING_STATUS_COLORS } from "../listingStatus";
@@ -259,7 +259,7 @@ function DeveloperDetailsModal({
                 <strong>Type:</strong> {property?.propertyType || "N/A"}
               </Typography>
               <Typography>
-                <strong>BHK:</strong> {property?.bhk ?? "N/A"}
+                <strong>BHK:</strong> {bhkLabel(property?.bhk, property?.propertyType) || "N/A"}
               </Typography>
               <Typography>
                 <strong>Furnishing:</strong> {property?.furnishing || "N/A"}
@@ -267,6 +267,11 @@ function DeveloperDetailsModal({
               <Typography>
                 <strong>Price:</strong> {formatCurrency(property?.price)}
               </Typography>
+              {property?.availableFrom && (
+                <Typography>
+                  <strong>Available from:</strong> {fmtDate(property.availableFrom)}
+                </Typography>
+              )}
               <Typography>
                 <strong>Area:</strong> {formatArea(property?.area)}
               </Typography>

@@ -59,6 +59,30 @@ describe("FilterPanel", () => {
     expect(screen.queryByRole("button", { name: /facing/i })).not.toBeInTheDocument();
   });
 
+  it("offers 1 RK, and Posted by with several picks, except on the Projects page", async () => {
+    const { onFilterChange } = renderPanel({ filters: { postedBy: ["owner"] } });
+    await userEvent.click(screen.getByRole("button", { name: "1 RK" }));
+    expect(onFilterChange).toHaveBeenLastCalledWith("bhk", ["0"]);
+    await showMore();
+    await userEvent.click(screen.getByRole("button", { name: /posted by/i }));
+    await userEvent.click(screen.getByRole("button", { name: "Agent" }));
+    expect(onFilterChange).toHaveBeenLastCalledWith("postedBy", ["owner", "agent"]);
+  });
+
+  it("hides Posted by when the page is already limited to developers", async () => {
+    renderPanel({ filters: { listedBy: "developer" } });
+    await showMore();
+    expect(screen.queryByRole("button", { name: /posted by/i })).not.toBeInTheDocument();
+  });
+
+  it("asks for the move-in date on rentals only", async () => {
+    renderPanel();
+    expect(screen.queryByRole("button", { name: /available from/i })).not.toBeInTheDocument();
+    const { onFilterChange } = renderPanel({ filters: { intent: "rent" } });
+    await userEvent.click(screen.getByRole("button", { name: "Within 15 days" }));
+    expect(onFilterChange).toHaveBeenLastCalledWith("availableBy", ["15d"]);
+  });
+
   it("renders every section toggle as a button", async () => {
     renderPanel();
     await showMore();
@@ -78,7 +102,8 @@ describe("FilterPanel", () => {
       /developer/i,
       /new or resale/i,
       /property age/i,
-      /posted/i,
+      /^posted by/i,
+      /^posted$/i,
       /show only/i,
     ]) {
       expect(screen.getByRole("button", { name })).toBeInTheDocument();
@@ -90,7 +115,7 @@ describe("FilterPanel", () => {
   it("picks one posted date at a time and clears it on a second tap", async () => {
     const { onFilterChange } = renderPanel({ filters: { postedWithin: "7" } });
     await showMore();
-    await open(/posted/i);
+    await open(/^posted$/i);
     await userEvent.click(screen.getByRole("button", { name: "Last month" }));
     expect(onFilterChange).toHaveBeenLastCalledWith("postedWithin", "30");
     await userEvent.click(screen.getByRole("button", { name: "Last week" }));

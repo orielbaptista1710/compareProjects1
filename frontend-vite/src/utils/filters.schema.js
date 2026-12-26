@@ -1,7 +1,7 @@
 // src/utils/filters.schema
 // Reuse the shared ₹ formatter (already used elsewhere for price display) instead of
 // duplicating lakh/crore formatting logic here
-import { formatCurrencyShort } from "./formatters";
+import { bhkLabel, formatCurrencyShort } from "./formatters";
 import { LISTED_BY, LISTED_BY_LABELS } from "../constants/roles";
 
 /* ================================
@@ -13,6 +13,13 @@ export const AGE_LABELS = {
   "1-5": "1–5 years",
   "5-10": "5–10 years",
   "10+": "10+ years",
+};
+// Rentals only
+export const AVAILABLE_BY_LABELS = {
+  now: "Immediately",
+  "15d": "Within 15 days",
+  "30d": "Within 1 month",
+  later: "After 1 month",
 };
 export const SALE_TYPE_LABELS = { new: "New", resale: "Resale" };
 export const POSTED_WITHIN_LABELS = {
@@ -50,6 +57,8 @@ export const DEFAULT_FILTERS = {
   bathrooms:        [],
   age:              [],
   developer:        [],
+  postedBy:         [],   // owner | agent | developer, picked in the panel
+  availableBy:      [],   // rentals only
   saleType:         "",   // new | resale
   postedWithin:     "",   // days: 1 | 7 | 30 | 90
   reraApproved:     "",   // "true" when on, like the two below
@@ -113,6 +122,8 @@ export const parseFiltersFromURL = (search) => {
     bathrooms:        p.getAll('bathrooms'),
     age:              p.getAll('age').filter((v) => known(v, AGE_LABELS)),
     developer:        p.getAll('developer'),
+    postedBy:         p.getAll('postedBy').filter((v) => known(v, LISTED_BY_LABELS)),
+    availableBy:      p.get('intent') === 'rent' ? p.getAll('availableBy').filter((v) => known(v, AVAILABLE_BY_LABELS)) : [],
     saleType:         known(p.get('saleType'), SALE_TYPE_LABELS),
     postedWithin:     known(p.get('postedWithin'), POSTED_WITHIN_LABELS),
     ...Object.fromEntries(Object.keys(ONLY_LABELS).map((key) => [key, p.get(key) === 'true' ? 'true' : ''])),
@@ -183,13 +194,17 @@ export const formatFilterValue = (key, value) => {
 
   switch (key) {
     case "listedBy":
+    case "postedBy":
       return LISTED_BY_LABELS[stringValue] ?? stringValue;
 
     case "intent":
       return stringValue === "rent" ? "Rent" : "Buy";
 
     case "bhk":
-      return `${stringValue} BHK`;
+      return bhkLabel(stringValue);
+
+    case "availableBy":
+      return AVAILABLE_BY_LABELS[stringValue] ?? stringValue;
 
     case "age":
       return AGE_LABELS[stringValue] ?? stringValue;

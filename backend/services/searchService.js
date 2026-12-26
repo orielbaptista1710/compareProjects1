@@ -18,7 +18,7 @@ import Fuse from 'fuse.js';
 import NodeCache from 'node-cache';
 import Property from '../models/Property.js';
 import { LISTED_BY } from '../constants/roles.js';
-import { LISTING_TYPES } from '../constants/listingRules.js';
+import { LISTING_TYPES, TYPES_WITH_BHK } from '../constants/listingRules.js';
 
 // ─── Cache ───────────────────────────────────────────────────────────────────
 // TTL 120s — long enough to absorb repeated keystrokes, short enough to stay fresh.
@@ -194,6 +194,10 @@ export function buildSearchIntent(q, scope) {
   // BHK
   const bhkMatch = lower.match(/(\d+)\s*bhk/);
   if (bhkMatch) intent.filters.bhk = Number(bhkMatch[1]);
+  else if (/\b1\s*rk\b(?!\s*(puram|nagar))/.test(lower)) { // "RK Puram" and "Sector 1 RK Puram" are places
+    intent.filters.bhk = 0;
+    intent.filters.propertyType ??= { $in: TYPES_WITH_BHK };
+  }
 
   // RERA
   if (/\brera\b/.test(lower)) intent.filters.reraApproved = true;

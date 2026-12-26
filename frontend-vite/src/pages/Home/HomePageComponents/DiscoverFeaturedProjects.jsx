@@ -13,6 +13,7 @@ import useAutoCarousel from "../../../hooks/useAutoCarousel";
 
 import { getOptimizedPropertyImage, fallbackImg } from "../../../utils/propertyHelpers";
 import {
+  bhkLabel,
   formatCurrency,
   formatCurrencyShort,
   formatAreaText,
@@ -277,7 +278,7 @@ const DiscoverFeaturedProjects = () => {
                 </span>
                 <h3 className="dfp-card-title">{title}</h3>
                 <p className="dfp-card-price">
-                  {property.bhk ? `${property.bhk} BHK · ` : ""}
+                  {bhkLabel(property.bhk, property.propertyType) ? `${bhkLabel(property.bhk, property.propertyType)} · ` : ""}
                   From <strong>{price}</strong>
                 </p>
                 <span className="dfp-card-arrow">

@@ -2,7 +2,7 @@
 // Additional "related properties" strip shown on the PropertyPage
 import { useEffect, useState, useRef } from "react";
 import "./RelatedProperties.css";
-import { formatCurrencyShort } from "../../../../../utils/formatters";
+import { bhkLabel, formatCurrencyShort } from "../../../../../utils/formatters";
 import { Link, useNavigate } from "react-router-dom";
 import { Home as HomeIcon, ChevronRight } from "lucide-react";
 import { fallbackImg, getOptimizedImageUrl, getPropertyImage, getPropertyLocation } from "../../../../../utils/propertyHelpers";
@@ -76,7 +76,7 @@ function RelatedProperties({ propertyId }) {
                 </div>
 
                 <div className="rp-body">
-                  <div className="rp-type">{[p.bhk && `${p.bhk} BHK`, p.propertyType].filter(Boolean).join(" · ")}</div>
+                  <div className="rp-type">{[bhkLabel(p.bhk, p.propertyType), p.propertyType].filter(Boolean).join(" · ")}</div>
 
                   <div className="rp-price-row">
                     <span className="rp-price">{formatCurrencyShort(p.price)}</span>

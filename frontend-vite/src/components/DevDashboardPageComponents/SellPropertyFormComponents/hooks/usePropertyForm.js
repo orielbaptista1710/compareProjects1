@@ -8,7 +8,7 @@ import { LISTED_BY } from "../../../../constants/roles";
 import { MEDIA_UPLOAD_ENABLED } from "../../../../config/features";
 import { mediaPayload, videoUrlFrom } from "../../../../features/listings/media/mediaPayload";
 import { listingTitleFor } from "../../../../features/listings/listingTitle";
-import { INDIA_BOUNDS } from "../../../../constants/listingRules";
+import { INDIA_BOUNDS, LISTING_TYPES } from "../../../../constants/listingRules";
 import { parseFloor, floorText } from "../../../../features/listings/floor";
 
 // Count fields are stored as numbers but the radio pills are strings with a
@@ -31,6 +31,7 @@ export const toFormValues = (formData = {}) => {
   }
   // <input type="date"> only accepts YYYY-MM-DD; the API returns a full ISO string
   values.reraDate = values.reraDate ? String(values.reraDate).slice(0, 10) : "";
+  values.availableFrom = values.availableFrom ? String(values.availableFrom).slice(0, 10) : "";
   // The backend treats "has a RERA number" as RERA approved, but older docs can
   // have a number with the flag false. Tick the box so saving doesn't wipe it.
   values.reraApproved = Boolean(values.reraApproved || values.reraNumber);
@@ -226,6 +227,8 @@ export const usePropertyForm = ({
         pincode:   String(data.pincode).trim(),
         price:     Number(data.price),
         emiStarts: data.emiStarts ? Number(data.emiStarts) : undefined,
+        // null clears a saved date; left out of a sale
+        availableFrom: data.listingType === LISTING_TYPES.RENT ? data.availableFrom || null : undefined,
 
         // ── Area: already nested from form, just clean the value ──
         // area.value "" → undefined so Mongoose skips it cleanly. type ""

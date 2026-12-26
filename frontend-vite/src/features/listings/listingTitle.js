@@ -3,6 +3,8 @@
 // reads the same way: "3 BHK Flat in Palava City, Dombivli". It follows the
 // card heading ("2, 3 BHK Flats in <project>").
 
+import { bhkLabel } from "../../utils/formatters";
+
 const TITLE_MAX = 150; // same limit the form used for a typed title
 
 // Singular nouns for the stored property types
@@ -32,7 +34,7 @@ export const buildListingTitle = (values = {}) => {
   if (!type) return "";
 
   const bhk = BHK_TYPES.has(type) ? parseInt(values.bhk, 10) : NaN; // "5+" → 5
-  const what = [bhk > 0 ? `${bhk} BHK` : "", TYPE_NOUNS[type] || type].filter(Boolean).join(" ");
+  const what = [bhk >= 0 ? bhkLabel(bhk, type) : "", TYPE_NOUNS[type] || type].filter(Boolean).join(" ");
 
   const project = clean(values.projectName);
   const locality = clean(values.locality);

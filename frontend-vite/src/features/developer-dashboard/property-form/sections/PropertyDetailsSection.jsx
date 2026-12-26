@@ -17,7 +17,7 @@ import {
 import { useTypeFields } from "../hooks/useTypeFields";
 
 // ── Reusable RadioGroup ────────────────────────────────────────────────────────
-const RadioGroup = React.memo(({ name, options, withSuffix = "" }) => {
+const RadioGroup = React.memo(({ name, options }) => {
   const { register, control } = useFormContext();
   const value = useWatch({ control, name });
 
@@ -37,7 +37,6 @@ const RadioGroup = React.memo(({ name, options, withSuffix = "" }) => {
               {...register(name)}
             />
             {optLabel}
-            {withSuffix && ` ${withSuffix}`}
           </label>
         );
       })}
@@ -103,7 +102,7 @@ const PropertyDetailsSection = () => {
       {!skips("bhk") && (
       <fieldset className="fieldset">
         <legend>BHK Configuration</legend>
-        <RadioGroup name="bhk" options={BHK_OPTIONS} withSuffix="BHK" />
+        <RadioGroup name="bhk" options={BHK_OPTIONS} />
         {errors.bhk && (
           <span className="field-error" role="alert">{errors.bhk.message}</span>
         )}

@@ -1,5 +1,6 @@
 // backend/utils/listingFilters.js
 import { SQFT_PER_UNIT, LISTING_TYPES } from '../constants/listingRules.js';
+import { LISTED_BY } from '../constants/roles.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const POSTED_WITHIN_DAYS = ['1', '7', '30', '90'];
@@ -12,6 +13,22 @@ const AGES = {
   '1-5':  ['1-5 Years', '1-5 Years Old'],
   '5-10': ['5-10 Years', '5-10 Years Old'],
   '10+':  ['10+ Years', '10-15 Years', '15+ Years'],
+};
+
+const READY_NOW = ['Immediate', 'Ready to Move', 'Ready To Move'];
+const INDIA_OFFSET_MS = 5.5 * 60 * 60 * 1000;
+
+// Move-in dates are saved as midnight UTC of the picked day; "today" is India's day.
+const moveInClause = (choice) => {
+  const today = Math.floor((Date.now() + INDIA_OFFSET_MS) / DAY_MS) * DAY_MS;
+  const within = { now: 0, '15d': 15, '30d': 30 };
+  if (choice === 'later') return [{ availableFrom: { $gt: new Date(today + 30 * DAY_MS) } }];
+  if (!Object.hasOwn(within, choice)) return [];
+  return [
+    { availableFrom: { $lte: new Date(today + within[choice] * DAY_MS) } },
+    // No date given, but the home is ready now
+    { availableFrom: null, possessionStatus: { $in: READY_NOW } },
+  ];
 };
 
 // Imported listings also use these unit names.
@@ -68,6 +85,14 @@ export function extraFilterClauses(q) {
 
   const developers = strings(q.developer);
   if (developers.length) clauses.push({ developerName: { $in: developers } });
+
+  // Separate from ?listedBy, which the Projects page sets. No listedBy = a developer's.
+  const posters = strings(q.postedBy).filter((v) => Object.values(LISTED_BY).includes(v));
+  if (posters.includes(LISTED_BY.DEVELOPER)) posters.push(null);
+  if (posters.length) clauses.push({ listedBy: { $in: posters } });
+
+  const moveIn = q.intent === 'rent' ? strings(q.availableBy).flatMap(moveInClause) : [];
+  if (moveIn.length) clauses.push({ $or: moveIn });
 
   // Older listings have no listingType; they are new sales.
   if (q.saleType === 'resale') clauses.push({ listingType: LISTING_TYPES.RESALE });
