@@ -27,6 +27,8 @@ import deviceRoutes from './routes/deviceRoutes.js';
 import healthRoutes from './routes/healthRoutes.js';
 import localMediaRoutes from './routes/localMediaRoutes.js';
 import { isLocalMediaEnabled } from './services/mediaStorage.js';
+import { resumeBroadcasts } from './services/broadcastService.js';
+import { runDueBroadcasts } from './services/broadcastSchedule.js';
 
 import newsRoutes from "./routes/newsRoutes.js";
 import locationRoutes from "./routes/locationRoutes.js";
@@ -165,6 +167,10 @@ const startServer = async () => {
     server = app.listen(process.env.PORT, () => {
       logger.info(`Server running on port ${process.env.PORT}`);
     });
+
+    // Not awaited: the site doesn't wait for it
+    resumeBroadcasts().catch((err) => logger.error("Resuming broadcasts failed", safeErrorMeta(err)));
+    runDueBroadcasts();
 
   } catch (error) {
     logger.error("Server startup failed ❌", safeErrorMeta(error));
