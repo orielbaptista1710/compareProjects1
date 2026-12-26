@@ -5,7 +5,10 @@ import toast from "react-hot-toast";
 import { EmailAuthProvider, reauthenticateWithCredential, updatePassword } from "firebase/auth";
 import { AuthContext } from "../../../../contexts/AuthContext";
 import { CustomerAuth } from "../../../../config/firebase";
-import { changePasswordSchema, firstFormError } from "../../../../utils/formSchemas";
+import API from "../../../../api/api";
+import { changePasswordSchema, customerProfileSchema, firstFormError, formErrors } from "../../../../utils/formSchemas";
+import toastError from "../../../../utils/toastError";
+import { CUSTOMER_DEVICES, enablePush, pushErrorText, pushStatus } from "../../../../shared/push/push";
 
 const SETTINGS_TABS = [
   { key: "account", label: "Account", icon: User },
@@ -21,8 +24,15 @@ const PASSWORD_ERRORS = {
   "auth/network-request-failed": "Network error. Check your connection and try again.",
 };
 
+const ALERT_STATUS = {
+  on: "Alerts are on in this browser. To stop them, block notifications for this site in your browser's settings.",
+  off: "Alerts are off in this browser.",
+  blocked: "Alerts are blocked. Allow notifications for this site in your browser's settings to get them.",
+  unsupported: "This browser can't show alerts. You'll still see every message under the bell at the top of the page.",
+};
+
 const SettingsTab = ({ initialSection = "account" }) => {
-  const { currentUser } = useContext(AuthContext);
+  const { currentUser, updateProfile } = useContext(AuthContext);
   const [settingsTab, setSettingsTab] = useState(initialSection);
 
   const [accountForm, setAccountForm] = useState({
@@ -30,13 +40,14 @@ const SettingsTab = ({ initialSection = "account" }) => {
     customerPhone: currentUser?.customerPhone || "",
   });
 
-  const [notifPrefs, setNotifPrefs] = useState({
-    newListings: true,
-    priceDrops: true,
-    savedSearchAlerts: false,
-    newsletter: false,
-    smsAlerts: false,
-  });
+  const [accountErrors, setAccountErrors] = useState({});
+  const [savingAccount, setSavingAccount] = useState(false);
+  // Someone who signs in with an OTP can't change that number here
+  const phoneIsLogin = Boolean(CustomerAuth.currentUser?.phoneNumber);
+  const accountChanged = ["customerName", "customerPhone"].some((key) => accountForm[key].trim() !== (currentUser?.[key] || ""));
+
+  const [alerts, setAlerts] = useState(pushStatus);
+  const [turningOn, setTurningOn] = useState(false);
 
   const [passwordForm, setPasswordForm] = useState({
     currentPassword: "",
@@ -46,8 +57,53 @@ const SettingsTab = ({ initialSection = "account" }) => {
 
   const [savingPassword, setSavingPassword] = useState(false);
 
-  // Profile and notification saving need backend endpoints that don't exist
-  // yet, so those buttons are disabled instead of showing a fake success.
+  const setAccountField = (key) => (e) => {
+    setAccountForm((form) => ({ ...form, [key]: e.target.value }));
+    setAccountErrors((all) => ({ ...all, [key]: undefined }));
+  };
+
+  // Like every form on the site: a toast, and the wrong field marked
+  const showAccountErrors = (problems) => {
+    setAccountErrors(problems);
+    toast.error(Object.values(problems)[0]);
+  };
+
+  const handleAccountSave = async (e) => {
+    e.preventDefault();
+    const { customerPhone, ...rest } = accountForm;
+    // An account without a number may stay without one
+    const values = phoneIsLogin || (!customerPhone.trim() && !currentUser?.customerPhone) ? rest : accountForm;
+    const problems = formErrors(values === rest ? customerProfileSchema.omit({ customerPhone: true }) : customerProfileSchema, values);
+    if (Object.keys(problems).length) {
+      showAccountErrors(problems);
+      return;
+    }
+
+    setSavingAccount(true);
+    try {
+      const { data } = await API.put("/api/customers/me", values);
+      updateProfile(data.customer);
+      setAccountForm({ customerName: data.customer.customerName || "", customerPhone: data.customer.customerPhone || "" });
+      toast.success("Changes saved");
+    } catch (err) {
+      if (err.response?.data?.errors) showAccountErrors(err.response.data.errors);
+      else toastError(err, "Couldn't save your changes. Please try again.");
+    } finally {
+      setSavingAccount(false);
+    }
+  };
+
+  const handleAlertsOn = async () => {
+    setTurningOn(true);
+    try {
+      setAlerts(await enablePush(CUSTOMER_DEVICES));
+    } catch (err) {
+      console.error("Push enable failed:", err.response?.status || err.code || err.message);
+      toast.error(pushErrorText(err));
+    } finally {
+      setTurningOn(false);
+    }
+  };
 
   // Firebase only lets a signed-in user change their password right after
   // proving they know the current one, so re-authenticate first.
@@ -82,19 +138,25 @@ const SettingsTab = ({ initialSection = "account" }) => {
     switch (settingsTab) {
       case "account":
         return (
-          <div className="settings-body">
+          <form className="settings-body" onSubmit={handleAccountSave} noValidate>
             <div className="settings-section">
               <h4>Display Name</h4>
               <p>This is how your name appears across the platform.</p>
               <div className="form-row">
                 <div className="form-field">
-                  <label>Full Name</label>
+                  <label htmlFor="settings-name">Full Name</label>
                   <input
+                    id="settings-name"
                     type="text"
+                    autoComplete="name"
+                    maxLength={100}
                     value={accountForm.customerName}
-                    onChange={(e) => setAccountForm((p) => ({ ...p, customerName: e.target.value }))}
+                    onChange={setAccountField("customerName")}
                     placeholder="Your full name"
+                    aria-invalid={Boolean(accountErrors.customerName)}
+                    aria-describedby={accountErrors.customerName ? "settings-name-error" : undefined}
                   />
+                  {accountErrors.customerName && <span id="settings-name-error" className="field-hint field-hint--error">{accountErrors.customerName}</span>}
                 </div>
               </div>
             </div>
@@ -103,102 +165,71 @@ const SettingsTab = ({ initialSection = "account" }) => {
 
             <div className="settings-section">
               <h4>Contact Information</h4>
-              <p>Used to send you property updates and alerts.</p>
+              <p>Our team uses this to reach you about your listings and enquiries.</p>
               <div className="form-row">
                 <div className="form-field">
-                  <label>Email Address</label>
+                  <label htmlFor="settings-email">Email Address</label>
                   <input
+                    id="settings-email"
                     type="email"
                     value={currentUser?.customerEmail || ""}
                     disabled
                     className="input-disabled"
+                    aria-describedby="settings-email-hint"
                   />
-                  <span className="field-hint">
-                    <AlertCircle size={12} />
-                    Email changes require re-verification
+                  <span id="settings-email-hint" className="field-hint">
+                    <AlertCircle size={12} aria-hidden="true" />
+                    {currentUser?.customerEmail ? "You sign in with this email. Contact support to change it." : "No email added yet."}
                   </span>
                 </div>
                 <div className="form-field">
-                  <label>Phone Number</label>
+                  <label htmlFor="settings-phone">Phone Number</label>
                   <input
+                    id="settings-phone"
                     type="tel"
+                    autoComplete="tel"
+                    maxLength={20}
                     value={accountForm.customerPhone}
-                    onChange={(e) => setAccountForm((p) => ({ ...p, customerPhone: e.target.value }))}
+                    onChange={setAccountField("customerPhone")}
                     placeholder="+91 98765 43210"
+                    disabled={phoneIsLogin}
+                    aria-invalid={Boolean(accountErrors.customerPhone)}
+                    aria-describedby={accountErrors.customerPhone ? "settings-phone-error" : phoneIsLogin ? "settings-phone-hint" : undefined}
                   />
+                  {accountErrors.customerPhone ? (
+                    <span id="settings-phone-error" className="field-hint field-hint--error">{accountErrors.customerPhone}</span>
+                  ) : phoneIsLogin ? (
+                    <span id="settings-phone-hint" className="field-hint"><AlertCircle size={12} aria-hidden="true" />You sign in with this number, so it can&apos;t be changed here.</span>
+                  ) : null}
                 </div>
               </div>
             </div>
 
             <div className="settings-actions">
-              <button className="btn-primary" disabled title="Coming soon">
-                <Save size={15} />
-                Save Changes (coming soon)
+              <button type="submit" className="btn-primary" disabled={!accountChanged || savingAccount}>
+                <Save size={15} aria-hidden="true" />
+                {savingAccount ? "Saving…" : "Save Changes"}
               </button>
             </div>
-          </div>
+          </form>
         );
 
       case "notifications":
         return (
           <div className="settings-body">
             <div className="settings-section">
-              <h4>Email Notifications</h4>
-              <p>Choose which updates you'd like to receive by email.</p>
-              <div className="toggle-list">
-                {[
-                  { key: "newListings", label: "New listings in saved searches", desc: "Get notified when new properties match your criteria" },
-                  { key: "priceDrops", label: "Price drop alerts", desc: "Know when shortlisted properties reduce in price" },
-                  { key: "savedSearchAlerts", label: "Saved search digest", desc: "Weekly summary of your saved searches" },
-                  { key: "newsletter", label: "Market newsletter", desc: "Monthly real estate insights and trends" },
-                ].map(({ key, label, desc }) => (
-                  <div className="toggle-row" key={key}>
-                    <div className="toggle-text">
-                      <strong>{label}</strong>
-                      <span>{desc}</span>
-                    </div>
-                    <label className="toggle-switch">
-                      <input
-                        type="checkbox"
-                        checked={notifPrefs[key]}
-                        onChange={() => setNotifPrefs((p) => ({ ...p, [key]: !p[key] }))}
-                      />
-                      <span className="toggle-track" />
-                    </label>
-                  </div>
-                ))}
+              <h4>Alerts in this browser</h4>
+              <p>When a listing is approved or rejected, a buyer enquires, or we have an offer for you.</p>
+              <p role="status">{ALERT_STATUS[alerts]}</p>
+            </div>
+            {alerts === "off" && (
+              <div className="settings-actions">
+                <button type="button" className="btn-primary" onClick={handleAlertsOn} disabled={turningOn}>
+                  <Bell size={15} aria-hidden="true" />
+                  {turningOn ? "Turning on…" : "Turn on alerts"}
+                </button>
               </div>
-            </div>
-
-            <div className="settings-divider" />
-
-            <div className="settings-section">
-              <h4>SMS Notifications</h4>
-              <p>Only sent for high-priority updates.</p>
-              <div className="toggle-list">
-                <div className="toggle-row">
-                  <div className="toggle-text">
-                    <strong>SMS Alerts</strong>
-                    <span>Critical updates via text message</span>
-                  </div>
-                  <label className="toggle-switch">
-                    <input
-                      type="checkbox"
-                      checked={notifPrefs.smsAlerts}
-                      onChange={() => setNotifPrefs((p) => ({ ...p, smsAlerts: !p.smsAlerts }))}
-                    />
-                    <span className="toggle-track" />
-                  </label>
-                </div>
-              </div>
-            </div>
-
-            <div className="settings-actions">
-              <button className="btn-primary" disabled title="Coming soon">
-                <Save size={15} />
-                Save Preferences (coming soon)
-              </button>
-            </div>
+            )}
           </div>
         );
 

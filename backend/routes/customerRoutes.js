@@ -12,7 +12,7 @@ import { customerAuthLimiter, customerActionLimiter, deviceLimiter, leadLimiter,
 import logger from '../utils/logger.js';
 import { safeErrorMeta } from '../utils/safeError.js';
 import { agentApplicationSchema } from '../validators/agentApplicationValidator.js';
-import { customerSignupSchema } from '../validators/customerSignupValidator.js';
+import { customerProfileSchema, customerSignupSchema } from '../validators/customerSignupValidator.js';
 import { AGENT_STATUS, LISTED_BY, OWNER_MODEL } from '../constants/roles.js';
 import { CONSENT_VERSION_BUYER } from '../services/leadIngestService.js';
 import notificationRoutes from './notificationRoutes.js';
@@ -204,6 +204,33 @@ router.get('/me', customerActionLimiter, protectCustomer, async (req, res) => {
   } catch (err) {
     logger.error('Customer /me error', safeErrorMeta(err));
     res.status(500).json({ message: 'Server error' });
+  }
+});
+
+// Name and phone, from the Settings page. The email belongs to the sign-in, so it
+// isn't changed here; nor is the phone of someone who signs in with it.
+router.put('/me', customerActionLimiter, protectCustomer, async (req, res, next) => {
+  try {
+    const parsed = customerProfileSchema.safeParse(req.body ?? {});
+    if (!parsed.success) {
+      const errors = {};
+      for (const { path, message } of parsed.error.issues) errors[path[0] ?? 'body'] ??= message;
+      return res.status(400).json({ message: Object.values(errors)[0], errors });
+    }
+    const { customerName, customerPhone } = parsed.data;
+    if (req.signInPhone && customerPhone && customerPhone !== req.signInPhone) {
+      const reason = 'You sign in with this number, so it can\'t be changed here.';
+      return res.status(400).json({ message: reason, errors: { customerPhone: reason } });
+    }
+
+    const customer = await Customer.findByIdAndUpdate(
+      req.customer._id,
+      { $set: { customerName, ...(customerPhone && { customerPhone }) } },
+      { new: true, runValidators: true }
+    );
+    res.json({ success: true, customer: customerResponse(customer) });
+  } catch (err) {
+    next(err);
   }
 });
 

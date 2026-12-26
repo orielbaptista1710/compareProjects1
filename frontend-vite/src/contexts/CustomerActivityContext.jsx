@@ -19,6 +19,7 @@ const DEFAULT_HEART_PAGINATION = { page: 1, limit: HEART_PAGE_SIZE, total: 0, ha
 
 export const CustomerActivityProvider = ({ children }) => {
   const { currentUser } = useContext(AuthContext);
+  const userId = currentUser?._id;
 
   // Full, unpopulated list of hearted property ids — used app-wide (e.g. the
   // heart icon on any property card) to answer "is this property saved?"
@@ -51,7 +52,7 @@ export const CustomerActivityProvider = ({ children }) => {
     needsHeartRefresh.current = false;
 
     const fetchActivity = async () => {
-      if (!currentUser) {
+      if (!userId) {
         if (!cancelled) {
           setHeartedIds([]);
           setHeartProperties([]);
@@ -85,7 +86,7 @@ export const CustomerActivityProvider = ({ children }) => {
 
     fetchActivity();
     return () => { cancelled = true; };
-  }, [currentUser]);
+  }, [userId]);
 
   // Fetches the next page of hearted properties and appends it to what's
   // already loaded. Called by the Shortlist tab's "Load More" button.

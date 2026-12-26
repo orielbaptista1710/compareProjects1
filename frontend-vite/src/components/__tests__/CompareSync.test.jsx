@@ -34,6 +34,7 @@ function Harness({
 
 const guestProp = { _id: "guest-1" };
 const serverProp = { _id: "server-1" };
+const noProps = [];
 
 describe("CompareSync", () => {
   let syncCompareList;
@@ -253,6 +254,30 @@ describe("CompareSync", () => {
     );
 
     expect(syncCompareList).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not send this tab's list when only the profile changes (Settings saved)", () => {
+    vi.useFakeTimers();
+    try {
+      const ui = (customerName) => (
+        <Harness
+          currentUser={{ _id: "u1", customerName }}
+          savedCompareProperties={[]}
+          activityReady={true}
+          syncCompareList={syncCompareList}
+          compareList={noProps}
+          setCompareList={setCompareList}
+        />
+      );
+      const { rerender } = render(ui("Asha"));
+      vi.advanceTimersByTime(1000);
+      syncCompareList.mockClear();
+      rerender(ui("Asha Rao"));
+      vi.advanceTimersByTime(1000);
+      expect(syncCompareList).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("flushes a still-pending debounced sync immediately on unmount instead of dropping it", () => {

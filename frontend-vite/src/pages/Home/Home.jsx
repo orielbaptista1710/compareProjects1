@@ -37,7 +37,7 @@ function Home() {
 
      
       {/* <FullWidthSection> */}
-      <section>
+      <section className="home-above-shortlist">
 
       <HomeHero />
 

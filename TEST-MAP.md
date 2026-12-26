@@ -20,6 +20,7 @@ Auth column: `none` = no auth middleware. Mount points are in `backend/server.js
 | POST | /api/customers/firebase-signup | routes/customerRoutes.js:27 | Firebase token in body, verified at :50 | customer | body (token, name), header X-Client: mobile sets Customer.source | Customer | yes |
 | POST | /api/customers/firebase-login | routes/customerRoutes.js:130 | Firebase token in body, verified at :136 | customer | body (token) | Customer | yes |
 | GET | /api/customers/me | routes/customerRoutes.js:174 | protectCustomer | customer | — | Customer | no |
+| PUT | /api/customers/me | routes/customerRoutes.js:212 | protectCustomer | customer | body (customerName, customerPhone) | Customer | yes |
 | GET | /api/customers/enquiries | routes/customerRoutes.js:224 | protectCustomer | customer | query (page, limit) | Postgres Enquiry (where listerId = req.customer._id) | no |
 | POST | /api/customers/leads | routes/customerRoutes.js:292 | requireFirebaseUser (no customer profile needed; leadLimiter, leadPhoneLimiter) | any signed-in app user | body | Postgres Lead, Enquiry | yes |
 | POST | /api/customers/agent-application | routes/customerRoutes.js:290 | protectCustomer | customer | body (agentApplicationSchema) | Customer | yes |

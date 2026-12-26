@@ -74,7 +74,7 @@ describe("CustomerActivityProvider — heart pagination", () => {
       },
     });
 
-    renderWithUser({ uid: "u1" });
+    renderWithUser({ _id: "u1" });
 
     await waitFor(() => {
       expect(screen.getByTestId("activityReady")).toHaveTextContent("true");
@@ -95,7 +95,7 @@ describe("CustomerActivityProvider — heart pagination", () => {
       },
     });
 
-    renderWithUser({ uid: "u1" });
+    renderWithUser({ _id: "u1" });
 
     await waitFor(() => {
       expect(screen.getByTestId("activityReady")).toHaveTextContent("true");
@@ -129,7 +129,7 @@ describe("CustomerActivityProvider — heart pagination", () => {
       },
     });
 
-    renderWithUser({ uid: "u1" });
+    renderWithUser({ _id: "u1" });
 
     await waitFor(() => {
       expect(screen.getByTestId("activityReady")).toHaveTextContent("true");
@@ -159,7 +159,7 @@ describe("CustomerActivityProvider — toggleHeart", () => {
       },
     });
 
-    renderWithUser({ uid: "u1" });
+    renderWithUser({ _id: "u1" });
 
     await waitFor(() => {
       expect(screen.getByTestId("activityReady")).toHaveTextContent("true");
@@ -188,7 +188,7 @@ describe("CustomerActivityProvider — toggleHeart", () => {
       },
     });
     API.get.mockResolvedValue(page(["old"]));
-    renderWithUser({ uid: "u1" });
+    renderWithUser({ _id: "u1" });
     await waitFor(() => expect(screen.getByTestId("activityReady")).toHaveTextContent("true"));
 
     // The removal answers first, the save last
@@ -216,7 +216,7 @@ describe("CustomerActivityProvider — toggleHeart", () => {
 
   it("raises the count and shows the toast only after the heart lands", async () => {
     API.get.mockResolvedValue({ data: { heartedIds: [], heartProperties: [], compareProperties: [] } });
-    renderWithUser({ uid: "u1" });
+    renderWithUser({ _id: "u1" });
     await waitFor(() => expect(screen.getByTestId("activityReady")).toHaveTextContent("true"));
     const success = vi.spyOn(toast, "success");
     let land;
@@ -237,7 +237,7 @@ describe("CustomerActivityProvider — toggleHeart", () => {
 
   it("puts the total back when saving fails", async () => {
     API.get.mockResolvedValue({ data: { heartedIds: [], heartProperties: [], compareProperties: [] } });
-    renderWithUser({ uid: "u1" });
+    renderWithUser({ _id: "u1" });
     await waitFor(() => expect(screen.getByTestId("activityReady")).toHaveTextContent("true"));
     const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {});
     API.post.mockRejectedValue(new Error("network fail"));
@@ -257,7 +257,7 @@ describe("CustomerActivityProvider — toggleHeart", () => {
       },
     });
 
-    renderWithUser({ uid: "u1" });
+    renderWithUser({ _id: "u1" });
 
     await waitFor(() => {
       expect(screen.getByTestId("activityReady")).toHaveTextContent("true");

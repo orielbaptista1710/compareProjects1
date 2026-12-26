@@ -1396,53 +1396,8 @@
   color: var(--color-ink-muted);
 }
 
-.toggle-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-5);
-  padding: var(--space-4) 0;
-  border-bottom: 1px solid var(--color-line);
-}
-
-.toggle-row:last-child { border-bottom: 0; }
-.toggle-text { flex: 1; min-width: 0; }
-
-.toggle-text strong {
-  display: block;
-  font-size: var(--text-sm);
-  font-weight: var(--weight-semibold);
-  color: var(--color-ink);
-}
-
-.toggle-text span { font-size: var(--text-help); color: var(--color-ink-muted); }
-.toggle-switch { position: relative; flex-shrink: 0; cursor: pointer; }
-.toggle-switch input { position: absolute; width: 0; height: 0; opacity: 0; }
-
-.toggle-track {
-  position: relative;
-  display: block;
-  width: 44px;
-  height: 24px;
-  border-radius: var(--radius-full);
-  background: var(--color-placeholder);
-  transition: background var(--dur-fast) var(--ease-out);
-}
-
-.toggle-track::after {
-  content: "";
-  position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 18px;
-  height: 18px;
-  border-radius: var(--radius-full);
-  background: var(--color-surface);
-  transition: transform var(--dur-fast) var(--ease-out);
-}
-
-.toggle-switch input:checked + .toggle-track { background: var(--color-primary); }
-.toggle-switch input:checked + .toggle-track::after { transform: translateX(20px); }
+.settings-panel .form-field input[aria-invalid="true"] { border-color: var(--color-error-text); }
+.settings-panel .field-hint--error { color: var(--color-error-text); }
 
 .danger-zone h4.danger-title { color: var(--color-error-text); }
 
@@ -1496,8 +1451,7 @@
 .subnav-item:focus-visible,
 .btn-primary:focus-visible,
 .btn-secondary:focus-visible,
-.btn-danger:focus-visible,
-.toggle-switch input:focus-visible + .toggle-track {
+.btn-danger:focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;
 }
