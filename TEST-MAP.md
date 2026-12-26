@@ -21,6 +21,7 @@ Auth column: `none` = no auth middleware. Mount points are in `backend/server.js
 | POST | /api/customers/firebase-login | routes/customerRoutes.js:130 | Firebase token in body, verified at :136 | customer | body (token) | Customer | yes |
 | GET | /api/customers/me | routes/customerRoutes.js:174 | protectCustomer | customer | — | Customer | no |
 | GET | /api/customers/enquiries | routes/customerRoutes.js:224 | protectCustomer | customer | query (page, limit) | Postgres Enquiry (where listerId = req.customer._id) | no |
+| POST | /api/customers/leads | routes/customerRoutes.js:292 | requireFirebaseUser (no customer profile needed; leadLimiter, leadPhoneLimiter) | any signed-in app user | body | Postgres Lead, Enquiry | yes |
 | POST | /api/customers/agent-application | routes/customerRoutes.js:290 | protectCustomer | customer | body (agentApplicationSchema) | Customer | yes |
 | GET | /api/customers/listings | routes/customerListingRoutes.js:29 | protectCustomer + customerListingOwner (**only if `ENABLE_CUSTOMER_LISTINGS=true`**, server.js:63) | owner / approved agent | — | Property (ownerFilter) | no |
 | POST | /api/customers/listings | routes/customerListingRoutes.js:30 | + customerCanPost | owner / approved agent | body | Property | yes |
@@ -31,6 +32,24 @@ Auth column: `none` = no auth middleware. Mount points are in `backend/server.js
 | POST | /api/customerActivity/toggle-heart/:propertyId | routes/customerActivityRoutes.js:103 | protectCustomer | customer | params | Customer | yes |
 | PUT | /api/customerActivity/compare | routes/customerActivityRoutes.js:159 | protectCustomer | customer | body (propertyIds, max 4) | Customer | yes |
 | GET | /api/auth/me | routes/authRoutes.js:9 | protect (JWT) | any User role | cookie | User | no |
+| GET | /api/customers/notifications | routes/notificationRoutes.js (mounted in customerRoutes.js) | protectCustomer | customer | — | Notification (where recipientId = req.customer._id) | no |
+| GET | /api/customers/notifications/unread-count | routes/notificationRoutes.js (mounted in customerRoutes.js) | protectCustomer | customer | — | Notification (where recipientId = req.customer._id) | no |
+| PUT | /api/customers/notifications/read-all | routes/notificationRoutes.js (mounted in customerRoutes.js) | protectCustomer | customer | — | Notification (where recipientId = req.customer._id) | yes |
+| PUT | /api/customers/notifications/hide-all | routes/notificationRoutes.js (mounted in customerRoutes.js) | protectCustomer | customer | body (before) | Notification (where recipientId = req.customer._id) | yes |
+| PUT | /api/customers/notifications/:id/read | routes/notificationRoutes.js (mounted in customerRoutes.js) | protectCustomer | customer | params | Notification (where recipientId = req.customer._id) | yes |
+| PUT | /api/customers/notifications/:id/hide | routes/notificationRoutes.js (mounted in customerRoutes.js) | protectCustomer | customer | params | Notification (where recipientId = req.customer._id) | yes |
+| GET | /api/auth/notifications | routes/notificationRoutes.js (mounted in authRoutes.js) | protect (JWT) | any User role | — | Notification (where recipientId = req.user._id) | no |
+| GET | /api/auth/notifications/unread-count | routes/notificationRoutes.js (mounted in authRoutes.js) | protect (JWT) | any User role | — | Notification (where recipientId = req.user._id) | no |
+| PUT | /api/auth/notifications/read-all | routes/notificationRoutes.js (mounted in authRoutes.js) | protect (JWT) | any User role | — | Notification (where recipientId = req.user._id) | yes |
+| PUT | /api/auth/notifications/hide-all | routes/notificationRoutes.js (mounted in authRoutes.js) | protect (JWT) | any User role | body (before) | Notification (where recipientId = req.user._id) | yes |
+| PUT | /api/auth/notifications/:id/read | routes/notificationRoutes.js (mounted in authRoutes.js) | protect (JWT) | any User role | params | Notification (where recipientId = req.user._id) | yes |
+| PUT | /api/auth/notifications/:id/hide | routes/notificationRoutes.js (mounted in authRoutes.js) | protect (JWT) | any User role | params | Notification (where recipientId = req.user._id) | yes |
+| POST | /api/devices | routes/deviceRoutes.js | no (deviceLimiter) | public | body (token, platform, city) | Device (unlinked) | yes |
+| POST | /api/devices/messages | routes/deviceRoutes.js | no (deviceLimiter) | public, by token | body (token) | Broadcast, Device (read) | no |
+| POST | /api/devices/opened/:broadcastId/:deviceId | routes/deviceRoutes.js | no (deviceLimiter) | public | — | BroadcastOpen, Broadcast (openedCount) | yes |
+| DELETE | /api/devices | routes/deviceRoutes.js | no (deviceLimiter) | public, by token | body (token) | Device | yes |
+| POST | /api/customers/devices | routes/customerRoutes.js | protectCustomer | customer | body (token, platform) | Device (recipientId = req.customer._id) | yes |
+| POST | /api/auth/devices | routes/authRoutes.js | protect (JWT) | any User role | body (token, platform) | Device (recipientId = req.user._id) | yes |
 | POST | /api/auth/login | routes/authRoutes.js:10 | no (authLimiter, loginUsernameLimiter) | public | body (username, password) | User (findOne, authController.js:56) | no (sets cookie) |
 | POST | /api/auth/logout | routes/authRoutes.js:11 | no | public | — | none | no (clears cookie) |
 | GET | /api/properties | routes/propertyRoutes.js:57 | no (readLimiter) | public | query (filters, page) | Property (approved only, find :318) | no |
@@ -59,6 +78,12 @@ Auth column: `none` = no auth middleware. Mount points are in `backend/server.js
 | PUT | /api/admin/bulk-reject | routes/adminRoutes.js:33 | protect + isAdmin | admin | body | Property | yes |
 | GET | /api/admin/agents | routes/adminRoutes.js:36 | protect + isAdmin | admin | query | Customer | no |
 | PUT | /api/admin/agents/:id/:action | routes/adminRoutes.js:37 | protect + isAdmin | admin | params, body (rejectionReason) | Customer (findOneAndUpdate, agentAdminService.js:68) | yes |
+| GET | /api/admin/broadcasts | routes/adminRoutes.js | protect + isAdmin | admin | query (page) | Broadcast, User (populate) | no |
+| GET | /api/admin/broadcasts/audience | routes/adminRoutes.js | protect + isAdmin | admin | query (city, at) | Device (counts, cities), Broadcast (same day) | no |
+| POST | /api/admin/broadcasts | routes/adminRoutes.js | protect + isAdmin | admin | body (title, body, link, audience, city, sendAt, showPhoto, requestId) | Broadcast, Device, Property (photo); sends push now or at sendAt | yes |
+| PUT | /api/admin/broadcasts/:id/cancel | routes/adminRoutes.js | protect + isAdmin | admin | — (only while scheduled) | Broadcast | yes |
+| POST | /api/admin/broadcasts/test | routes/adminRoutes.js | protect + isAdmin | admin | body (title, body, link, showPhoto) | Device (own), Property (photo); sends push | no |
+| GET | /api/admin/notifications | routes/adminRoutes.js | protect + isAdmin | admin | query (page) | Notification, User + Customer (names) | no |
 | POST | /api/leads/customer | routes/leadRoutes.js:16 | no (verifyTurnstile, leadLimiter, leadPhoneLimiter) | public | body | Postgres Lead, Enquiry, ZoneArea (leadIngestService.js:65–103) | yes |
 | POST | /api/leads/developer | routes/leadRoutes.js:17 | no (same) | public | body | Postgres Lead, Enquiry | yes |
 | POST | /api/password-reset-requests | routes/passwordResetRequestRoutes.js:7 | no (passwordResetRequestLimiter) | public | body | Mongo PasswordResetRequest (controllers/passwordResetRequestController.js:18) | yes |
